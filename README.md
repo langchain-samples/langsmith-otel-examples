@@ -36,7 +36,7 @@ All modes share one trace ID per conversation, so you can mix them (for example,
 ## Prerequisites
 
 - Python 3.11+ and [uv](https://docs.astral.sh/uv/)
-- Docker (for the collector)
+- Docker (for the collector; Go is only needed to run the processor's unit tests)
 - A LangSmith account and API key ([cloud](https://smith.langchain.com) or self-hosted)
 - An ElevenLabs account (below)
 - An API key for the deep agent's model provider (Anthropic by default; any `init_chat_model` string works)
@@ -57,7 +57,7 @@ To use an **existing** agent instead of the demo one, skip `setup_agent`, set `E
 cp .env.example .env        # fill in LANGSMITH_API_KEY, ELEVENLABS_API_KEY, ANTHROPIC_API_KEY
 uv sync
 
-# 1. Start the collector (LangSmith + file archive + stdout)
+# 1. Build and start the collector (LangSmith + file archive + stdout)
 docker compose up -d
 
 # 2. Create the ElevenLabs agent and its client tool (writes ELEVENLABS_AGENT_ID to .env)
@@ -97,6 +97,8 @@ The receiver accepts the payload with or without the envelope, verifies `ElevenL
 [`collector/config.yaml`](collector/config.yaml) has one traces pipeline:
 
 - **Receiver:** OTLP over HTTP (`:4318`) and gRPC (`:4317`).
+- **`transform/tag_source`:** sets `langsmith.metadata.source=elevenlabs` on every span whose resource has `service.name=elevenlabs-convai` (what ElevenLabs exports use). LangSmith shows it as run metadata, so you can filter on `source = elevenlabs`. The deep agent's spans already carry `source=deep-agent` from the LangSmith SDK.
+- **`elevenlabs`:** the custom processor described below.
 - **`transform/redact`:** an example policy that deletes `elevenlabs.telephony.*` (phone numbers) before anything leaves the collector. Add your own PII rules here.
 - **Exporters:** LangSmith (`otlp_http/langsmith`, with auth headers added here so apps never hold the LangSmith key), a rotating JSON file as an object-storage stand-in, and `debug`.
 
@@ -105,6 +107,37 @@ To fan out further, add exporters (for example `awss3`, `googlecloudstorage`, Dy
 **Self-hosted LangSmith:** set `LANGSMITH_OTLP_TRACES_ENDPOINT=https://<your-host>/api/v1/otel/v1/traces`. If you use an org-scoped key, uncomment `X-Tenant-Id` in the exporter headers.
 
 **Agents instead of projects:** LangSmith can route traces to an Agent with `Langsmith-Agent-Id` and `Langsmith-Agent-Environment` headers. Use those instead of `Langsmith-Project`, never both.
+
+### The custom processor
+
+[`collector/elevenlabsprocessor`](collector/elevenlabsprocessor) is a small Go processor that shows how to add logic the built-in processors can't express. It finds ElevenLabs agent turns, reads `elevenlabs.metric.convai_ttf_audio_since_silence_ms` (time from the caller going silent to the agent's first audio), and adds:
+
+- `langsmith.metadata.latency_bucket`: `fast`, `ok`, or `slow`
+- `langsmith.metadata.slow_turn`: `true` or `false`
+- the `slow-turn` tag on `langsmith.span.tags` when the turn is over the threshold, keeping existing tags
+
+```yaml
+processors:
+  elevenlabs:
+    slow_turn_threshold_ms: 1200
+    slow_turn_tag: slow-turn
+```
+
+In LangSmith, filter the project by the `slow-turn` tag to see every slow reply in context, or build a monitoring chart on `latency_bucket`. The sample conversation has one slow turn (the one waiting on a tool call).
+
+The collector is built with the [OpenTelemetry Collector Builder](https://opentelemetry.io/docs/collector/extend/ocb/) (ocb). `docker compose up` builds it automatically from [`collector/Dockerfile`](collector/Dockerfile) and [`collector/builder-config.yaml`](collector/builder-config.yaml), which list only the components this demo uses plus the local processor. The first build takes about a minute.
+
+To write your own processor, copy the folder and change three files:
+
+| File | What it holds |
+| --- | --- |
+| `config.go` | The settings users put in `config.yaml`, with validation |
+| `factory.go` | The name used in `config.yaml` (`component.MustNewType("elevenlabs")`), default settings, and which signals it handles |
+| `processor.go` | `processTraces`: receives each batch as `ptrace.Traces`, changes it, and returns it |
+
+Then add the module to `builder-config.yaml` with a `path:`, add the processor to `config.yaml` and the pipeline, and rebuild with `docker compose up -d --build`. Run the processor's unit tests with `cd collector/elevenlabsprocessor && go test ./...` (Go 1.26+).
+
+To use the stock image instead, follow the comment in `docker-compose.yml` and remove `elevenlabs` from the pipeline. Everything else in the config works on `otel/opentelemetry-collector-contrib`.
 
 ## Why translation happens in the bridge, not the collector
 
@@ -118,7 +151,11 @@ bridge/
   sync.py           pull mode: poll the ElevenLabs API, export to the collector
   webhook.py        push mode: verify post-call webhook, export to the collector
   otlp.py           post OTLP JSON to the collector
-collector/config.yaml
+collector/
+  config.yaml           pipeline: source tag, custom processor, redaction, exporters
+  elevenlabsprocessor/  custom processor (Go) that flags slow agent turns
+  builder-config.yaml   ocb manifest for the custom collector build
+  Dockerfile            builds the custom collector
 deep_agent/
   agent.py          care navigator deep agent; LangSmith SDK in OTel mode → collector
   clinic_data.py    synthetic policies, coverage, and slots
@@ -132,8 +169,9 @@ tests/              unit tests, offline smoke test, mocks
 ## Tests
 
 ```bash
-uv run pytest                      # transform + webhook signature
-bash tests/smoke_offline.sh        # mock ElevenLabs + mock LangSmith, real collector and deep agent
+uv run pytest                                      # transform + webhook signature
+(cd collector/elevenlabsprocessor && go test ./...) # custom processor
+bash tests/smoke_offline.sh                        # mock ElevenLabs + LangSmith, real collector and deep agent
 ```
 
 ## Limits to know

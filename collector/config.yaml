@@ -1,9 +1,13 @@
 # OpenTelemetry Collector: one OTLP entry point, fanned out to several backends.
 #
 #   deep agent (LangSmith SDK, OTel mode) ──┐
-#                                           ├─> otlp receiver ─> redact ─┬─> LangSmith
-#   ElevenLabs bridge (pull or webhook) ────┘                             ├─> file (object-storage stand-in)
-#                                                                         └─> debug (stdout)
+#                                           ├─> otlp ─> tag source ─> elevenlabs ─> redact ─┬─> LangSmith
+#   ElevenLabs bridge (pull or webhook) ────┘           (transform)   (custom)               ├─> file (object-storage stand-in)
+#                                                                                            └─> debug (stdout)
+#
+# Runs on the custom build in ./Dockerfile, because `elevenlabs` is our own
+# processor (./elevenlabsprocessor). To use the stock contrib image instead,
+# remove `elevenlabs` from the pipeline below.
 #
 # Add Dynatrace, Datadog, Tempo, S3, etc. as more exporters on the same pipeline.
 
@@ -20,6 +24,22 @@ processors:
     check_interval: 1s
     limit_percentage: 80
     spike_limit_percentage: 25
+
+  # Tag every span that came from ElevenLabs. ElevenLabs exports set
+  # service.name=elevenlabs-convai on the resource. langsmith.metadata.* keys
+  # become run metadata in LangSmith, so you can filter on source=elevenlabs;
+  # other backends see it as an ordinary span attribute. The deep agent's spans
+  # already carry source=deep-agent from the LangSmith SDK.
+  transform/tag_source:
+    error_mode: ignore
+    trace_statements:
+      - set(span.attributes["langsmith.metadata.source"], "elevenlabs") where resource.attributes["service.name"] == "elevenlabs-convai"
+
+  # Custom processor (./elevenlabsprocessor): marks ElevenLabs agent turns
+  # slower than the threshold with metadata and a LangSmith tag.
+  elevenlabs:
+    slow_turn_threshold_ms: 1200
+    slow_turn_tag: slow-turn
 
   # Example policy hook: drop phone-call metadata (caller/callee numbers) before
   # anything leaves the collector. Extend with your own PII/PHI rules.
@@ -59,5 +79,5 @@ service:
   pipelines:
     traces:
       receivers: [otlp]
-      processors: [memory_limiter, transform/redact]
+      processors: [memory_limiter, transform/tag_source, elevenlabs, transform/redact]
       exporters: [otlp_http/langsmith, file/archive, debug]

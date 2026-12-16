@@ -1,7 +1,10 @@
 services:
   otel-collector:
-    image: otel/opentelemetry-collector-contrib:0.167.0
-    command: ["--config=/etc/otelcol/config.yaml"]
+    # Custom collector with the example `elevenlabs` processor (see collector/Dockerfile).
+    # Stock alternative: image: otel/opentelemetry-collector-contrib:0.167.0, plus
+    # command: ["--config=/etc/otelcol/config.yaml"], and drop `elevenlabs` from the pipeline.
+    build: ./collector
+    image: otelcol-elevenlabs:dev
     # Values come from your shell, then .env, then these defaults.
     environment:
       LANGSMITH_API_KEY: ${LANGSMITH_API_KEY:?set LANGSMITH_API_KEY in .env}

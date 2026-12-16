@@ -1,0 +1,26 @@
+# OpenTelemetry Collector Builder (ocb) manifest: a small collector with only
+# the components this demo uses, plus the custom elevenlabs processor.
+# Versions match otel/opentelemetry-collector-contrib:0.167.0.
+dist:
+  name: otelcol-elevenlabs
+  description: OTel Collector with the elevenlabs example processor
+  output_path: ./_build
+
+receivers:
+  - gomod: go.opentelemetry.io/collector/receiver/otlpreceiver v1.73.0
+
+processors:
+  - gomod: go.opentelemetry.io/collector/processor/memorylimiterprocessor v0.167.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/processor/transformprocessor v1.6.0
+  # The custom processor, built from the local folder.
+  - gomod: github.com/langchain-ai/elevenlabs-langsmith-otel-demo/collector/elevenlabsprocessor v0.0.0
+    path: ./elevenlabsprocessor
+
+exporters:
+  - gomod: go.opentelemetry.io/collector/exporter/otlphttpexporter v0.167.0
+  - gomod: go.opentelemetry.io/collector/exporter/debugexporter v0.167.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/exporter/fileexporter v0.167.0
+
+providers:
+  - gomod: go.opentelemetry.io/collector/confmap/provider/envprovider v1.73.0
+  - gomod: go.opentelemetry.io/collector/confmap/provider/fileprovider v1.73.0

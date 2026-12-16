@@ -12,7 +12,7 @@
           {
             "key": "elevenlabs.conversation_id",
             "value": {
-              "stringValue": "conv_demo_0bae5a390c1b"
+              "stringValue": "conv_demo_6d135e894b7d"
             }
           },
           {
@@ -31,12 +31,12 @@
           },
           "spans": [
             {
-              "traceId": "0bae5a390c1b611dd78a0d488c1dec04",
-              "spanId": "add8d511e52102a5",
+              "traceId": "6d135e894b7d28947597c6b60f0a9f8f",
+              "spanId": "1f7fc6df9ad727b2",
               "name": "elevenlabs.conversation",
               "kind": 1,
-              "startTimeUnixNano": "1797443078000000000",
-              "endTimeUnixNano": "1797443124000000000",
+              "startTimeUnixNano": "1797448371000000000",
+              "endTimeUnixNano": "1797448417000000000",
               "attributes": [
                 {
                   "key": "elevenlabs.agent_id",
@@ -53,7 +53,7 @@
                 {
                   "key": "elevenlabs.conversation_id",
                   "value": {
-                    "stringValue": "conv_demo_0bae5a390c1b"
+                    "stringValue": "conv_demo_6d135e894b7d"
                   }
                 },
                 {
@@ -134,12 +134,12 @@
               }
             },
             {
-              "traceId": "0bae5a390c1b611dd78a0d488c1dec04",
-              "spanId": "34c886530713f6aa",
+              "traceId": "6d135e894b7d28947597c6b60f0a9f8f",
+              "spanId": "d777ebde2a6e4d38",
               "name": "elevenlabs.recv.agent_response",
               "kind": 1,
-              "startTimeUnixNano": "1797443078000000000",
-              "endTimeUnixNano": "1797443082000000000",
+              "startTimeUnixNano": "1797448371000000000",
+              "endTimeUnixNano": "1797448375000000000",
               "attributes": [
                 {
                   "key": "elevenlabs.event.type",
@@ -199,15 +199,15 @@
               "status": {
                 "code": 1
               },
-              "parentSpanId": "add8d511e52102a5"
+              "parentSpanId": "1f7fc6df9ad727b2"
             },
             {
-              "traceId": "0bae5a390c1b611dd78a0d488c1dec04",
-              "spanId": "71705c75c9ae4159",
+              "traceId": "6d135e894b7d28947597c6b60f0a9f8f",
+              "spanId": "6d26434c511b4938",
               "name": "elevenlabs.recv.user_transcript",
               "kind": 1,
-              "startTimeUnixNano": "1797443082000000000",
-              "endTimeUnixNano": "1797443087000000000",
+              "startTimeUnixNano": "1797448375000000000",
+              "endTimeUnixNano": "1797448380000000000",
               "attributes": [
                 {
                   "key": "elevenlabs.event.type",
@@ -231,15 +231,15 @@
               "status": {
                 "code": 1
               },
-              "parentSpanId": "add8d511e52102a5"
+              "parentSpanId": "1f7fc6df9ad727b2"
             },
             {
-              "traceId": "0bae5a390c1b611dd78a0d488c1dec04",
-              "spanId": "429ec903da333dc6",
+              "traceId": "6d135e894b7d28947597c6b60f0a9f8f",
+              "spanId": "a29c453bbe944e4e",
               "name": "elevenlabs.recv.agent_response",
               "kind": 1,
-              "startTimeUnixNano": "1797443087000000000",
-              "endTimeUnixNano": "1797443098000000000",
+              "startTimeUnixNano": "1797448380000000000",
+              "endTimeUnixNano": "1797448391000000000",
               "attributes": [
                 {
                   "key": "elevenlabs.event.type",
@@ -280,7 +280,7 @@
                 {
                   "key": "elevenlabs.metric.convai_ttf_audio_since_silence_ms",
                   "value": {
-                    "doubleValue": 814.4
+                    "doubleValue": 1874.6
                   }
                 },
                 {
@@ -317,15 +317,15 @@
               "status": {
                 "code": 1
               },
-              "parentSpanId": "add8d511e52102a5"
+              "parentSpanId": "1f7fc6df9ad727b2"
             },
             {
-              "traceId": "0bae5a390c1b611dd78a0d488c1dec04",
-              "spanId": "f1c10faba62c2ec2",
+              "traceId": "6d135e894b7d28947597c6b60f0a9f8f",
+              "spanId": "51d5026351aeb1e5",
               "name": "elevenlabs.tool.lookup_appointments",
               "kind": 1,
-              "startTimeUnixNano": "1797443087000000000",
-              "endTimeUnixNano": "1797443088420000000",
+              "startTimeUnixNano": "1797448380000000000",
+              "endTimeUnixNano": "1797448381420000000",
               "attributes": [
                 {
                   "key": "elevenlabs.event.type",
@@ -361,15 +361,15 @@
               "status": {
                 "code": 1
               },
-              "parentSpanId": "429ec903da333dc6"
+              "parentSpanId": "a29c453bbe944e4e"
             },
             {
-              "traceId": "0bae5a390c1b611dd78a0d488c1dec04",
-              "spanId": "6630bb3d708c2c3f",
+              "traceId": "6d135e894b7d28947597c6b60f0a9f8f",
+              "spanId": "1f0204e613ed27cc",
               "name": "elevenlabs.recv.user_transcript",
               "kind": 1,
-              "startTimeUnixNano": "1797443098000000000",
-              "endTimeUnixNano": "1797443100000000000",
+              "startTimeUnixNano": "1797448391000000000",
+              "endTimeUnixNano": "1797448393000000000",
               "attributes": [
                 {
                   "key": "elevenlabs.event.type",
@@ -393,15 +393,15 @@
               "status": {
                 "code": 1
               },
-              "parentSpanId": "add8d511e52102a5"
+              "parentSpanId": "1f7fc6df9ad727b2"
             },
             {
-              "traceId": "0bae5a390c1b611dd78a0d488c1dec04",
-              "spanId": "2202090be1932345",
+              "traceId": "6d135e894b7d28947597c6b60f0a9f8f",
+              "spanId": "ec8624fc254e633c",
               "name": "elevenlabs.recv.agent_response",
               "kind": 1,
-              "startTimeUnixNano": "1797443100000000000",
-              "endTimeUnixNano": "1797443109000000000",
+              "startTimeUnixNano": "1797448393000000000",
+              "endTimeUnixNano": "1797448402000000000",
               "attributes": [
                 {
                   "key": "elevenlabs.event.type",
@@ -479,15 +479,15 @@
               "status": {
                 "code": 1
               },
-              "parentSpanId": "add8d511e52102a5"
+              "parentSpanId": "1f7fc6df9ad727b2"
             },
             {
-              "traceId": "0bae5a390c1b611dd78a0d488c1dec04",
-              "spanId": "f3bc92f39179298d",
+              "traceId": "6d135e894b7d28947597c6b60f0a9f8f",
+              "spanId": "3946d8b62b02395f",
               "name": "elevenlabs.recv.user_transcript",
               "kind": 1,
-              "startTimeUnixNano": "1797443109000000000",
-              "endTimeUnixNano": "1797443112000000000",
+              "startTimeUnixNano": "1797448402000000000",
+              "endTimeUnixNano": "1797448405000000000",
               "attributes": [
                 {
                   "key": "elevenlabs.event.type",
@@ -511,15 +511,15 @@
               "status": {
                 "code": 1
               },
-              "parentSpanId": "add8d511e52102a5"
+              "parentSpanId": "1f7fc6df9ad727b2"
             },
             {
-              "traceId": "0bae5a390c1b611dd78a0d488c1dec04",
-              "spanId": "49e0f026d7f94388",
+              "traceId": "6d135e894b7d28947597c6b60f0a9f8f",
+              "spanId": "a2f73c1a35c2d8d5",
               "name": "elevenlabs.recv.agent_response",
               "kind": 1,
-              "startTimeUnixNano": "1797443112000000000",
-              "endTimeUnixNano": "1797443118000000000",
+              "startTimeUnixNano": "1797448405000000000",
+              "endTimeUnixNano": "1797448411000000000",
               "attributes": [
                 {
                   "key": "elevenlabs.event.type",
@@ -597,15 +597,15 @@
               "status": {
                 "code": 1
               },
-              "parentSpanId": "add8d511e52102a5"
+              "parentSpanId": "1f7fc6df9ad727b2"
             },
             {
-              "traceId": "0bae5a390c1b611dd78a0d488c1dec04",
-              "spanId": "fb0b380c6d3af043",
+              "traceId": "6d135e894b7d28947597c6b60f0a9f8f",
+              "spanId": "0e838d13ffd7ed2d",
               "name": "elevenlabs.tool.reschedule_appointment",
               "kind": 1,
-              "startTimeUnixNano": "1797443112000000000",
-              "endTimeUnixNano": "1797443112900000000",
+              "startTimeUnixNano": "1797448405000000000",
+              "endTimeUnixNano": "1797448405900000000",
               "attributes": [
                 {
                   "key": "elevenlabs.event.type",
@@ -641,15 +641,15 @@
               "status": {
                 "code": 1
               },
-              "parentSpanId": "49e0f026d7f94388"
+              "parentSpanId": "a2f73c1a35c2d8d5"
             },
             {
-              "traceId": "0bae5a390c1b611dd78a0d488c1dec04",
-              "spanId": "4e8c78bd4d90a7c6",
+              "traceId": "6d135e894b7d28947597c6b60f0a9f8f",
+              "spanId": "acd29747b94c3e57",
               "name": "elevenlabs.recv.user_transcript",
               "kind": 1,
-              "startTimeUnixNano": "1797443118000000000",
-              "endTimeUnixNano": "1797443120000000000",
+              "startTimeUnixNano": "1797448411000000000",
+              "endTimeUnixNano": "1797448413000000000",
               "attributes": [
                 {
                   "key": "elevenlabs.event.type",
@@ -673,15 +673,15 @@
               "status": {
                 "code": 1
               },
-              "parentSpanId": "add8d511e52102a5"
+              "parentSpanId": "1f7fc6df9ad727b2"
             },
             {
-              "traceId": "0bae5a390c1b611dd78a0d488c1dec04",
-              "spanId": "76b6221d5fae3463",
+              "traceId": "6d135e894b7d28947597c6b60f0a9f8f",
+              "spanId": "ba8c451b91baa404",
               "name": "elevenlabs.recv.agent_response",
               "kind": 1,
-              "startTimeUnixNano": "1797443120000000000",
-              "endTimeUnixNano": "1797443124000000000",
+              "startTimeUnixNano": "1797448413000000000",
+              "endTimeUnixNano": "1797448417000000000",
               "attributes": [
                 {
                   "key": "elevenlabs.event.type",
@@ -759,7 +759,7 @@
               "status": {
                 "code": 1
               },
-              "parentSpanId": "add8d511e52102a5"
+              "parentSpanId": "1f7fc6df9ad727b2"
             }
           ]
         }

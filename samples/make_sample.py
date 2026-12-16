@@ -68,7 +68,8 @@ for i, (t, role, text) in enumerate(turns):
         s("elevenlabs.producing_llm", MODEL),
         s("elevenlabs.voice_id", "voice_abc123"),
         s("elevenlabs.turn.agent_id", "agent_demo"),
-        s("elevenlabs.metric.convai_ttf_audio_since_silence_ms", 812.4 + i),
+        # Turn 2 waits on a tool call, so it is slow (exercises collector/elevenlabsprocessor).
+        s("elevenlabs.metric.convai_ttf_audio_since_silence_ms", 1874.6 if i == 2 else 812.4 + i),
         s("elevenlabs.metric.convai_llm_service_ttfb_ms", 341.2 + i),
         s("elevenlabs.metric.convai_tts_service_ttfb_ms", 120.7),
         s("elevenlabs.llm_usage.%s.input" % MODEL, json.dumps({"tokens": 900 + 50 * i, "price": 0.00027})),
