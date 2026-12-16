@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  harness:
+    name: Harness and vendor predictions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run python -m harness.check
+      - run: uv run pytest
+
+  elevenlabs:
+    name: ElevenLabs vendor
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: vendors/elevenlabs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run pytest
+
+  livekit:
+    name: LiveKit vendor
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: vendors/livekit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run pytest
+
+  collector:
+    name: Collector processor and pipeline
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: collector/processors/elevenlabs/go.mod
+          cache-dependency-path: collector/processors/elevenlabs/go.sum
+      - name: Processor unit tests
+        working-directory: collector/processors/elevenlabs
+        run: go test ./...
+      - name: Fixtures through the collector to a mock LangSmith
+        run: bash harness/collector_check.sh

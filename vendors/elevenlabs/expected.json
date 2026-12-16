@@ -1,0 +1,25 @@
+{
+  "fixture": "fixtures/conversation_otlp.json",
+  "mapping": {"file": "mapping.py", "runs_in": "bridge"},
+  "source_tag": "elevenlabs",
+  "raw": {
+    "note": "LangSmith accepts it, but every run is a chain with empty inputs and outputs; data only shows up as otel.span.elevenlabs.* metadata. No threads.",
+    "run_types": {"chain": 12},
+    "thread_id": false,
+    "runs": [
+      {"name": "elevenlabs.recv.agent_response", "count": 5, "run_type": "chain", "inputs": false, "outputs": false, "usage": false}
+    ]
+  },
+  "mapped": {
+    "note": "Conversation, user turns, agent replies (LLM runs with history, usage, cost) and tool calls, all in one thread.",
+    "run_types": {"chain": 5, "llm": 5, "tool": 2},
+    "thread_id": "conv_demo_6d135e894b7d",
+    "runs": [
+      {"name": "Scheduling Assistant (demo)", "count": 1, "run_type": "chain", "inputs": true, "outputs": true},
+      {"name": "user_turn", "count": 4, "run_type": "chain", "inputs": true},
+      {"name": "agent_response", "count": 5, "run_type": "llm", "inputs": true, "outputs": true, "usage": true},
+      {"name": "lookup_appointments", "count": 1, "run_type": "tool", "inputs": true, "outputs": true},
+      {"name": "reschedule_appointment", "count": 1, "run_type": "tool", "inputs": true, "outputs": true}
+    ]
+  }
+}

@@ -1,0 +1,99 @@
+# Shared OpenTelemetry Collector: one OTLP entry point for every vendor, fanned out to several backends.
+#
+#   ElevenLabs bridge ───┐
+#   LiveKit agent ───────┼─> otlp ─> tag source ─> vendor fix-ups ─> redact ─┬─> LangSmith
+#   LangSmith SDK apps ──┘           (transform)   (transform, custom)        ├─> file (object-storage stand-in)
+#                                                                             └─> debug (stdout)
+#
+# Each vendor gets one line in transform/tag_source, plus fix-ups if its raw spans
+# don't map well to LangSmith runs. Runs on the custom build in ./Dockerfile because
+# `elevenlabs` is our own processor (./processors/elevenlabs). To use the stock
+# contrib image instead, remove `elevenlabs` from the pipeline below.
+#
+# Add Dynatrace, Datadog, Tempo, S3, etc. as more exporters on the same pipeline.
+
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+      grpc:
+        endpoint: 0.0.0.0:4317
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 80
+    spike_limit_percentage: 25
+
+  # Tag each vendor's spans so you can filter on source in LangSmith (langsmith.metadata.*
+  # keys become run metadata; other backends see an ordinary span attribute). One line per
+  # vendor. Match on what the vendor controls: ElevenLabs sets service.name, LiveKit sets
+  # the instrumentation scope (service.name is whatever your app's Resource says).
+  # Spans from the LangSmith SDK already carry their own metadata.
+  transform/tag_source:
+    error_mode: ignore
+    trace_statements:
+      - set(span.attributes["langsmith.metadata.source"], "elevenlabs") where resource.attributes["service.name"] == "elevenlabs-convai"
+      - set(span.attributes["langsmith.metadata.source"], "livekit") where instrumentation_scope.name == "livekit-agents"
+
+  # LiveKit fix-ups (same rules as vendors/livekit/mapping.py). LiveKit puts the model name on
+  # spans that aren't model calls (llm_node, llm_request_run, user_turn for STT, tts_node, ...),
+  # so LangSmith would show three LLM runs per model call and speech steps as LLM runs. Real
+  # inference spans also set gen_ai.operation.name to chat, generate_content or text_completion;
+  # mark every other span with a model as a chain. And give each agent turn the user's words
+  # and the reply as inputs and outputs, so the turn reads like a chat message in LangSmith.
+  transform/livekit:
+    error_mode: ignore
+    trace_statements:
+      - set(span.attributes["langsmith.span.kind"], "chain") where instrumentation_scope.name == "livekit-agents" and span.attributes["gen_ai.request.model"] != nil and (span.attributes["gen_ai.operation.name"] == nil or not IsMatch(span.attributes["gen_ai.operation.name"], "^(chat|generate_content|text_completion)$"))
+      - set(span.attributes["input.value"], span.attributes["lk.pii.user_input"]) where instrumentation_scope.name == "livekit-agents" and span.name == "agent_turn" and span.attributes["lk.pii.user_input"] != nil
+      - set(span.attributes["output.value"], span.attributes["lk.pii.response.text"]) where instrumentation_scope.name == "livekit-agents" and span.name == "agent_turn" and span.attributes["lk.pii.response.text"] != nil
+
+  # Custom processor (./processors/elevenlabs): marks ElevenLabs agent turns
+  # slower than the threshold with metadata and a LangSmith tag.
+  elevenlabs:
+    slow_turn_threshold_ms: 1200
+    slow_turn_tag: slow-turn
+
+  # Example policy hook: drop phone numbers and caller identity before anything leaves
+  # the collector. Extend with your own PII/PHI rules.
+  transform/redact:
+    error_mode: ignore
+    trace_statements:
+      - delete_matching_keys(span.attributes, "^(elevenlabs\\.telephony\\..*|langsmith\\.metadata\\.telephony_.*)$")
+      - delete_matching_keys(span.attributes, "^lk\\.pii\\.(sip\\..*|participant_identity)$")
+
+exporters:
+  otlp_http/langsmith:
+    traces_endpoint: ${env:LANGSMITH_OTLP_TRACES_ENDPOINT}
+    encoding: proto
+    headers:
+      x-api-key: ${env:LANGSMITH_API_KEY}
+      Langsmith-Project: ${env:LANGSMITH_PROJECT}
+      # Org-scoped keys also need the workspace:
+      # X-Tenant-Id: ${env:LANGSMITH_WORKSPACE_ID}
+    retry_on_failure:
+      enabled: true
+    sending_queue:
+      enabled: true
+      batch:
+        flush_timeout: 2s
+
+  # Stand-in for object storage: newline-delimited OTLP JSON on disk.
+  # Swap for `awss3`, `googlecloudstorage`, or `azureblob` exporters in production.
+  file/archive:
+    path: /data/traces.jsonl
+    rotation:
+      max_megabytes: 50
+      max_backups: 5
+
+  debug:
+    verbosity: basic
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, transform/tag_source, transform/livekit, elevenlabs, transform/redact]
+      exporters: [otlp_http/langsmith, file/archive, debug]

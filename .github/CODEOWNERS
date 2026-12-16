@@ -1,3 +1,7 @@
-# Each sample has an owner who reviews changes to it.
-*                         @devfreddy-langchain
-/elevenlabs-voice-agent/  @devfreddy-langchain
+# Each area has an owner who reviews changes to it.
+*                    @devfreddy-langchain
+/vendors/elevenlabs/ @devfreddy-langchain
+/vendors/livekit/    @devfreddy-langchain
+/collector/          @devfreddy-langchain
+/harness/            @devfreddy-langchain
+/docs/               @devfreddy-langchain

@@ -1,0 +1,26 @@
+# OpenTelemetry Collector Builder (ocb) manifest: a small collector with only
+# the components these examples use, plus the custom processors in ./processors.
+# Versions match otel/opentelemetry-collector-contrib:0.167.0.
+dist:
+  name: otelcol-langsmith-examples
+  description: OTel Collector for langsmith-otel-examples, with the example vendor processors
+  output_path: ./_build
+
+receivers:
+  - gomod: go.opentelemetry.io/collector/receiver/otlpreceiver v1.73.0
+
+processors:
+  - gomod: go.opentelemetry.io/collector/processor/memorylimiterprocessor v0.167.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/processor/transformprocessor v1.6.0
+  # The custom processor, built from the local folder.
+  - gomod: github.com/langchain-samples/langsmith-otel-examples/collector/processors/elevenlabs v0.0.0
+    path: ./processors/elevenlabs
+
+exporters:
+  - gomod: go.opentelemetry.io/collector/exporter/otlphttpexporter v0.167.0
+  - gomod: go.opentelemetry.io/collector/exporter/debugexporter v0.167.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/exporter/fileexporter v0.167.0
+
+providers:
+  - gomod: go.opentelemetry.io/collector/confmap/provider/envprovider v1.73.0
+  - gomod: go.opentelemetry.io/collector/confmap/provider/fileprovider v1.73.0
