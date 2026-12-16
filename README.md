@@ -1,0 +1,144 @@
+# ElevenLabs voice agent + deep agent → one LangSmith, through an OTel Collector
+
+A voice agent built on [ElevenLabs Agents](https://elevenlabs.io/docs/eleven-agents/overview) hands harder questions to a [LangChain deep agent](https://docs.langchain.com/oss/python/deepagents/overview). Both send OpenTelemetry traces through one [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/), which forwards them to LangSmith and anywhere else you need. In LangSmith, the phone call and the deep agent work it triggered show up in the **same thread**.
+
+```
+ caller ──> ElevenLabs agent ──client tool──> deep agent (runs locally)
+                  │                                │
+                  │ post-call OTLP export          │ LangSmith SDK, OTel mode
+                  ▼                                ▼
+       bridge (pull or webhook) ──OTLP──> OpenTelemetry Collector ──┬──> LangSmith
+       translates elevenlabs.* to          redact, route, batch     ├──> object storage (file stand-in)
+       LangSmith fields                                             └──> any other OTLP backend
+```
+
+> **Status:** prototype. The synthetic clinic data is not real; don't put real health information into the demo agent.
+
+## What you get in LangSmith
+
+- **One thread per call.** Every span from both systems carries `thread_id = <ElevenLabs conversation ID>`, so the Threads view shows the call transcript and the deep agent traces side by side.
+- **Readable voice traces.** The bridge maps ElevenLabs' `elevenlabs.*` attributes to LangSmith fields. The conversation becomes a chain run with the transcript as input and the post-call analysis (success, summary, evaluation criteria) as output. Each agent reply becomes an LLM run with the conversation so far as input, plus model, token usage, and cost. Each tool call becomes a tool run with its parameters and result. Latency metrics such as `convai_ttf_audio_since_silence_ms` land in metadata.
+- **One place for evals and monitoring.** Run online evaluators or annotation queues over whole calls, filter by `agent_id` or `elevenlabs_conversation_id`, and compare voice-layer cost with deep agent cost in one project.
+
+Without the translation step, LangSmith still accepts ElevenLabs traces, but every run has empty inputs and outputs and the data only appears as `otel.span.elevenlabs.*` metadata.
+
+## Ways to get ElevenLabs traces out (with and without webhooks)
+
+| Mode | How | Needs a public endpoint? | Notes |
+| --- | --- | --- | --- |
+| **Pull** (default here) | `bridge/sync.py` polls `GET /v1/convai/conversations/{id}?format=opentelemetry` | No, outbound HTTPS only | Arrives after post-call analysis finishes. Also handles backfill. |
+| **Push** | ElevenLabs post-call webhook → `bridge/webhook.py` → collector | Yes | Arrives seconds after the call. Signature verified. |
+| **Push, direct** | Post-call webhook straight to LangSmith's `/otel/v1/traces` with custom headers | Yes (for LangSmith) | No code to run, but runs have empty inputs and outputs. |
+| **Live** | Monitoring WebSocket with `events_format=opentelemetry` | No | Enterprise or feature flag. Lower fidelity: no latency metrics or durations, tool results only on request. Not implemented here. |
+
+All modes share one trace ID per conversation, so you can mix them (for example, live monitoring plus pull for the durable record).
+
+## Prerequisites
+
+- Python 3.11+ and [uv](https://docs.astral.sh/uv/)
+- Docker (for the collector)
+- A LangSmith account and API key ([cloud](https://smith.langchain.com) or self-hosted)
+- An ElevenLabs account (below)
+- An API key for the deep agent's model provider (Anthropic by default; any `init_chat_model` string works)
+
+### Set up an ElevenLabs account
+
+1. Sign up at [elevenlabs.io](https://elevenlabs.io/app/sign-up). Any plan with ElevenAgents access works. This demo uses text-only sessions by default, which ElevenLabs bills without audio.
+2. [Create an API key](https://elevenlabs.io/app/api/api-keys) in the dashboard.
+   - If you restrict the key's scope, give it **ElevenAgents** write access. `voice/setup_agent.py` creates a tool and an agent, and `voice/chat.py` starts conversations.
+   - The pull bridge only needs ElevenAgents **read** access (`CONVAI_READ`). In production, give the bridge its own read-only key.
+3. If your workspace uses data residency, note its regional API host and set `ELEVENLABS_API_BASE`.
+
+To use an **existing** agent instead of the demo one, skip `setup_agent`, set `ELEVENLABS_AGENT_ID`, and run only the bridge (step 5 below).
+
+## Quickstart
+
+```bash
+cp .env.example .env        # fill in LANGSMITH_API_KEY, ELEVENLABS_API_KEY, ANTHROPIC_API_KEY
+uv sync
+
+# 1. Start the collector (LangSmith + file archive + stdout)
+docker compose up -d
+
+# 2. Create the ElevenLabs agent and its client tool (writes ELEVENLABS_AGENT_ID to .env)
+uv run python -m voice.setup_agent
+
+# 3. Optional: check the deep agent on its own
+uv run python -m deep_agent.agent "Does the Gold PPO plan cover physical therapy?"
+
+# 4. Talk to the voice agent (type; add --mic to speak, after `uv sync --extra mic`)
+uv run python -m voice.chat
+#   you> Hi, does the Gold PPO plan cover physical therapy, and when's the next opening?
+#   you> /quit
+
+# 5. Send finished calls to LangSmith (wait ~1 minute for post-call analysis)
+uv run python -m bridge.sync            # or --watch to keep polling
+```
+
+Open your LangSmith project (`LANGSMITH_PROJECT`, default `elevenlabs-deepagent-demo`) and go to **Threads**. The thread ID is the conversation ID printed by `voice.chat`.
+
+### Why the deep agent runs locally
+
+`ask_care_navigator` is an ElevenLabs **client tool**. ElevenLabs sends the tool call over the conversation's WebSocket to the process holding the session (`voice/chat.py`), which runs the deep agent and returns the answer. ElevenLabs never needs a URL for your code. To use the tool from the ElevenLabs dashboard's test widget or a phone number instead, make it a **server (webhook) tool** that calls an HTTPS endpoint hosting the deep agent.
+
+## Push mode (webhooks)
+
+1. Expose `bridge/webhook.py` over HTTPS (for a test, `cloudflared tunnel --url http://localhost:8080` or ngrok):
+   ```bash
+   ELEVENLABS_WEBHOOK_SECRET=<secret> uv run uvicorn bridge.webhook:app --port 8080
+   ```
+2. In ElevenLabs, create a workspace webhook pointing at `https://<host>/elevenlabs/webhook` and copy its HMAC secret.
+3. In [Agents settings](https://elevenlabs.io/app/agents/settings), set it as the post-call webhook, enable the **Transcript** event, and turn on **Use OpenTelemetry format**. Turn on **Enable retries** on the webhook.
+
+The receiver accepts the payload with or without the envelope, verifies `ElevenLabs-Signature`, and ignores non-OTel events.
+
+## The collector
+
+[`collector/config.yaml`](collector/config.yaml) has one traces pipeline:
+
+- **Receiver:** OTLP over HTTP (`:4318`) and gRPC (`:4317`).
+- **`transform/redact`:** an example policy that deletes `elevenlabs.telephony.*` (phone numbers) before anything leaves the collector. Add your own PII rules here.
+- **Exporters:** LangSmith (`otlp_http/langsmith`, with auth headers added here so apps never hold the LangSmith key), a rotating JSON file as an object-storage stand-in, and `debug`.
+
+To fan out further, add exporters (for example `awss3`, `googlecloudstorage`, Dynatrace or Datadog OTLP endpoints) and list them in the pipeline. To send different sources to different places, add a `routing` connector keyed on `service.name` (`elevenlabs-convai` vs `care-navigator-deep-agent`).
+
+**Self-hosted LangSmith:** set `LANGSMITH_OTLP_TRACES_ENDPOINT=https://<your-host>/api/v1/otel/v1/traces`. If you use an org-scoped key, uncomment `X-Tenant-Id` in the exporter headers.
+
+**Agents instead of projects:** LangSmith can route traces to an Agent with `Langsmith-Agent-Id` and `Langsmith-Agent-Environment` headers. Use those instead of `Langsmith-Project`, never both.
+
+## Why translation happens in the bridge, not the collector
+
+The collector's transform processor works one span at a time. Giving each agent reply its conversation history as input means reading every transcript span in the call, so `bridge/transform.py` does it in Python before the collector. Everything else (redaction, routing, sampling, fan-out) stays in the collector.
+
+## Project layout
+
+```
+bridge/
+  transform.py      elevenlabs.* → LangSmith fields (gen_ai.prompt/completion, langsmith.span.kind, usage, thread_id)
+  sync.py           pull mode: poll the ElevenLabs API, export to the collector
+  webhook.py        push mode: verify post-call webhook, export to the collector
+  otlp.py           post OTLP JSON to the collector
+collector/config.yaml
+deep_agent/
+  agent.py          care navigator deep agent; LangSmith SDK in OTel mode → collector
+  clinic_data.py    synthetic policies, coverage, and slots
+voice/
+  setup_agent.py    create/update the ElevenLabs agent + client tool via the API
+  chat.py           text or mic session; runs the client tool locally
+samples/            synthetic ElevenLabs OTLP export and its generator
+tests/              unit tests, offline smoke test, mocks
+```
+
+## Tests
+
+```bash
+uv run pytest                      # transform + webhook signature
+bash tests/smoke_offline.sh        # mock ElevenLabs + mock LangSmith, real collector and deep agent
+```
+
+## Limits to know
+
+- ElevenLabs truncates tool parameters, tool results, and reasoning at 4 KB per attribute, so long values may not parse as JSON.
+- File URLs in exported spans are signed and expire after about 15 minutes.
+- `bridge/sync.py` records sent conversation IDs in `.bridge_state.json`. Use a database or the webhook in production.
+- Transcripts can contain personal or health information. Decide what to redact in the collector before pointing it at shared backends.

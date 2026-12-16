@@ -1,0 +1,20 @@
+services:
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.167.0
+    command: ["--config=/etc/otelcol/config.yaml"]
+    # Values come from your shell, then .env, then these defaults.
+    environment:
+      LANGSMITH_API_KEY: ${LANGSMITH_API_KEY:?set LANGSMITH_API_KEY in .env}
+      LANGSMITH_PROJECT: ${LANGSMITH_PROJECT:-elevenlabs-deepagent-demo}
+      LANGSMITH_OTLP_TRACES_ENDPOINT: ${LANGSMITH_OTLP_TRACES_ENDPOINT:-https://api.smith.langchain.com/otel/v1/traces}
+      LANGSMITH_WORKSPACE_ID: ${LANGSMITH_WORKSPACE_ID:-}
+    user: "0:0" # lets the file exporter write to ./collector/data on Linux hosts
+    volumes:
+      - ./collector/config.yaml:/etc/otelcol/config.yaml:ro
+      - ./collector/data:/data
+    ports:
+      - "4317:4317" # OTLP gRPC
+      - "4318:4318" # OTLP HTTP
+    extra_hosts:
+      - "host.docker.internal:host-gateway" # used by the offline smoke test
+    restart: unless-stopped

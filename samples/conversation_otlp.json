@@ -1,0 +1,769 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "elevenlabs-convai"
+            }
+          },
+          {
+            "key": "elevenlabs.conversation_id",
+            "value": {
+              "stringValue": "conv_demo_0bae5a390c1b"
+            }
+          },
+          {
+            "key": "elevenlabs.agent_id",
+            "value": {
+              "stringValue": "agent_demo"
+            }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "elevenlabs.convai",
+            "version": "1.0.0"
+          },
+          "spans": [
+            {
+              "traceId": "0bae5a390c1b611dd78a0d488c1dec04",
+              "spanId": "add8d511e52102a5",
+              "name": "elevenlabs.conversation",
+              "kind": 1,
+              "startTimeUnixNano": "1797443078000000000",
+              "endTimeUnixNano": "1797443124000000000",
+              "attributes": [
+                {
+                  "key": "elevenlabs.agent_id",
+                  "value": {
+                    "stringValue": "agent_demo"
+                  }
+                },
+                {
+                  "key": "elevenlabs.agent_name",
+                  "value": {
+                    "stringValue": "Scheduling Assistant (demo)"
+                  }
+                },
+                {
+                  "key": "elevenlabs.conversation_id",
+                  "value": {
+                    "stringValue": "conv_demo_0bae5a390c1b"
+                  }
+                },
+                {
+                  "key": "elevenlabs.status",
+                  "value": {
+                    "stringValue": "done"
+                  }
+                },
+                {
+                  "key": "elevenlabs.session.duration_ms",
+                  "value": {
+                    "intValue": "46000"
+                  }
+                },
+                {
+                  "key": "elevenlabs.source",
+                  "value": {
+                    "stringValue": "post_call_webhook"
+                  }
+                },
+                {
+                  "key": "elevenlabs.environment",
+                  "value": {
+                    "stringValue": "staging"
+                  }
+                },
+                {
+                  "key": "elevenlabs.user_id",
+                  "value": {
+                    "stringValue": "caller-demo-001"
+                  }
+                },
+                {
+                  "key": "elevenlabs.cost",
+                  "value": {
+                    "intValue": "412"
+                  }
+                },
+                {
+                  "key": "elevenlabs.termination_reason",
+                  "value": {
+                    "stringValue": "end_call tool was called"
+                  }
+                },
+                {
+                  "key": "elevenlabs.analysis.call_successful",
+                  "value": {
+                    "stringValue": "success"
+                  }
+                },
+                {
+                  "key": "elevenlabs.analysis.transcript_summary",
+                  "value": {
+                    "stringValue": "Caller rescheduled a follow-up from Tuesday 10 AM to Thursday 2 PM."
+                  }
+                },
+                {
+                  "key": "elevenlabs.analysis.evaluation_criteria_results.resolved",
+                  "value": {
+                    "stringValue": "{\"criteria_id\": \"resolved\", \"result\": \"success\", \"rationale\": \"Appointment moved.\"}"
+                  }
+                },
+                {
+                  "key": "elevenlabs.dynamic_variable.clinic",
+                  "value": {
+                    "stringValue": "Demo Clinic"
+                  }
+                },
+                {
+                  "key": "elevenlabs.telephony.direction",
+                  "value": {
+                    "stringValue": "inbound"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              }
+            },
+            {
+              "traceId": "0bae5a390c1b611dd78a0d488c1dec04",
+              "spanId": "34c886530713f6aa",
+              "name": "elevenlabs.recv.agent_response",
+              "kind": 1,
+              "startTimeUnixNano": "1797443078000000000",
+              "endTimeUnixNano": "1797443082000000000",
+              "attributes": [
+                {
+                  "key": "elevenlabs.event.type",
+                  "value": {
+                    "stringValue": "agent"
+                  }
+                },
+                {
+                  "key": "elevenlabs.turn.index",
+                  "value": {
+                    "intValue": "0"
+                  }
+                },
+                {
+                  "key": "elevenlabs.agent.text",
+                  "value": {
+                    "stringValue": "Hi, this is the scheduling assistant. How can I help today?"
+                  }
+                },
+                {
+                  "key": "elevenlabs.producing_llm",
+                  "value": {
+                    "stringValue": "gemini-2.5-flash"
+                  }
+                },
+                {
+                  "key": "elevenlabs.voice_id",
+                  "value": {
+                    "stringValue": "voice_abc123"
+                  }
+                },
+                {
+                  "key": "elevenlabs.turn.agent_id",
+                  "value": {
+                    "stringValue": "agent_demo"
+                  }
+                },
+                {
+                  "key": "elevenlabs.llm_usage.gemini-2.5-flash.input",
+                  "value": {
+                    "stringValue": "{\"tokens\": 900, \"price\": 0.00027}"
+                  }
+                },
+                {
+                  "key": "elevenlabs.llm_usage.gemini-2.5-flash.input_cache_read",
+                  "value": {
+                    "stringValue": "{\"tokens\": 600, \"price\": 2e-05}"
+                  }
+                },
+                {
+                  "key": "elevenlabs.llm_usage.gemini-2.5-flash.output_total",
+                  "value": {
+                    "stringValue": "{\"tokens\": 25, \"price\": 6e-05}"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              },
+              "parentSpanId": "add8d511e52102a5"
+            },
+            {
+              "traceId": "0bae5a390c1b611dd78a0d488c1dec04",
+              "spanId": "71705c75c9ae4159",
+              "name": "elevenlabs.recv.user_transcript",
+              "kind": 1,
+              "startTimeUnixNano": "1797443082000000000",
+              "endTimeUnixNano": "1797443087000000000",
+              "attributes": [
+                {
+                  "key": "elevenlabs.event.type",
+                  "value": {
+                    "stringValue": "user"
+                  }
+                },
+                {
+                  "key": "elevenlabs.turn.index",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "elevenlabs.user.text",
+                  "value": {
+                    "stringValue": "I need to reschedule my follow-up appointment."
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              },
+              "parentSpanId": "add8d511e52102a5"
+            },
+            {
+              "traceId": "0bae5a390c1b611dd78a0d488c1dec04",
+              "spanId": "429ec903da333dc6",
+              "name": "elevenlabs.recv.agent_response",
+              "kind": 1,
+              "startTimeUnixNano": "1797443087000000000",
+              "endTimeUnixNano": "1797443098000000000",
+              "attributes": [
+                {
+                  "key": "elevenlabs.event.type",
+                  "value": {
+                    "stringValue": "agent"
+                  }
+                },
+                {
+                  "key": "elevenlabs.turn.index",
+                  "value": {
+                    "intValue": "2"
+                  }
+                },
+                {
+                  "key": "elevenlabs.agent.text",
+                  "value": {
+                    "stringValue": "Sure. Let me look up your upcoming appointments."
+                  }
+                },
+                {
+                  "key": "elevenlabs.producing_llm",
+                  "value": {
+                    "stringValue": "gemini-2.5-flash"
+                  }
+                },
+                {
+                  "key": "elevenlabs.voice_id",
+                  "value": {
+                    "stringValue": "voice_abc123"
+                  }
+                },
+                {
+                  "key": "elevenlabs.turn.agent_id",
+                  "value": {
+                    "stringValue": "agent_demo"
+                  }
+                },
+                {
+                  "key": "elevenlabs.metric.convai_ttf_audio_since_silence_ms",
+                  "value": {
+                    "doubleValue": 814.4
+                  }
+                },
+                {
+                  "key": "elevenlabs.metric.convai_llm_service_ttfb_ms",
+                  "value": {
+                    "doubleValue": 343.2
+                  }
+                },
+                {
+                  "key": "elevenlabs.metric.convai_tts_service_ttfb_ms",
+                  "value": {
+                    "doubleValue": 120.7
+                  }
+                },
+                {
+                  "key": "elevenlabs.llm_usage.gemini-2.5-flash.input",
+                  "value": {
+                    "stringValue": "{\"tokens\": 1000, \"price\": 0.00027}"
+                  }
+                },
+                {
+                  "key": "elevenlabs.llm_usage.gemini-2.5-flash.input_cache_read",
+                  "value": {
+                    "stringValue": "{\"tokens\": 600, \"price\": 2e-05}"
+                  }
+                },
+                {
+                  "key": "elevenlabs.llm_usage.gemini-2.5-flash.output_total",
+                  "value": {
+                    "stringValue": "{\"tokens\": 27, \"price\": 6e-05}"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              },
+              "parentSpanId": "add8d511e52102a5"
+            },
+            {
+              "traceId": "0bae5a390c1b611dd78a0d488c1dec04",
+              "spanId": "f1c10faba62c2ec2",
+              "name": "elevenlabs.tool.lookup_appointments",
+              "kind": 1,
+              "startTimeUnixNano": "1797443087000000000",
+              "endTimeUnixNano": "1797443088420000000",
+              "attributes": [
+                {
+                  "key": "elevenlabs.event.type",
+                  "value": {
+                    "stringValue": "client_tool_call"
+                  }
+                },
+                {
+                  "key": "elevenlabs.tool.name",
+                  "value": {
+                    "stringValue": "lookup_appointments"
+                  }
+                },
+                {
+                  "key": "elevenlabs.tool.latency_ms",
+                  "value": {
+                    "doubleValue": 1420.0
+                  }
+                },
+                {
+                  "key": "elevenlabs.tool.params",
+                  "value": {
+                    "stringValue": "{\"patient_ref\": \"demo-001\"}"
+                  }
+                },
+                {
+                  "key": "elevenlabs.tool.result",
+                  "value": {
+                    "stringValue": "{\"appointments\": [{\"id\": \"apt_1\", \"when\": \"Tue 10:00\"}]}"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              },
+              "parentSpanId": "429ec903da333dc6"
+            },
+            {
+              "traceId": "0bae5a390c1b611dd78a0d488c1dec04",
+              "spanId": "6630bb3d708c2c3f",
+              "name": "elevenlabs.recv.user_transcript",
+              "kind": 1,
+              "startTimeUnixNano": "1797443098000000000",
+              "endTimeUnixNano": "1797443100000000000",
+              "attributes": [
+                {
+                  "key": "elevenlabs.event.type",
+                  "value": {
+                    "stringValue": "user"
+                  }
+                },
+                {
+                  "key": "elevenlabs.turn.index",
+                  "value": {
+                    "intValue": "3"
+                  }
+                },
+                {
+                  "key": "elevenlabs.user.text",
+                  "value": {
+                    "stringValue": "Thanks."
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              },
+              "parentSpanId": "add8d511e52102a5"
+            },
+            {
+              "traceId": "0bae5a390c1b611dd78a0d488c1dec04",
+              "spanId": "2202090be1932345",
+              "name": "elevenlabs.recv.agent_response",
+              "kind": 1,
+              "startTimeUnixNano": "1797443100000000000",
+              "endTimeUnixNano": "1797443109000000000",
+              "attributes": [
+                {
+                  "key": "elevenlabs.event.type",
+                  "value": {
+                    "stringValue": "agent"
+                  }
+                },
+                {
+                  "key": "elevenlabs.turn.index",
+                  "value": {
+                    "intValue": "4"
+                  }
+                },
+                {
+                  "key": "elevenlabs.agent.text",
+                  "value": {
+                    "stringValue": "I found your appointment on Tuesday at 10 AM. Would Thursday at 2 PM work instead?"
+                  }
+                },
+                {
+                  "key": "elevenlabs.producing_llm",
+                  "value": {
+                    "stringValue": "gemini-2.5-flash"
+                  }
+                },
+                {
+                  "key": "elevenlabs.voice_id",
+                  "value": {
+                    "stringValue": "voice_abc123"
+                  }
+                },
+                {
+                  "key": "elevenlabs.turn.agent_id",
+                  "value": {
+                    "stringValue": "agent_demo"
+                  }
+                },
+                {
+                  "key": "elevenlabs.metric.convai_ttf_audio_since_silence_ms",
+                  "value": {
+                    "doubleValue": 816.4
+                  }
+                },
+                {
+                  "key": "elevenlabs.metric.convai_llm_service_ttfb_ms",
+                  "value": {
+                    "doubleValue": 345.2
+                  }
+                },
+                {
+                  "key": "elevenlabs.metric.convai_tts_service_ttfb_ms",
+                  "value": {
+                    "doubleValue": 120.7
+                  }
+                },
+                {
+                  "key": "elevenlabs.llm_usage.gemini-2.5-flash.input",
+                  "value": {
+                    "stringValue": "{\"tokens\": 1100, \"price\": 0.00027}"
+                  }
+                },
+                {
+                  "key": "elevenlabs.llm_usage.gemini-2.5-flash.input_cache_read",
+                  "value": {
+                    "stringValue": "{\"tokens\": 600, \"price\": 2e-05}"
+                  }
+                },
+                {
+                  "key": "elevenlabs.llm_usage.gemini-2.5-flash.output_total",
+                  "value": {
+                    "stringValue": "{\"tokens\": 29, \"price\": 6e-05}"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              },
+              "parentSpanId": "add8d511e52102a5"
+            },
+            {
+              "traceId": "0bae5a390c1b611dd78a0d488c1dec04",
+              "spanId": "f3bc92f39179298d",
+              "name": "elevenlabs.recv.user_transcript",
+              "kind": 1,
+              "startTimeUnixNano": "1797443109000000000",
+              "endTimeUnixNano": "1797443112000000000",
+              "attributes": [
+                {
+                  "key": "elevenlabs.event.type",
+                  "value": {
+                    "stringValue": "user"
+                  }
+                },
+                {
+                  "key": "elevenlabs.turn.index",
+                  "value": {
+                    "intValue": "5"
+                  }
+                },
+                {
+                  "key": "elevenlabs.user.text",
+                  "value": {
+                    "stringValue": "Yes, Thursday works."
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              },
+              "parentSpanId": "add8d511e52102a5"
+            },
+            {
+              "traceId": "0bae5a390c1b611dd78a0d488c1dec04",
+              "spanId": "49e0f026d7f94388",
+              "name": "elevenlabs.recv.agent_response",
+              "kind": 1,
+              "startTimeUnixNano": "1797443112000000000",
+              "endTimeUnixNano": "1797443118000000000",
+              "attributes": [
+                {
+                  "key": "elevenlabs.event.type",
+                  "value": {
+                    "stringValue": "agent"
+                  }
+                },
+                {
+                  "key": "elevenlabs.turn.index",
+                  "value": {
+                    "intValue": "6"
+                  }
+                },
+                {
+                  "key": "elevenlabs.agent.text",
+                  "value": {
+                    "stringValue": "Done. You're booked for Thursday at 2 PM. Anything else?"
+                  }
+                },
+                {
+                  "key": "elevenlabs.producing_llm",
+                  "value": {
+                    "stringValue": "gemini-2.5-flash"
+                  }
+                },
+                {
+                  "key": "elevenlabs.voice_id",
+                  "value": {
+                    "stringValue": "voice_abc123"
+                  }
+                },
+                {
+                  "key": "elevenlabs.turn.agent_id",
+                  "value": {
+                    "stringValue": "agent_demo"
+                  }
+                },
+                {
+                  "key": "elevenlabs.metric.convai_ttf_audio_since_silence_ms",
+                  "value": {
+                    "doubleValue": 818.4
+                  }
+                },
+                {
+                  "key": "elevenlabs.metric.convai_llm_service_ttfb_ms",
+                  "value": {
+                    "doubleValue": 347.2
+                  }
+                },
+                {
+                  "key": "elevenlabs.metric.convai_tts_service_ttfb_ms",
+                  "value": {
+                    "doubleValue": 120.7
+                  }
+                },
+                {
+                  "key": "elevenlabs.llm_usage.gemini-2.5-flash.input",
+                  "value": {
+                    "stringValue": "{\"tokens\": 1200, \"price\": 0.00027}"
+                  }
+                },
+                {
+                  "key": "elevenlabs.llm_usage.gemini-2.5-flash.input_cache_read",
+                  "value": {
+                    "stringValue": "{\"tokens\": 600, \"price\": 2e-05}"
+                  }
+                },
+                {
+                  "key": "elevenlabs.llm_usage.gemini-2.5-flash.output_total",
+                  "value": {
+                    "stringValue": "{\"tokens\": 31, \"price\": 6e-05}"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              },
+              "parentSpanId": "add8d511e52102a5"
+            },
+            {
+              "traceId": "0bae5a390c1b611dd78a0d488c1dec04",
+              "spanId": "fb0b380c6d3af043",
+              "name": "elevenlabs.tool.reschedule_appointment",
+              "kind": 1,
+              "startTimeUnixNano": "1797443112000000000",
+              "endTimeUnixNano": "1797443112900000000",
+              "attributes": [
+                {
+                  "key": "elevenlabs.event.type",
+                  "value": {
+                    "stringValue": "client_tool_call"
+                  }
+                },
+                {
+                  "key": "elevenlabs.tool.name",
+                  "value": {
+                    "stringValue": "reschedule_appointment"
+                  }
+                },
+                {
+                  "key": "elevenlabs.tool.latency_ms",
+                  "value": {
+                    "doubleValue": 900.0
+                  }
+                },
+                {
+                  "key": "elevenlabs.tool.params",
+                  "value": {
+                    "stringValue": "{\"appointment_id\": \"apt_1\", \"new_time\": \"Thu 14:00\"}"
+                  }
+                },
+                {
+                  "key": "elevenlabs.tool.result",
+                  "value": {
+                    "stringValue": "{\"status\": \"confirmed\"}"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              },
+              "parentSpanId": "49e0f026d7f94388"
+            },
+            {
+              "traceId": "0bae5a390c1b611dd78a0d488c1dec04",
+              "spanId": "4e8c78bd4d90a7c6",
+              "name": "elevenlabs.recv.user_transcript",
+              "kind": 1,
+              "startTimeUnixNano": "1797443118000000000",
+              "endTimeUnixNano": "1797443120000000000",
+              "attributes": [
+                {
+                  "key": "elevenlabs.event.type",
+                  "value": {
+                    "stringValue": "user"
+                  }
+                },
+                {
+                  "key": "elevenlabs.turn.index",
+                  "value": {
+                    "intValue": "7"
+                  }
+                },
+                {
+                  "key": "elevenlabs.user.text",
+                  "value": {
+                    "stringValue": "No, that's all."
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              },
+              "parentSpanId": "add8d511e52102a5"
+            },
+            {
+              "traceId": "0bae5a390c1b611dd78a0d488c1dec04",
+              "spanId": "76b6221d5fae3463",
+              "name": "elevenlabs.recv.agent_response",
+              "kind": 1,
+              "startTimeUnixNano": "1797443120000000000",
+              "endTimeUnixNano": "1797443124000000000",
+              "attributes": [
+                {
+                  "key": "elevenlabs.event.type",
+                  "value": {
+                    "stringValue": "agent"
+                  }
+                },
+                {
+                  "key": "elevenlabs.turn.index",
+                  "value": {
+                    "intValue": "8"
+                  }
+                },
+                {
+                  "key": "elevenlabs.agent.text",
+                  "value": {
+                    "stringValue": "Have a great day."
+                  }
+                },
+                {
+                  "key": "elevenlabs.producing_llm",
+                  "value": {
+                    "stringValue": "gemini-2.5-flash"
+                  }
+                },
+                {
+                  "key": "elevenlabs.voice_id",
+                  "value": {
+                    "stringValue": "voice_abc123"
+                  }
+                },
+                {
+                  "key": "elevenlabs.turn.agent_id",
+                  "value": {
+                    "stringValue": "agent_demo"
+                  }
+                },
+                {
+                  "key": "elevenlabs.metric.convai_ttf_audio_since_silence_ms",
+                  "value": {
+                    "doubleValue": 820.4
+                  }
+                },
+                {
+                  "key": "elevenlabs.metric.convai_llm_service_ttfb_ms",
+                  "value": {
+                    "doubleValue": 349.2
+                  }
+                },
+                {
+                  "key": "elevenlabs.metric.convai_tts_service_ttfb_ms",
+                  "value": {
+                    "doubleValue": 120.7
+                  }
+                },
+                {
+                  "key": "elevenlabs.llm_usage.gemini-2.5-flash.input",
+                  "value": {
+                    "stringValue": "{\"tokens\": 1300, \"price\": 0.00027}"
+                  }
+                },
+                {
+                  "key": "elevenlabs.llm_usage.gemini-2.5-flash.input_cache_read",
+                  "value": {
+                    "stringValue": "{\"tokens\": 600, \"price\": 2e-05}"
+                  }
+                },
+                {
+                  "key": "elevenlabs.llm_usage.gemini-2.5-flash.output_total",
+                  "value": {
+                    "stringValue": "{\"tokens\": 33, \"price\": 6e-05}"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              },
+              "parentSpanId": "add8d511e52102a5"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

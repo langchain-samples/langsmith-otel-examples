@@ -1,0 +1,63 @@
+# OpenTelemetry Collector: one OTLP entry point, fanned out to several backends.
+#
+#   deep agent (LangSmith SDK, OTel mode) ──┐
+#                                           ├─> otlp receiver ─> redact ─┬─> LangSmith
+#   ElevenLabs bridge (pull or webhook) ────┘                             ├─> file (object-storage stand-in)
+#                                                                         └─> debug (stdout)
+#
+# Add Dynatrace, Datadog, Tempo, S3, etc. as more exporters on the same pipeline.
+
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+      grpc:
+        endpoint: 0.0.0.0:4317
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 80
+    spike_limit_percentage: 25
+
+  # Example policy hook: drop phone-call metadata (caller/callee numbers) before
+  # anything leaves the collector. Extend with your own PII/PHI rules.
+  transform/redact:
+    error_mode: ignore
+    trace_statements:
+      - delete_matching_keys(span.attributes, "^(elevenlabs\\.telephony\\..*|langsmith\\.metadata\\.telephony_.*)$")
+
+exporters:
+  otlp_http/langsmith:
+    traces_endpoint: ${env:LANGSMITH_OTLP_TRACES_ENDPOINT}
+    encoding: proto
+    headers:
+      x-api-key: ${env:LANGSMITH_API_KEY}
+      Langsmith-Project: ${env:LANGSMITH_PROJECT}
+      # Org-scoped keys also need the workspace:
+      # X-Tenant-Id: ${env:LANGSMITH_WORKSPACE_ID}
+    retry_on_failure:
+      enabled: true
+    sending_queue:
+      enabled: true
+      batch:
+        flush_timeout: 2s
+
+  # Stand-in for object storage: newline-delimited OTLP JSON on disk.
+  # Swap for `awss3`, `googlecloudstorage`, or `azureblob` exporters in production.
+  file/archive:
+    path: /data/traces.jsonl
+    rotation:
+      max_megabytes: 50
+      max_backups: 5
+
+  debug:
+    verbosity: basic
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, transform/redact]
+      exporters: [otlp_http/langsmith, file/archive, debug]
