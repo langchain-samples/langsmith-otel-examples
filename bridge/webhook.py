@@ -54,8 +54,8 @@ async def elevenlabs_webhook(request: Request):
 
     resp = export(payload)
     if resp.status_code >= 300:
-        log.error("collector rejected trace: %s %s", resp.status_code, resp.text[:300])
-        raise HTTPException(502, "collector rejected trace")  # 5xx: ElevenLabs retries if enabled
+        log.error("trace rejected: %s %s", resp.status_code, resp.text[:300])
+        raise HTTPException(502, "trace rejected downstream")  # 5xx: ElevenLabs retries if enabled
     return {"ok": True}
 
 

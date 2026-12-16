@@ -1,7 +1,8 @@
 """Care navigator: a LangChain deep agent the voice agent hands harder questions to.
 
-Tracing goes through the LangSmith SDK in OTel mode, so spans leave the process
-as OTLP and pass through the collector like the ElevenLabs traces. Each run is
+With TRACE_VIA=collector (default), the LangSmith SDK runs in OTel mode, so spans
+leave the process as OTLP and pass through the collector like the ElevenLabs
+traces. With TRACE_VIA=direct, it uses normal LangSmith tracing. Each run is
 tagged with the ElevenLabs conversation ID as `thread_id`, which puts the voice
 call and the deep agent work in the same LangSmith thread.
 
@@ -20,9 +21,16 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
-def configure_otel_tracing() -> None:
-    """Send LangSmith traces as OTLP to the collector instead of straight to LangSmith."""
+def configure_tracing() -> None:
+    """Point LangSmith tracing at the collector (OTLP) or straight at LangSmith."""
     os.environ.setdefault("LANGSMITH_TRACING", "true")
+    if os.environ.get("TRACE_VIA", "collector").strip().lower() == "direct":
+        # Normal LangSmith SDK tracing. Derive the API URL from the OTLP endpoint so
+        # self-hosted works with one setting: https://host/api/v1/otel/v1/traces -> https://host/api/v1
+        otlp = os.environ.get("LANGSMITH_OTLP_TRACES_ENDPOINT", "")
+        if otlp.endswith("/otel/v1/traces"):
+            os.environ.setdefault("LANGSMITH_ENDPOINT", otlp.removesuffix("/otel/v1/traces"))
+        return
     os.environ.setdefault("LANGSMITH_TRACING_MODE", "otel")
     os.environ.setdefault("OTEL_EXPORTER_OTLP_ENDPOINT", os.environ.get("OTEL_COLLECTOR_URL", "http://localhost:4318"))
     os.environ.setdefault("OTEL_SERVICE_NAME", "care-navigator-deep-agent")
@@ -30,7 +38,7 @@ def configure_otel_tracing() -> None:
     os.environ.setdefault("OTEL_EXPORTER_OTLP_HEADERS", "x-source=deep-agent")
 
 
-configure_otel_tracing()
+configure_tracing()
 
 from deepagents import create_deep_agent  # noqa: E402
 
@@ -103,7 +111,13 @@ def ask(question: str, conversation_id: str | None = None, agent=None) -> str:
 
 
 def flush_traces() -> None:
-    """Export buffered spans before the process exits."""
+    """Export buffered traces before the process exits (both tracing modes)."""
+    try:
+        from langchain_core.tracers.langchain import wait_for_all_tracers
+
+        wait_for_all_tracers()
+    except Exception:  # noqa: BLE001 - best effort on shutdown
+        pass
     try:
         from opentelemetry import trace
 

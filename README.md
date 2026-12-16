@@ -1,6 +1,6 @@
 # ElevenLabs voice agent + deep agent → one LangSmith, through an OTel Collector
 
-A voice agent built on [ElevenLabs Agents](https://elevenlabs.io/docs/eleven-agents/overview) hands harder questions to a [LangChain deep agent](https://docs.langchain.com/oss/python/deepagents/overview). Both send OpenTelemetry traces through one [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/), which forwards them to LangSmith and anywhere else you need. In LangSmith, the phone call and the deep agent work it triggered show up in the **same thread**.
+A voice agent built on [ElevenLabs Agents](https://elevenlabs.io/docs/eleven-agents/overview) hands harder questions to a [LangChain deep agent](https://docs.langchain.com/oss/python/deepagents/overview). Both send OpenTelemetry traces through one [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/), which forwards them to LangSmith and anywhere else you need. In LangSmith, the phone call and the deep agent work it triggered show up in the **same thread**. One setting, `TRACE_VIA`, switches between sending through the collector and sending straight to LangSmith, so you can show both.
 
 ```
  caller ──> ElevenLabs agent ──client tool──> deep agent (runs locally)
@@ -33,10 +33,50 @@ Without the translation step, LangSmith still accepts ElevenLabs traces, but eve
 
 All modes share one trace ID per conversation, so you can mix them (for example, live monitoring plus pull for the durable record).
 
+## With or without a collector
+
+Set `TRACE_VIA` in `.env`, or per command (a shell value overrides `.env`):
+
+- **`TRACE_VIA=collector`** (default): the bridge and the deep agent send OTLP to the local collector (`docker compose up -d`). The collector adds LangSmith auth, tags and processing, then fans out.
+- **`TRACE_VIA=direct`**: no collector and no Docker. The bridge posts OTLP JSON straight to LangSmith's `/otel/v1/traces`, and the deep agent uses normal LangSmith SDK tracing.
+
+| | `collector` | `direct` |
+| --- | --- | --- |
+| Setup | `docker compose up -d` | nothing extra |
+| LangSmith API key held by | the collector only | each app |
+| Voice traces with inputs, outputs, usage, cost | yes (bridge translates) | yes (bridge translates) |
+| Voice call and deep agent in one thread | yes | yes |
+| `source=elevenlabs` metadata | yes (`transform/tag_source`) | no (`ls_provider=elevenlabs` from the bridge is still there) |
+| `slow-turn` tag and `latency_bucket` | yes (custom processor) | no |
+| Phone numbers removed | yes (`transform/redact`) | **no**, sent to LangSmith as-is |
+| Other backends (object storage, Dynatrace, ...) | add exporters | LangSmith only |
+
+### Show both side by side
+
+Make one call (Quickstart steps 2–4), then send it to two projects and compare them in LangSmith:
+
+```bash
+docker compose up -d
+uv run python -m bridge.sync --conversation-id <conversation_id>      # -> elevenlabs-deepagent-demo
+
+TRACE_VIA=direct LANGSMITH_PROJECT=elevenlabs-deepagent-demo-direct \
+  uv run python -m bridge.sync --conversation-id <conversation_id>    # -> ...-direct
+```
+
+`--conversation-id` re-sends even if the call was sent before. The runs match except for what the collector adds: `source`, `latency_bucket`, the `slow-turn` tag, and redaction. To compare the deep agent too, run it once each way:
+
+```bash
+uv run python -m deep_agent.agent "Does Gold PPO cover physical therapy?"
+TRACE_VIA=direct LANGSMITH_PROJECT=elevenlabs-deepagent-demo-direct \
+  uv run python -m deep_agent.agent "Does Gold PPO cover physical therapy?"
+```
+
+For a full call without a collector, run `voice.chat` and `bridge.sync` with `TRACE_VIA=direct`.
+
 ## Prerequisites
 
 - Python 3.11+ and [uv](https://docs.astral.sh/uv/)
-- Docker (for the collector; Go is only needed to run the processor's unit tests)
+- Docker, for the collector (not needed with `TRACE_VIA=direct`). Go is only needed to run the processor's unit tests.
 - A LangSmith account and API key ([cloud](https://smith.langchain.com) or self-hosted)
 - An ElevenLabs account (below)
 - An API key for the deep agent's model provider (Anthropic by default; any `init_chat_model` string works)
@@ -57,7 +97,7 @@ To use an **existing** agent instead of the demo one, skip `setup_agent`, set `E
 cp .env.example .env        # fill in LANGSMITH_API_KEY, ELEVENLABS_API_KEY, ANTHROPIC_API_KEY
 uv sync
 
-# 1. Build and start the collector (LangSmith + file archive + stdout)
+# 1. Build and start the collector (skip with TRACE_VIA=direct)
 docker compose up -d
 
 # 2. Create the ElevenLabs agent and its client tool (writes ELEVENLABS_AGENT_ID to .env)
@@ -150,14 +190,14 @@ bridge/
   transform.py      elevenlabs.* → LangSmith fields (gen_ai.prompt/completion, langsmith.span.kind, usage, thread_id)
   sync.py           pull mode: poll the ElevenLabs API, export to the collector
   webhook.py        push mode: verify post-call webhook, export to the collector
-  otlp.py           post OTLP JSON to the collector
+  otlp.py           post OTLP JSON to the collector, or to LangSmith with TRACE_VIA=direct
 collector/
   config.yaml           pipeline: source tag, custom processor, redaction, exporters
   elevenlabsprocessor/  custom processor (Go) that flags slow agent turns
   builder-config.yaml   ocb manifest for the custom collector build
   Dockerfile            builds the custom collector
 deep_agent/
-  agent.py          care navigator deep agent; LangSmith SDK in OTel mode → collector
+  agent.py          care navigator deep agent; LangSmith SDK in OTel mode → collector (normal tracing when direct)
   clinic_data.py    synthetic policies, coverage, and slots
 voice/
   setup_agent.py    create/update the ElevenLabs agent + client tool via the API
@@ -172,6 +212,7 @@ tests/              unit tests, offline smoke test, mocks
 uv run pytest                                      # transform + webhook signature
 (cd collector/elevenlabsprocessor && go test ./...) # custom processor
 bash tests/smoke_offline.sh                        # mock ElevenLabs + LangSmith, real collector and deep agent
+bash tests/smoke_offline.sh direct                 # same, without the collector
 ```
 
 ## Limits to know

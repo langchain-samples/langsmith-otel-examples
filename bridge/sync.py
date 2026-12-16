@@ -1,8 +1,8 @@
-"""Pull finished ElevenLabs conversations and send them to the collector. No webhooks.
+"""Pull finished ElevenLabs conversations and send them to LangSmith. No webhooks.
 
 Polls the ElevenLabs API for completed conversations, fetches each one with
 `GET /v1/convai/conversations/{id}?format=opentelemetry`, translates it, and
-posts it to the collector. Only outbound HTTPS is needed, so it runs behind a
+posts it to the collector (or straight to LangSmith with TRACE_VIA=direct). Only outbound HTTPS is needed, so it runs behind a
 firewall. Progress is kept in .bridge_state.json so each call is sent once.
 
   uv run python -m bridge.sync              # one pass over the last 24 hours
@@ -24,7 +24,7 @@ from pathlib import Path
 import httpx
 from dotenv import load_dotenv
 
-from bridge.otlp import export
+from bridge.otlp import export, trace_via
 
 load_dotenv()
 
@@ -71,7 +71,7 @@ def send(client: httpx.Client, conversation_id: str) -> bool:
         return False
     resp = export(conv)
     ok = resp.status_code < 300
-    print(f"{conversation_id}: collector {resp.status_code}")
+    print(f"{conversation_id}: {trace_via()} {resp.status_code}")
     return ok
 
 

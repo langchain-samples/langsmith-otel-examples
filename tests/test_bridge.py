@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 from fastapi import HTTPException
 
+from bridge.otlp import destination
 from bridge.transform import _usage, transform
 from bridge.webhook import verify_signature
 
@@ -83,3 +84,26 @@ def test_signature_accepts_valid_and_rejects_tampered_or_stale():
         verify_signature(body, _sign(body, secret, now - 3600), secret)
     with pytest.raises(HTTPException):
         verify_signature(body, None, secret)
+
+
+def test_destination_collector_default(monkeypatch):
+    monkeypatch.delenv("TRACE_VIA", raising=False)
+    monkeypatch.setenv("OTEL_COLLECTOR_URL", "http://collector:4318/")
+    url, headers = destination()
+    assert url == "http://collector:4318/v1/traces"
+    assert "x-api-key" not in headers  # the collector holds the LangSmith key
+
+
+def test_destination_direct(monkeypatch):
+    monkeypatch.setenv("TRACE_VIA", "direct")
+    monkeypatch.setenv("LANGSMITH_API_KEY", "k")
+    monkeypatch.setenv("LANGSMITH_PROJECT", "p")
+    monkeypatch.setenv("LANGSMITH_OTLP_TRACES_ENDPOINT", "https://ls.example/api/v1/otel/v1/traces")
+    monkeypatch.setenv("LANGSMITH_WORKSPACE_ID", "ws")
+    url, headers = destination()
+    assert url == "https://ls.example/api/v1/otel/v1/traces"
+    assert headers == {"Content-Type": "application/json", "x-api-key": "k", "Langsmith-Project": "p", "X-Tenant-Id": "ws"}
+
+    monkeypatch.setenv("TRACE_VIA", "sideways")
+    with pytest.raises(ValueError):
+        destination()

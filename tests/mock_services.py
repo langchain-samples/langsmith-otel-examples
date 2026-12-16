@@ -2,7 +2,8 @@
 
   :9998  ElevenLabs API: list + GET ?format=opentelemetry, serving samples/conversation_otlp.json
          with the conversation ID rewritten to MOCK_CONVERSATION_ID
-  :9999  LangSmith OTLP endpoint: accepts POST /otel/v1/traces, logs headers to mock_langsmith.log
+  :9999  LangSmith: accepts any POST (OTLP at /otel/v1/traces, SDK runs at /runs/...), logs
+         path and headers to MOCK_LOG; GET /info returns {} so the SDK uses defaults
 """
 
 from __future__ import annotations
@@ -47,9 +48,16 @@ class ElevenLabs(BaseHTTPRequestHandler):
 
 
 class LangSmith(BaseHTTPRequestHandler):
+    def do_GET(self):  # noqa: N802
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", "2")
+        self.end_headers()
+        self.wfile.write(b"{}")
+
     def do_POST(self):  # noqa: N802
         n = int(self.headers.get("Content-Length", 0))
-        self.rfile.read(n)
+        body = self.rfile.read(n)
         with LOG.open("a") as f:
             f.write(json.dumps({
                 "path": self.path,
@@ -57,6 +65,7 @@ class LangSmith(BaseHTTPRequestHandler):
                 "project": self.headers.get("Langsmith-Project"),
                 "has_api_key": bool(self.headers.get("x-api-key")),
                 "bytes": n,
+                "has_conversation_id": CONV_ID.encode() in body,  # what links runs into one thread
             }) + "\n")
         self.send_response(200)
         self.send_header("Content-Type", "application/x-protobuf")
