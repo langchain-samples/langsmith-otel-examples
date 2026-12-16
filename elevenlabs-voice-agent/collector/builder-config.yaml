@@ -13,7 +13,7 @@ processors:
   - gomod: go.opentelemetry.io/collector/processor/memorylimiterprocessor v0.167.0
   - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/processor/transformprocessor v1.6.0
   # The custom processor, built from the local folder.
-  - gomod: github.com/langchain-ai/elevenlabs-langsmith-otel-demo/collector/elevenlabsprocessor v0.0.0
+  - gomod: github.com/langchain-samples/langsmith-otel-examples/elevenlabs-voice-agent/collector/elevenlabsprocessor v0.0.0
     path: ./elevenlabsprocessor
 
 exporters:

@@ -1,4 +1,4 @@
-module github.com/langchain-ai/elevenlabs-langsmith-otel-demo/collector/elevenlabsprocessor
+module github.com/langchain-samples/langsmith-otel-examples/elevenlabs-voice-agent/collector/elevenlabsprocessor
 
 go 1.26.0
 
