@@ -44,6 +44,18 @@ jobs:
       - run: uv sync --locked
       - run: uv run pytest
 
+  strands:
+    name: Strands vendor
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: vendors/strands
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run pytest
+
   collector:
     name: Collector processor and pipeline
     runs-on: ubuntu-latest

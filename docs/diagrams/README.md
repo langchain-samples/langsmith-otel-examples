@@ -8,6 +8,7 @@ Each diagram has two files: the [Excalidraw](https://excalidraw.com) source (`.e
 | [harness](harness.svg) | [README](../../README.md): the three levels of checks |
 | [elevenlabs-dataflow](elevenlabs-dataflow.svg) | [vendors/elevenlabs](../../vendors/elevenlabs/README.md) |
 | [livekit-dataflow](livekit-dataflow.svg) | [vendors/livekit](../../vendors/livekit/README.md) |
+| [strands-dataflow](strands-dataflow.svg) | [vendors/strands](../../vendors/strands/README.md) |
 
 ## Edit one
 
