@@ -9,11 +9,13 @@ models below run on LiveKit Inference), plus the TRACE_VIA settings in .env.exam
 from __future__ import annotations
 
 from dotenv import load_dotenv
-from livekit.agents import Agent, AgentServer, AgentSession, JobContext, RunContext, cli, function_tool
 
-from langsmith_tracing import setup_langsmith_tracing
-
+# Before importing LiveKit: it reads OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT at import.
 load_dotenv()
+
+from livekit.agents import Agent, AgentServer, AgentSession, JobContext, RunContext, cli, function_tool  # noqa: E402
+
+from langsmith_tracing import check_config, setup_langsmith_tracing  # noqa: E402
 
 ORDERS = {"1042": "shipped Tuesday, arriving Friday"}
 
@@ -46,4 +48,5 @@ async def entrypoint(ctx: JobContext) -> None:
 
 
 if __name__ == "__main__":
+    check_config()
     cli.run_app(server)

@@ -132,7 +132,7 @@ The receiver accepts the payload with or without the envelope, verifies `ElevenL
 The [shared collector](../../collector/config.yaml) has one traces pipeline for every vendor. The parts that matter here:
 
 - **Receiver:** OTLP over HTTP (`:4318`) and gRPC (`:4317`).
-- **`transform/tag_source`:** sets `langsmith.metadata.source=elevenlabs` on every span whose resource has `service.name=elevenlabs-convai` (what ElevenLabs exports use). LangSmith shows it as run metadata, so you can filter on `source = elevenlabs`. The deep agent's spans already carry `source=deep-agent` from the LangSmith SDK.
+- **`transform/tag_source`:** sets `langsmith.metadata.source=elevenlabs` on every span whose resource has `service.name=elevenlabs-convai`. That name, and the `elevenlabs.convai` scope the Go processor matches, come from the synthetic fixture (`fixtures/make_sample.py`), not a captured ElevenLabs export. Check a real export and adjust both if they differ. LangSmith shows it as run metadata, so you can filter on `source = elevenlabs`. The deep agent's spans already carry `source=deep-agent` from the LangSmith SDK, and a source your app set is kept. ElevenLabs' own conversation source (for example `post_call_webhook`) lands in `elevenlabs_source` so it doesn't collide.
 - **`transform/livekit`:** only touches LiveKit spans; ElevenLabs spans pass through.
 - **`elevenlabs`:** the custom processor described below.
 - **`transform/redact`:** an example policy that deletes `elevenlabs.telephony.*` (phone numbers) before anything leaves the collector. Add your own PII rules here.
@@ -140,7 +140,7 @@ The [shared collector](../../collector/config.yaml) has one traces pipeline for 
 
 To fan out further, add exporters (for example `awss3`, `googlecloudstorage`, Dynatrace or Datadog OTLP endpoints) and list them in the pipeline. To send different sources to different places, add a `routing` connector keyed on `service.name` (`elevenlabs-convai` vs `care-navigator-deep-agent`).
 
-**Self-hosted LangSmith:** set `LANGSMITH_OTLP_TRACES_ENDPOINT=https://<your-host>/api/v1/otel/v1/traces`. If you use an org-scoped key, uncomment `X-Tenant-Id` in the exporter headers.
+**Self-hosted LangSmith:** set `LANGSMITH_OTLP_TRACES_ENDPOINT=https://<your-host>/api/v1/otel/v1/traces`. If you use an org-scoped key, set `LANGSMITH_WORKSPACE_ID` in the root `.env`; the collector sends it as `X-Tenant-Id`.
 
 **Agents instead of projects:** LangSmith can route traces to an Agent with `Langsmith-Agent-Id` and `Langsmith-Agent-Environment` headers. Use those instead of `Langsmith-Project`, never both.
 

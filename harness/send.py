@@ -19,13 +19,11 @@ import json
 import sys
 import urllib.request
 
-from harness.core import REPO_ROOT, Vendor, env, refresh_ids, trace_ids, vendors
-
-DEFAULT_OTLP = "https://api.smith.langchain.com/otel/v1/traces"
+from harness.core import REPO_ROOT, Vendor, env, langsmith_otlp_endpoint, refresh_ids, trace_ids, vendors
 
 
 def load_dotenv() -> None:
-    """Minimal .env loader (KEY=value lines); real environment variables win."""
+    """Minimal .env loader (KEY=value lines, optional quotes); real environment variables win."""
     import os
 
     path = REPO_ROOT / ".env"
@@ -35,7 +33,10 @@ def load_dotenv() -> None:
         line = line.strip()
         if line and not line.startswith("#") and "=" in line:
             key, _, value = line.partition("=")
-            os.environ.setdefault(key.strip(), value.strip())
+            value = value.strip()
+            if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
+                value = value[1:-1]
+            os.environ.setdefault(key.strip(), value)
 
 
 def destination(via: str, project: str | None = None) -> tuple[str, dict[str, str]]:
@@ -50,7 +51,7 @@ def destination(via: str, project: str | None = None) -> tuple[str, dict[str, st
     headers["Langsmith-Project"] = project or env("LANGSMITH_PROJECT", "langsmith-otel-examples")
     if env("LANGSMITH_WORKSPACE_ID"):
         headers["X-Tenant-Id"] = env("LANGSMITH_WORKSPACE_ID")
-    return env("LANGSMITH_OTLP_TRACES_ENDPOINT", DEFAULT_OTLP), headers
+    return langsmith_otlp_endpoint(), headers
 
 
 def prepare(vendor: Vendor, via: str, raw: bool = False) -> tuple[dict, str]:

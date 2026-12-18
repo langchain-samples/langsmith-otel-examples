@@ -10,7 +10,7 @@ Tested examples of third-party vendors sending OpenTelemetry traces into [LangSm
 | --- | --- | --- | --- | --- | --- |
 | [ElevenLabs Agents](vendors/elevenlabs/) | Post-call OTLP JSON, pulled from the API or pushed by webhook | 12 chain runs, no inputs or outputs; everything lands in metadata | Yes: `elevenlabs.*` → `gen_ai.*` / `langsmith.*`. In the bridge, because each reply needs the whole conversation | Conversation ID | No; offline with mocks |
 | [LiveKit Agents](vendors/livekit/) | OTel SDK tracer provider in the agent process, OTLP/HTTP | Usable: LLM runs with messages and usage, tool runs, threads. But 10 LLM runs for 3 model calls | Small: mark non-inference model spans as chains, copy turn text. In the collector (OTTL), or an exporter wrapper when sending direct | Room name, via `set_tracer_provider` metadata | No; fixture recorded from `livekit-agents` 1.9.4 |
-| [Strands Agents](vendors/strands/) | OTel SDK tracer provider in the agent process, OTLP/HTTP | Empty by default: messages are span events, which LangSmith ignores. With Strands' semconv opt-in, usable but 5 LLM runs for 3 model calls | One env var, then mark non-model operations as chains. In the collector (OTTL), or LangSmith's own Strands exporter when sending direct | Conversation ID, via `Agent(trace_attributes=...)` | No; fixture recorded from `strands-agents` 1.70.0 |
+| [Strands Agents](vendors/strands/) | OTel SDK tracer provider in the agent process, OTLP/HTTP | Usable: messages (read from span events), tool runs, threads. But 8 LLM runs for 3 model calls, and agent runs repeat the model calls' token usage | Mark non-model operations as chains; Strands' semconv opt-in keeps usage on model runs only. In the collector (OTTL), or LangSmith's own Strands exporter when sending direct | Conversation ID, via `Agent(trace_attributes=...)` | No; fixture recorded from `strands-agents` 1.70.0 |
 
 "Raw" means sent straight to LangSmith with no changes. Each vendor's `expected.json` states the raw and fixed-up results exactly, and the harness checks them.
 
@@ -68,9 +68,9 @@ uv run python -m harness.send --via direct --raw        # straight to LangSmith,
 1. `transform/tag_source` adds `langsmith.metadata.source=<vendor>`, so you can filter by vendor in LangSmith.
 2. Per-vendor fix-ups that work one span at a time, such as `transform/livekit` and `transform/strands`.
 3. Custom processors, such as [`processors/elevenlabs`](collector/processors/elevenlabs) (Go), which tags slow agent turns.
-4. `transform/redact` removes phone numbers and caller identity before anything leaves.
+4. `transform/redact` removes the phone-number and caller-identity keys these samples know about, from resource, span and span event attributes, before anything leaves. It's an example policy, not complete PII removal: transcripts and tool payloads still go through.
 
-It exports to LangSmith, a file (object-storage stand-in) and `debug`. Add other OTLP backends as more exporters. The collector holds the LangSmith key, so apps sending through it don't need one.
+It exports to LangSmith, a file (object-storage stand-in) and `debug`. Add other OTLP backends as more exporters. The collector holds the LangSmith key, so apps sending through it don't need one. For the same reason, `docker-compose.yml` publishes its ports on localhost only: the receiver has no auth.
 
 Fix-ups that need more than one span, like ElevenLabs' conversation history, can't run in the collector. They run in your code before export instead.
 

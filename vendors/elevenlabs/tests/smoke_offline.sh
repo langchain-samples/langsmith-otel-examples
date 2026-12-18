@@ -14,8 +14,15 @@ export TRACE_VIA="$MODE"
 export MOCK_CONVERSATION_ID="conv_smoke_$(date +%s)"
 export MOCK_LOG=/tmp/mock_langsmith.log
 export LANGSMITH_PROJECT=smoke-project
-mkdir -p "$REPO_ROOT/collector/data"
-rm -f "$REPO_ROOT/collector/data/traces.jsonl"  # check only this run's spans
+# Own ports and data folder, so a collector you already run is left alone.
+export OTLP_HTTP_PORT=24318 OTLP_GRPC_PORT=24317 COLLECTOR_DATA_DIR=./collector/data/smoke
+archive="$REPO_ROOT/collector/data/smoke/traces.jsonl"
+for port in 9998 9999 "$OTLP_HTTP_PORT" "$OTLP_GRPC_PORT"; do
+  python3 -c "import socket,sys; s=socket.socket(); sys.exit(s.connect_ex(('127.0.0.1', $port)) == 0)" \
+    || { echo "FAIL: port $port is in use"; exit 1; }
+done
+mkdir -p "$REPO_ROOT/collector/data/smoke"
+rm -f "$archive"  # check only this run's spans
 
 uv run python tests/mock_services.py >/tmp/mock_services.log 2>&1 &
 MOCKS=$!
@@ -31,7 +38,7 @@ if [ "$MODE" = collector ]; then
   LANGSMITH_OTLP_TRACES_ENDPOINT=http://host.docker.internal:9999/otel/v1/traces \
     "${COMPOSE[@]}" up -d --build
   # Apps talk only to the collector; they never get the LangSmith key or URL.
-  APP_ENV=(env -u LANGSMITH_API_KEY -u LANGSMITH_ENDPOINT OTEL_COLLECTOR_URL=http://localhost:4318)
+  APP_ENV=(env -u LANGSMITH_API_KEY -u LANGSMITH_ENDPOINT OTEL_COLLECTOR_URL=http://localhost:$OTLP_HTTP_PORT)
 elif [ "$MODE" = direct ]; then
   # Pin every LangSmith URL to the mock so nothing reaches a real workspace.
   APP_ENV=(env LANGSMITH_API_KEY=smoke-key LANGSMITH_ENDPOINT=http://localhost:9999
@@ -66,7 +73,6 @@ if [ "$MODE" = direct ]; then
 fi
 
 echo "== collector processors (checked in the file archive)"
-archive="$REPO_ROOT/collector/data/traces.jsonl"
 grep -q '"key":"langsmith.metadata.source","value":{"stringValue":"elevenlabs"}' "$archive" \
   || fail "transform/tag_source did not tag ElevenLabs spans"
 grep -q '"key":"langsmith.metadata.latency_bucket"' "$archive" || fail "elevenlabs processor did not add latency_bucket"

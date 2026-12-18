@@ -22,12 +22,12 @@
       "frameId": null,
       "index": "a0",
       "roundness": null,
-      "seed": 1312521853,
+      "seed": 421464064,
       "version": 2,
-      "versionNonce": 1012936915,
+      "versionNonce": 725448704,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797544147800,
+      "updated": 1797603489904,
       "link": null,
       "locked": false,
       "text": "Strands Agents -> LangSmith data flow",
@@ -45,7 +45,7 @@
       "type": "text",
       "x": 0,
       "y": 44,
-      "width": 864.7374267578125,
+      "width": 918.401611328125,
       "height": 20,
       "angle": 0,
       "strokeColor": "#495057",
@@ -59,21 +59,21 @@
       "frameId": null,
       "index": "a1",
       "roundness": null,
-      "seed": 1679782867,
+      "seed": 1379235840,
       "version": 2,
-      "versionNonce": 1570126301,
+      "versionNonce": 1266026496,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797544147800,
+      "updated": 1797603489904,
       "link": null,
       "locked": false,
-      "text": "Strands emits OpenTelemetry GenAI spans itself. One environment variable and one fix-up make them read well in LangSmith.",
+      "text": "Strands emits OpenTelemetry GenAI spans itself. One fix-up corrects run types; one environment variable keeps usage on model runs.",
       "fontSize": 16,
       "fontFamily": 5,
       "textAlign": "left",
       "verticalAlign": "top",
       "containerId": null,
-      "originalText": "Strands emits OpenTelemetry GenAI spans itself. One environment variable and one fix-up make them read well in LangSmith.",
+      "originalText": "Strands emits OpenTelemetry GenAI spans itself. One fix-up corrects run types; one environment variable keeps usage on model runs.",
       "autoResize": true,
       "lineHeight": 1.25
     },
@@ -98,21 +98,21 @@
       "roundness": {
         "type": 3
       },
-      "seed": 111191773,
+      "seed": 805177344,
       "version": 3,
-      "versionNonce": 679537747,
+      "versionNonce": 1372157952,
       "isDeleted": false,
       "boundElements": [
         {
           "type": "text",
-          "id": "mp-p3j5pxUSTPhcOYK50c"
+          "id": "ZX7Spx7Xef5Xy0nZojr6l"
         },
         {
           "id": "a1",
           "type": "arrow"
         }
       ],
-      "updated": 1797544147805,
+      "updated": 1797603489906,
       "link": null,
       "locked": false
     },
@@ -137,14 +137,14 @@
       "roundness": {
         "type": 3
       },
-      "seed": 776438131,
+      "seed": 1556510720,
       "version": 4,
-      "versionNonce": 991572883,
+      "versionNonce": 399210496,
       "isDeleted": false,
       "boundElements": [
         {
           "type": "text",
-          "id": "ej5MsZxBGQ9sL7WXFhSIS"
+          "id": "XVQ-V0Pfuc0xY057Yu4oR"
         },
         {
           "id": "a1",
@@ -155,7 +155,7 @@
           "type": "arrow"
         }
       ],
-      "updated": 1797544147805,
+      "updated": 1797603489906,
       "link": null,
       "locked": false
     },
@@ -180,14 +180,14 @@
       "roundness": {
         "type": 3
       },
-      "seed": 1560396605,
+      "seed": 318572544,
       "version": 4,
-      "versionNonce": 581163123,
+      "versionNonce": 752777216,
       "isDeleted": false,
       "boundElements": [
         {
           "type": "text",
-          "id": "rF2ckxgjTf4Qt6ihzK0Ii"
+          "id": "U3KmbNlxXwMhPC4y6qEbT"
         },
         {
           "id": "a2",
@@ -198,7 +198,7 @@
           "type": "arrow"
         }
       ],
-      "updated": 1797544147806,
+      "updated": 1797603489906,
       "link": null,
       "locked": false
     },
@@ -221,12 +221,12 @@
       "frameId": null,
       "index": "a5",
       "roundness": null,
-      "seed": 1063050003,
+      "seed": 1832351744,
       "version": 4,
-      "versionNonce": 1301345885,
+      "versionNonce": 598345728,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797544147805,
+      "updated": 1797603489906,
       "link": null,
       "locked": false,
       "points": [
@@ -273,12 +273,12 @@
       "frameId": null,
       "index": "a6",
       "roundness": null,
-      "seed": 364925853,
+      "seed": 1042024448,
       "version": 4,
-      "versionNonce": 1099088669,
+      "versionNonce": 919078912,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797544147805,
+      "updated": 1797603489906,
       "link": null,
       "locked": false,
       "points": [
@@ -327,14 +327,14 @@
       "roundness": {
         "type": 3
       },
-      "seed": 1674969267,
+      "seed": 1200125952,
       "version": 5,
-      "versionNonce": 985527667,
+      "versionNonce": 216430592,
       "isDeleted": false,
       "boundElements": [
         {
           "type": "text",
-          "id": "JZpblOSdV4pZXN-uEeaQG"
+          "id": "Egm0g8q3Sf1MmQwH8tnf2"
         },
         {
           "id": "a3",
@@ -349,7 +349,7 @@
           "type": "arrow"
         }
       ],
-      "updated": 1797544147807,
+      "updated": 1797603489909,
       "link": null,
       "locked": false
     },
@@ -372,12 +372,12 @@
       "frameId": null,
       "index": "a8",
       "roundness": null,
-      "seed": 1829623805,
+      "seed": 760940544,
       "version": 4,
-      "versionNonce": 746216509,
+      "versionNonce": 1885669376,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797544147806,
+      "updated": 1797603489906,
       "link": null,
       "locked": false,
       "points": [
@@ -430,14 +430,14 @@
       "roundness": {
         "type": 3
       },
-      "seed": 358183507,
+      "seed": 800684032,
       "version": 4,
-      "versionNonce": 1081370195,
+      "versionNonce": 1406760960,
       "isDeleted": false,
       "boundElements": [
         {
           "type": "text",
-          "id": "E-Gj0-6E-M3Ut0loyxNAO"
+          "id": "GnIsBRVExFGG6_ACEz8CY"
         },
         {
           "id": "a4",
@@ -448,7 +448,7 @@
           "type": "arrow"
         }
       ],
-      "updated": 1797544147807,
+      "updated": 1797603489909,
       "link": null,
       "locked": false
     },
@@ -473,14 +473,14 @@
       "roundness": {
         "type": 3
       },
-      "seed": 485216349,
+      "seed": 1555695616,
       "version": 4,
-      "versionNonce": 1945578899,
+      "versionNonce": 1440446464,
       "isDeleted": false,
       "boundElements": [
         {
           "type": "text",
-          "id": "BP-Jz929GG7BFypo335aG"
+          "id": "y_USLIWAsCAykz-EDMbsz"
         },
         {
           "id": "a5",
@@ -491,7 +491,7 @@
           "type": "arrow"
         }
       ],
-      "updated": 1797544147807,
+      "updated": 1797603489909,
       "link": null,
       "locked": false
     },
@@ -514,17 +514,17 @@
       "frameId": null,
       "index": "aB",
       "roundness": null,
-      "seed": 1421717491,
+      "seed": 1774876672,
       "version": 4,
-      "versionNonce": 2070418973,
+      "versionNonce": 1749026816,
       "isDeleted": false,
       "boundElements": [
         {
           "type": "text",
-          "id": "PNGn7DfWqsVifvuWxZDSr"
+          "id": "PJXhhRvne86YKkPHpAwfk"
         }
       ],
-      "updated": 1797544147807,
+      "updated": 1797603489909,
       "link": null,
       "locked": false,
       "points": [
@@ -571,17 +571,17 @@
       "frameId": null,
       "index": "aC",
       "roundness": null,
-      "seed": 590068925,
+      "seed": 1211697152,
       "version": 4,
-      "versionNonce": 1348243261,
+      "versionNonce": 1960642560,
       "isDeleted": false,
       "boundElements": [
         {
           "type": "text",
-          "id": "0BLJOefchi9WG8_1okYk7"
+          "id": "txGkGGqnl--qt8QtjUT5U"
         }
       ],
-      "updated": 1797544147807,
+      "updated": 1797603489909,
       "link": null,
       "locked": false,
       "points": [
@@ -630,14 +630,14 @@
       "roundness": {
         "type": 3
       },
-      "seed": 1141455251,
+      "seed": 968587264,
       "version": 4,
-      "versionNonce": 1719796531,
+      "versionNonce": 2074900480,
       "isDeleted": false,
       "boundElements": [
         {
           "type": "text",
-          "id": "OdKeEPbSQ74ozmp87GdhP"
+          "id": "-ZZN41LA4y5uTwac_lbgz"
         },
         {
           "id": "a6",
@@ -648,7 +648,7 @@
           "type": "arrow"
         }
       ],
-      "updated": 1797544147807,
+      "updated": 1797603489909,
       "link": null,
       "locked": false
     },
@@ -671,12 +671,12 @@
       "frameId": null,
       "index": "aE",
       "roundness": null,
-      "seed": 1198464285,
+      "seed": 1809319936,
       "version": 4,
-      "versionNonce": 2083134557,
+      "versionNonce": 177866752,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797544147807,
+      "updated": 1797603489909,
       "link": null,
       "locked": false,
       "points": [
@@ -727,12 +727,12 @@
       "frameId": null,
       "index": "aF",
       "roundness": null,
-      "seed": 7507763,
+      "seed": 1670150144,
       "version": 4,
-      "versionNonce": 1284139293,
+      "versionNonce": 565708800,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797544147807,
+      "updated": 1797603489909,
       "link": null,
       "locked": false,
       "points": [
@@ -785,22 +785,22 @@
       "roundness": {
         "type": 3
       },
-      "seed": 1629974909,
+      "seed": 1133971456,
       "version": 2,
-      "versionNonce": 1783885267,
+      "versionNonce": 2084927488,
       "isDeleted": false,
       "boundElements": [
         {
           "type": "text",
-          "id": "rX9qcwLrosy8F8u_f3ylm"
+          "id": "mWFQCShb17oS_jg_dm8YR"
         }
       ],
-      "updated": 1797544147800,
+      "updated": 1797603489904,
       "link": null,
       "locked": false
     },
     {
-      "id": "mp-p3j5pxUSTPhcOYK50c",
+      "id": "ZX7Spx7Xef5Xy0nZojr6l",
       "type": "text",
       "x": 51.2799072265625,
       "y": 135,
@@ -818,12 +818,12 @@
       "frameId": null,
       "index": "aH",
       "roundness": null,
-      "seed": 126405853,
+      "seed": 1861093376,
       "version": 3,
-      "versionNonce": 1968080349,
+      "versionNonce": 156633088,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797544147808,
+      "updated": 1797603489909,
       "link": null,
       "locked": false,
       "text": "User or\ncalling service",
@@ -837,7 +837,7 @@
       "lineHeight": 1.25
     },
     {
-      "id": "ej5MsZxBGQ9sL7WXFhSIS",
+      "id": "XVQ-V0Pfuc0xY057Yu4oR",
       "type": "text",
       "x": 358.6797332763672,
       "y": 125,
@@ -855,12 +855,12 @@
       "frameId": null,
       "index": "aI",
       "roundness": null,
-      "seed": 435497277,
+      "seed": 1944913920,
       "version": 3,
-      "versionNonce": 824906355,
+      "versionNonce": 1693349888,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797544147808,
+      "updated": 1797603489909,
       "link": null,
       "locked": false,
       "text": "Your Strands Agent\nmodel (Bedrock, Anthropic, OpenAI...)\n+ @tool functions",
@@ -874,7 +874,7 @@
       "lineHeight": 1.25
     },
     {
-      "id": "rF2ckxgjTf4Qt6ihzK0Ii",
+      "id": "U3KmbNlxXwMhPC4y6qEbT",
       "type": "text",
       "x": 785,
       "y": 129,
@@ -892,12 +892,12 @@
       "frameId": null,
       "index": "aJ",
       "roundness": null,
-      "seed": 1800862109,
+      "seed": 17565696,
       "version": 3,
-      "versionNonce": 412860989,
+      "versionNonce": 22349824,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797544147808,
+      "updated": 1797603489909,
       "link": null,
       "locked": false,
       "text": "spans from strands.telemetry.tracer\n\ninvoke_agent <name>    model name, messages\n  execute_event_loop_cycle\n    chat                 gen_ai.* messages, tokens\n    execute_tool <name>  arguments, result\n\nevery span: langsmith.metadata.thread_id\n(Agent trace_attributes)",
@@ -911,11 +911,11 @@
       "lineHeight": 1.2
     },
     {
-      "id": "JZpblOSdV4pZXN-uEeaQG",
+      "id": "Egm0g8q3Sf1MmQwH8tnf2",
       "type": "text",
-      "x": 339.0077209472656,
+      "x": 345.57574462890625,
       "y": 320,
-      "width": 301.98455810546875,
+      "width": 288.8485107421875,
       "height": 100,
       "angle": 0,
       "strokeColor": "#1e1e1e",
@@ -929,26 +929,26 @@
       "frameId": null,
       "index": "aK",
       "roundness": null,
-      "seed": 1708545917,
+      "seed": 814155776,
       "version": 3,
-      "versionNonce": 564546579,
+      "versionNonce": 811563008,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797544147808,
+      "updated": 1797603489909,
       "link": null,
       "locked": false,
-      "text": "langsmith_tracing.py\nOTEL_SEMCONV_STABILITY_OPT_IN=\n  gen_ai_latest_experimental,\n  gen_ai_span_attributes_only, ...\nglobal TracerProvider + OTLPSpanExporter",
+      "text": "langsmith_tracing.py\nOTEL_SEMCONV_STABILITY_OPT_IN=\n  all 3 tokens: usage on model spans only\nOTLPSpanExporter on the global\n(or existing) TracerProvider",
       "fontSize": 16,
       "fontFamily": 5,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "provider",
-      "originalText": "langsmith_tracing.py\nOTEL_SEMCONV_STABILITY_OPT_IN=\n  gen_ai_latest_experimental,\n  gen_ai_span_attributes_only, ...\nglobal TracerProvider + OTLPSpanExporter",
+      "originalText": "langsmith_tracing.py\nOTEL_SEMCONV_STABILITY_OPT_IN=\n  all 3 tokens: usage on model spans only\nOTLPSpanExporter on the global\n(or existing) TracerProvider",
       "autoResize": true,
       "lineHeight": 1.25
     },
     {
-      "id": "E-Gj0-6E-M3Ut0loyxNAO",
+      "id": "GnIsBRVExFGG6_ACEz8CY",
       "type": "text",
       "x": 98.73573303222656,
       "y": 550,
@@ -966,12 +966,12 @@
       "frameId": null,
       "index": "aL",
       "roundness": null,
-      "seed": 2092813469,
+      "seed": 780404736,
       "version": 3,
-      "versionNonce": 1807905437,
+      "versionNonce": 561252352,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797544147808,
+      "updated": 1797603489909,
       "link": null,
       "locked": false,
       "text": "TRACE_VIA=collector\nshared collector, transform/strands:\nevery op except chat and execute_tool\n-> chain; source=strands",
@@ -985,11 +985,11 @@
       "lineHeight": 1.25
     },
     {
-      "id": "BP-Jz929GG7BFypo335aG",
+      "id": "y_USLIWAsCAykz-EDMbsz",
       "type": "text",
-      "x": 687.9358139038086,
+      "x": 687.1918106079102,
       "y": 550,
-      "width": 204.1283721923828,
+      "width": 205.6163787841797,
       "height": 80,
       "angle": 0,
       "strokeColor": "#1e1e1e",
@@ -1003,26 +1003,26 @@
       "frameId": null,
       "index": "aM",
       "roundness": null,
-      "seed": 1744056573,
+      "seed": 1354958848,
       "version": 3,
-      "versionNonce": 2110345651,
+      "versionNonce": 1706063872,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797544147808,
+      "updated": 1797603489909,
       "link": null,
       "locked": false,
-      "text": "TRACE_VIA=direct\nLangSmith's Strands exporter\n(langsmith[strands-agents]):\nsame run types, in process",
+      "text": "TRACE_VIA=direct\nLangSmith's Strands exporter\n(langsmith[strands-agents]):\nsame run types with the opt-in",
       "fontSize": 16,
       "fontFamily": 5,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "direct",
-      "originalText": "TRACE_VIA=direct\nLangSmith's Strands exporter\n(langsmith[strands-agents]):\nsame run types, in process",
+      "originalText": "TRACE_VIA=direct\nLangSmith's Strands exporter\n(langsmith[strands-agents]):\nsame run types with the opt-in",
       "autoResize": true,
       "lineHeight": 1.25
     },
     {
-      "id": "PNGn7DfWqsVifvuWxZDSr",
+      "id": "PJXhhRvne86YKkPHpAwfk",
       "type": "text",
       "x": 341.8210754394531,
       "y": 476.25,
@@ -1040,12 +1040,12 @@
       "frameId": null,
       "index": "aN",
       "roundness": null,
-      "seed": 2074020189,
+      "seed": 1394739200,
       "version": 3,
-      "versionNonce": 460592893,
+      "versionNonce": 1706231808,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797544147808,
+      "updated": 1797603489909,
       "link": null,
       "locked": false,
       "text": "OTLP",
@@ -1059,7 +1059,7 @@
       "lineHeight": 1.25
     },
     {
-      "id": "0BLJOefchi9WG8_1okYk7",
+      "id": "txGkGGqnl--qt8QtjUT5U",
       "type": "text",
       "x": 621.8210754394531,
       "y": 476.25,
@@ -1077,12 +1077,12 @@
       "frameId": null,
       "index": "aO",
       "roundness": null,
-      "seed": 2107198077,
+      "seed": 1929316352,
       "version": 3,
-      "versionNonce": 381330259,
+      "versionNonce": 1222735872,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797544147808,
+      "updated": 1797603489909,
       "link": null,
       "locked": false,
       "text": "OTLP",
@@ -1096,7 +1096,7 @@
       "lineHeight": 1.25
     },
     {
-      "id": "OdKeEPbSQ74ozmp87GdhP",
+      "id": "-ZZN41LA4y5uTwac_lbgz",
       "type": "text",
       "x": 347.08770751953125,
       "y": 795,
@@ -1114,12 +1114,12 @@
       "frameId": null,
       "index": "aP",
       "roundness": null,
-      "seed": 1809948573,
+      "seed": 1677461504,
       "version": 3,
-      "versionNonce": 1110585181,
+      "versionNonce": 1242695680,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797544147808,
+      "updated": 1797603489909,
       "link": null,
       "locked": false,
       "text": "LangSmith thread = conversation ID\none LLM run per model call (messages, tokens)\ntool runs; agent runs as chains",
@@ -1133,11 +1133,11 @@
       "lineHeight": 1.25
     },
     {
-      "id": "rX9qcwLrosy8F8u_f3ylm",
+      "id": "mWFQCShb17oS_jg_dm8YR",
       "type": "text",
       "x": 1115,
       "y": 543.75,
-      "width": 266.4769287109375,
+      "width": 249.82681274414062,
       "height": 112.5,
       "angle": 0,
       "strokeColor": "#1e1e1e",
@@ -1151,21 +1151,21 @@
       "frameId": null,
       "index": "aQ",
       "roundness": null,
-      "seed": 1022967165,
+      "seed": 1031211008,
       "version": 3,
-      "versionNonce": 1422967027,
+      "versionNonce": 502429696,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797544147808,
+      "updated": 1797603489909,
       "link": null,
       "locked": false,
-      "text": "Without the opt-in and fix-up\n\nMessages are span events, which\nLangSmith ignores: every run is empty.\nAll spans carry gen_ai.system or the\nmodel name, so 8 of 9 become LLM runs.",
+      "text": "Without the opt-in and fix-up\n\nMessages arrive (LangSmith reads the\nspan events), but 8 of 9 spans become\nLLM runs, and agent runs repeat the\nmodel calls' token usage.",
       "fontSize": 15,
       "fontFamily": 5,
       "textAlign": "left",
       "verticalAlign": "middle",
       "containerId": "warn",
-      "originalText": "Without the opt-in and fix-up\n\nMessages are span events, which\nLangSmith ignores: every run is empty.\nAll spans carry gen_ai.system or the\nmodel name, so 8 of 9 become LLM runs.",
+      "originalText": "Without the opt-in and fix-up\n\nMessages arrive (LangSmith reads the\nspan events), but 8 of 9 spans become\nLLM runs, and agent runs repeat the\nmodel calls' token usage.",
       "autoResize": true,
       "lineHeight": 1.25
     }

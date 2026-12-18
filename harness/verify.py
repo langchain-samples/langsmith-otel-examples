@@ -18,7 +18,7 @@ import sys
 import time
 import uuid
 
-from harness.core import THREAD_KEYS, compare, env, iter_spans, summarize, vendors
+from harness.core import THREAD_KEYS, compare, env, iter_spans, langsmith_otlp_endpoint, summarize, vendors
 from harness.send import load_dotenv, send
 
 SELECTS = ["ID", "NAME", "RUN_TYPE", "INPUTS", "OUTPUTS", "METADATA", "TOTAL_TOKENS", "THREAD_ID", "TRACE_ID"]
@@ -82,7 +82,7 @@ def main() -> int:
     from langsmith import Client  # only the live check needs the SDK
 
     project = args.project or env("LANGSMITH_PROJECT", "langsmith-otel-examples")
-    endpoint = env("LANGSMITH_OTLP_TRACES_ENDPOINT", "https://api.smith.langchain.com/otel/v1/traces")
+    endpoint = langsmith_otlp_endpoint()
     api_url = env("LANGSMITH_ENDPOINT") or endpoint.removesuffix("/otel/v1/traces")
     client = Client(api_url=api_url, api_key=env("LANGSMITH_API_KEY"), workspace_id=env("LANGSMITH_WORKSPACE_ID"))
 

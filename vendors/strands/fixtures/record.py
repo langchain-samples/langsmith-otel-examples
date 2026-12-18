@@ -3,7 +3,7 @@
 Runs a Strands Agent with a scripted model (no Bedrock, API keys, or network) and exports
 the spans Strands emits as OTLP JSON. Re-record after upgrading strands-agents:
 
-  OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental,gen_ai_span_attributes_only \
+  OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental,gen_ai_span_attributes_only,gen_ai_usage_on_model_spans_only \
     uv run python fixtures/record.py chat-demo-0001 > fixtures/support_chat.json
 
 The argument is the thread ID, set with Agent(trace_attributes=...) as in

@@ -28,10 +28,10 @@ Raw output is already usable, which most vendors can't say. The extra LLM runs c
    - **Turn text.** Copy each `agent_turn`'s `lk.pii.user_input` and `lk.pii.response.text` to `input.value` and `output.value`.
 
    Where they run depends on `TRACE_VIA`:
-   - **`collector`** (default): `transform/livekit` in the [shared collector](../../collector/config.yaml) applies both. The collector also tags spans `source=livekit`, removes SIP phone numbers and caller identity, and holds the LangSmith key.
+   - **`collector`** (default): `transform/livekit` in the [shared collector](../../collector/config.yaml) applies both. The collector also tags spans `source=livekit`, removes SIP attributes, participant identity and room name, and holds the LangSmith key.
    - **`direct`**: `LangSmithFixups` in `langsmith_tracing.py` wraps the OTLP exporter and applies both just before export. It runs at export time because LiveKit sets the model and operation after a span starts, and ended spans are read-only.
 
-[`mapping.py`](mapping.py) is the same rules in stdlib Python over OTLP JSON. The [harness](../../harness/) uses it to predict LangSmith's runs, and the tests check that the three copies of the rule agree.
+[`mapping.py`](mapping.py) is the same rules in stdlib Python over OTLP JSON. The [harness](../../harness/) uses it to predict LangSmith's runs, Tests check that the three copies of the rule list the same operations, and `harness/collector_check.sh` sends voice-style spans (STT, TTS, a model call, an agent turn) through the real collector to check its result.
 
 ## Add it to your agent
 
@@ -51,7 +51,7 @@ async def entrypoint(ctx: JobContext) -> None:
     ...
 ```
 
-LiveKit runs each job in its own process by default, so the thread ID applies to one call. Flush on shutdown, or the last spans of a call can be lost when the job process exits.
+LiveKit runs each job in its own process by default, so the thread ID applies to one call. With the thread executor (`job_executor_type=JobExecutorType.THREAD`, the default on Windows and in Jupyter), jobs share one process and one tracer provider, so concurrent calls all get the thread ID of the call that started last. Use the process executor, or LangSmith's own LiveKit integration (see Limits). Flush on shutdown, or the last spans of a call can be lost when the job process exits.
 
 [`example_agent.py`](example_agent.py) is a complete agent (STT, LLM and TTS on LiveKit Inference, plus a `lookup_order` tool):
 
@@ -68,9 +68,9 @@ With the collector, put your LangSmith key in the repo root `.env` (see [`../../
 ## Personal data
 
 - `allow_pii=False` in `setup_langsmith_tracing` tells LiveKit to drop transcripts and tool payloads (`lk.pii.*`) before export. Agent turns then have no inputs or outputs in LangSmith.
-- `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=false` omits message content from LLM spans. It defaults to on.
+- `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=false` omits message content from LLM spans. It defaults to on. Set it in the environment or `.env`; `example_agent.py` loads `.env` before importing LiveKit, which reads the variable at import.
 - Leave LiveKit's `RecordingOptions.input_delta` off (the default). With it on, each LLM span records only the messages added since the previous call, so LangSmith's LLM runs would show partial inputs.
-- The collector's `transform/redact` removes SIP numbers and participant identity. With `TRACE_VIA=direct` nothing is redacted.
+- The collector's `transform/redact` removes `lk.sip.*`, `lk.pii.sip.*`, participant identity and room name from resource, span and span event attributes. It's an example policy, not complete: transcripts and tool payloads still go through. With `TRACE_VIA=direct` nothing is redacted.
 
 ## Re-record the fixture
 
@@ -98,4 +98,4 @@ fixtures/
 
 - Not yet tested against a live LiveKit room, or read back from a real LangSmith project (`harness/verify.py` exists for that).
 - The run-type rule depends on LiveKit setting `gen_ai.operation.name` only on real inference spans, as 1.9.4 does. Re-record the fixture and rerun the checks after upgrading.
-- STT and TTS spans become chain runs. LangSmith has no speech run type, so speech timings show as latency and metadata only.
+- STT and TTS spans become chain runs, so speech timings show as latency and metadata only. LangSmith's own LiveKit integration (`langsmith.integrations.livekit`, beta) takes a different approach: it makes STT and TTS LLM runs with audio attached, and keeps thread IDs separate per conversation even with the thread executor. This sample uses chain runs so the token-bearing LLM runs count only real model calls, and so the same rule works in the collector without an SDK. Try the integration if you want audio in LangSmith; the two shouldn't be combined on one provider.

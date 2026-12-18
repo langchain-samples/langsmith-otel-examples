@@ -16,10 +16,15 @@ services:
     user: "0:0" # lets the file exporter write to ./collector/data on Linux hosts
     volumes:
       - ./collector/config.yaml:/etc/otelcol/config.yaml:ro
-      - ./collector/data:/data
+      # The offline checks set COLLECTOR_DATA_DIR and the ports below so they don't touch
+      # a collector you already run.
+      - ${COLLECTOR_DATA_DIR:-./collector/data}:/data
+    # Localhost only: the collector accepts OTLP without auth and sends it with your key.
+    # To take traces from other hosts, bind to an interface you control and add an
+    # authenticator to the otlp receiver.
     ports:
-      - "4317:4317" # OTLP gRPC
-      - "4318:4318" # OTLP HTTP
+      - "127.0.0.1:${OTLP_GRPC_PORT:-4317}:4317" # OTLP gRPC
+      - "127.0.0.1:${OTLP_HTTP_PORT:-4318}:4318" # OTLP HTTP
     extra_hosts:
       - "host.docker.internal:host-gateway" # used by the offline tests
     restart: unless-stopped

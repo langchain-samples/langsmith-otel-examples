@@ -6,6 +6,7 @@ import (
 
 	"go.opentelemetry.io/collector/component/componenttest"
 	"go.opentelemetry.io/collector/consumer/consumertest"
+	"go.opentelemetry.io/collector/pdata/pcommon"
 	"go.opentelemetry.io/collector/pdata/ptrace"
 	"go.opentelemetry.io/collector/processor/processortest"
 )
@@ -77,5 +78,18 @@ func TestConfigValidate(t *testing.T) {
 	}
 	if err := createDefaultConfig().(*Config).Validate(); err != nil {
 		t.Error(err)
+	}
+}
+
+func TestAddTagKeepsArrayTags(t *testing.T) {
+	td := ptrace.NewTraces()
+	attrs := td.ResourceSpans().AppendEmpty().ScopeSpans().AppendEmpty().Spans().AppendEmpty().Attributes()
+	tags := attrs.PutEmptySlice(tagsAttr)
+	tags.AppendEmpty().SetStr("interrupted")
+	addTag(attrs, "slow-turn")
+	addTag(attrs, "slow-turn")
+	got, _ := attrs.Get(tagsAttr)
+	if got.Type() != pcommon.ValueTypeSlice || got.Slice().Len() != 2 || got.Slice().At(1).Str() != "slow-turn" {
+		t.Errorf("array tags = %v", got.AsRaw())
 	}
 }

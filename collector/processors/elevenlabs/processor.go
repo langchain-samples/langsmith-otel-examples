@@ -11,7 +11,7 @@ import (
 )
 
 const (
-	agentSpanName   = "agent_response"                                      // name after bridge/transform.py
+	agentSpanName   = "agent_response"                                      // name after vendors/elevenlabs/mapping.py
 	rawAgentSpan    = "elevenlabs.recv.agent_response"                      // name if the bridge was skipped
 	latencyAttr     = "elevenlabs.metric.convai_ttf_audio_since_silence_ms" // end-to-end response latency
 	tagsAttr        = "langsmith.span.tags"                                 // comma-separated LangSmith tags
@@ -87,17 +87,28 @@ func bucket(latency, threshold float64) string {
 	}
 }
 
-// addTag appends a tag to langsmith.span.tags, keeping tags already there.
+// addTag appends a tag to langsmith.span.tags, keeping tags already there. The
+// attribute can be a comma-separated string or a string array; other types are
+// replaced with the tag.
 func addTag(attrs pcommon.Map, tag string) {
 	existing, ok := attrs.Get(tagsAttr)
-	if !ok || existing.Str() == "" {
-		attrs.PutStr(tagsAttr, tag)
-		return
-	}
-	for _, t := range strings.Split(existing.Str(), ",") {
-		if strings.TrimSpace(t) == tag {
-			return
+	switch {
+	case ok && existing.Type() == pcommon.ValueTypeSlice:
+		tags := existing.Slice()
+		for i := 0; i < tags.Len(); i++ {
+			if strings.TrimSpace(tags.At(i).AsString()) == tag {
+				return
+			}
 		}
+		tags.AppendEmpty().SetStr(tag)
+	case ok && existing.Type() == pcommon.ValueTypeStr && existing.Str() != "":
+		for _, t := range strings.Split(existing.Str(), ",") {
+			if strings.TrimSpace(t) == tag {
+				return
+			}
+		}
+		attrs.PutStr(tagsAttr, existing.Str()+","+tag)
+	default:
+		attrs.PutStr(tagsAttr, tag)
 	}
-	attrs.PutStr(tagsAttr, existing.Str()+","+tag)
 }

@@ -33,7 +33,10 @@ def destination() -> tuple[str, dict[str, str]]:
     headers["Langsmith-Project"] = os.environ.get("LANGSMITH_PROJECT", "elevenlabs-deepagent-demo")
     if os.environ.get("LANGSMITH_WORKSPACE_ID"):
         headers["X-Tenant-Id"] = os.environ["LANGSMITH_WORKSPACE_ID"]
-    return os.environ.get("LANGSMITH_OTLP_TRACES_ENDPOINT") or DEFAULT_LANGSMITH_OTLP, headers
+    endpoint = os.environ.get("LANGSMITH_OTLP_TRACES_ENDPOINT")
+    if not endpoint and os.environ.get("LANGSMITH_ENDPOINT"):
+        endpoint = os.environ["LANGSMITH_ENDPOINT"].rstrip("/") + "/otel/v1/traces"
+    return endpoint or DEFAULT_LANGSMITH_OTLP, headers
 
 
 def export(elevenlabs_otlp: dict, client: httpx.Client | None = None) -> httpx.Response:

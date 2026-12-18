@@ -219,7 +219,9 @@ def transform(otlp: dict) -> dict:
                 for key, value in a.items():
                     short = key[len(PREFIX):] if key.startswith(PREFIX) else None
                     if short and (short in ROOT_METADATA_KEYS or short.startswith(ROOT_METADATA_PREFIXES)):
-                        w.meta(short.replace(".", "_"), value)
+                        # "source" is the collector's vendor tag; keep ElevenLabs' own value apart.
+                        name = "elevenlabs_source" if short == "source" else short.replace(".", "_")
+                        w.meta(name, value)
 
             elif sp["name"] == "elevenlabs.recv.user_transcript":
                 w.set("langsmith.span.kind", "chain")

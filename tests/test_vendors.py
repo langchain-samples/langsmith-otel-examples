@@ -29,6 +29,12 @@ def test_mapping_keeps_every_span_and_leaves_fixture_alone(vendor):
     assert len(list(iter_spans(mapped))) == len(list(iter_spans(fixture)))
 
 
+def test_every_vendor_folder_is_checked():
+    """vendors() only finds folders with an expected.json; one without would skip every check."""
+    folders = {p.name for p in (REPO_ROOT / "vendors").iterdir() if p.is_dir() and not p.name.startswith(".")}
+    assert folders == {v.name for v in VENDORS}
+
+
 @pytest.mark.parametrize("vendor", VENDORS, ids=lambda v: v.name)
 def test_vendor_folder_has_the_basics(vendor):
     assert (vendor.path / "README.md").exists()
