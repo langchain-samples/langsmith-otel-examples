@@ -1,5 +1,5 @@
 [project]
-name = "elevenlabs-voice-agent"
+name = "langsmith-otel-elevenlabs"
 version = "0.1.0"
 description = "Trace an ElevenLabs voice agent and a LangChain deep agent into one LangSmith project through an OpenTelemetry Collector."
 requires-python = ">=3.11"

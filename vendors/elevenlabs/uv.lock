@@ -499,50 +499,6 @@ wheels = [
 ]
 
 [[package]]
-name = "elevenlabs-voice-agent"
-version = "0.1.0"
-source = { virtual = "." }
-dependencies = [
-    { name = "deepagents" },
-    { name = "elevenlabs" },
-    { name = "fastapi" },
-    { name = "httpx" },
-    { name = "langchain-anthropic" },
-    { name = "langchain-openai" },
-    { name = "langsmith", extra = ["otel"] },
-    { name = "python-dotenv" },
-    { name = "uvicorn" },
-]
-
-[package.optional-dependencies]
-mic = [
-    { name = "pyaudio" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "pytest" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "deepagents", specifier = ">=0.7" },
-    { name = "elevenlabs", specifier = ">=2.80" },
-    { name = "fastapi", specifier = ">=0.115" },
-    { name = "httpx", specifier = ">=0.27" },
-    { name = "langchain-anthropic", specifier = ">=1.0" },
-    { name = "langchain-openai", specifier = ">=1.0" },
-    { name = "langsmith", extras = ["otel"], specifier = ">=0.17" },
-    { name = "pyaudio", marker = "extra == 'mic'", specifier = ">=0.2.14" },
-    { name = "python-dotenv", specifier = ">=1.0" },
-    { name = "uvicorn", specifier = ">=0.30" },
-]
-provides-extras = ["mic"]
-
-[package.metadata.requires-dev]
-dev = [{ name = "pytest", specifier = ">=8" }]
-
-[[package]]
 name = "fastapi"
 version = "0.168.1"
 source = { registry = "https://pypi.org/simple" }
@@ -1030,6 +986,50 @@ otel = [
     { name = "opentelemetry-exporter-otlp-proto-http" },
     { name = "opentelemetry-sdk" },
 ]
+
+[[package]]
+name = "langsmith-otel-elevenlabs"
+version = "0.1.0"
+source = { virtual = "." }
+dependencies = [
+    { name = "deepagents" },
+    { name = "elevenlabs" },
+    { name = "fastapi" },
+    { name = "httpx" },
+    { name = "langchain-anthropic" },
+    { name = "langchain-openai" },
+    { name = "langsmith", extra = ["otel"] },
+    { name = "python-dotenv" },
+    { name = "uvicorn" },
+]
+
+[package.optional-dependencies]
+mic = [
+    { name = "pyaudio" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "deepagents", specifier = ">=0.7" },
+    { name = "elevenlabs", specifier = ">=2.80" },
+    { name = "fastapi", specifier = ">=0.115" },
+    { name = "httpx", specifier = ">=0.27" },
+    { name = "langchain-anthropic", specifier = ">=1.0" },
+    { name = "langchain-openai", specifier = ">=1.0" },
+    { name = "langsmith", extras = ["otel"], specifier = ">=0.17" },
+    { name = "pyaudio", marker = "extra == 'mic'", specifier = ">=0.2.14" },
+    { name = "python-dotenv", specifier = ">=1.0" },
+    { name = "uvicorn", specifier = ">=0.30" },
+]
+provides-extras = ["mic"]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest", specifier = ">=8" }]
 
 [[package]]
 name = "meteorjson"
