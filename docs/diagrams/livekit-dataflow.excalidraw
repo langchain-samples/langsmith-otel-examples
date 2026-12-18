@@ -11,7 +11,7 @@
       "width": 459.537841796875,
       "height": 35,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
@@ -22,12 +22,12 @@
       "frameId": null,
       "index": "a0",
       "roundness": null,
-      "seed": 136857215,
+      "seed": 1672807220,
       "version": 2,
-      "versionNonce": 160162801,
+      "versionNonce": 697511436,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797463251044,
+      "updated": 1797606704425,
       "link": null,
       "locked": false,
       "text": "LiveKit Agents -> LangSmith data flow",
@@ -48,7 +48,7 @@
       "width": 807.2333984375,
       "height": 20,
       "angle": 0,
-      "strokeColor": "#495057",
+      "strokeColor": "#475569",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
@@ -59,12 +59,12 @@
       "frameId": null,
       "index": "a1",
       "roundness": null,
-      "seed": 574924017,
+      "seed": 544668172,
       "version": 2,
-      "versionNonce": 277434271,
+      "versionNonce": 1325893812,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797463251044,
+      "updated": 1797606704425,
       "link": null,
       "locked": false,
       "text": "LiveKit emits OpenTelemetry GenAI spans itself. A thread ID and two small fix-ups make them read well in LangSmith.",
@@ -85,8 +85,8 @@
       "width": 230,
       "height": 90,
       "angle": 0,
-      "strokeColor": "#495057",
-      "backgroundColor": "#e9ecef",
+      "strokeColor": "#475569",
+      "backgroundColor": "#e2e8f0",
       "fillStyle": "solid",
       "strokeWidth": 2,
       "strokeStyle": "solid",
@@ -98,21 +98,21 @@
       "roundness": {
         "type": 3
       },
-      "seed": 226041503,
+      "seed": 35028148,
       "version": 3,
-      "versionNonce": 2056692337,
+      "versionNonce": 325319692,
       "isDeleted": false,
       "boundElements": [
         {
           "type": "text",
-          "id": "TRt5NhaweA4kFjgGEowrQ"
+          "id": "7Kw2_xFjDE43McZgpMYzW"
         },
         {
           "id": "a1",
           "type": "arrow"
         }
       ],
-      "updated": 1797463251045,
+      "updated": 1797606704426,
       "link": null,
       "locked": false
     },
@@ -124,8 +124,8 @@
       "width": 380,
       "height": 90,
       "angle": 0,
-      "strokeColor": "#1971c2",
-      "backgroundColor": "#a5d8ff",
+      "strokeColor": "#006ddd",
+      "backgroundColor": "#cce9ff",
       "fillStyle": "solid",
       "strokeWidth": 2,
       "strokeStyle": "solid",
@@ -137,14 +137,14 @@
       "roundness": {
         "type": 3
       },
-      "seed": 2032459473,
+      "seed": 774101132,
       "version": 4,
-      "versionNonce": 917731889,
+      "versionNonce": 415590668,
       "isDeleted": false,
       "boundElements": [
         {
           "type": "text",
-          "id": "aYcdvqDnxCjbz7MqlMXv0"
+          "id": "ISf_y4YayvsrvgdVidhJV"
         },
         {
           "id": "a1",
@@ -155,7 +155,7 @@
           "type": "arrow"
         }
       ],
-      "updated": 1797463251045,
+      "updated": 1797606704426,
       "link": null,
       "locked": false
     },
@@ -167,7 +167,7 @@
       "width": 560,
       "height": 250,
       "angle": 0,
-      "strokeColor": "#1971c2",
+      "strokeColor": "#006ddd",
       "backgroundColor": "#ffffff",
       "fillStyle": "solid",
       "strokeWidth": 2,
@@ -180,14 +180,14 @@
       "roundness": {
         "type": 3
       },
-      "seed": 1060762303,
+      "seed": 420267572,
       "version": 4,
-      "versionNonce": 680393681,
+      "versionNonce": 1487467660,
       "isDeleted": false,
       "boundElements": [
         {
           "type": "text",
-          "id": "AgKFsxPYtpAkPgVHNruS0"
+          "id": "IU_zL43vXB-FWsJy-n8OV"
         },
         {
           "id": "a2",
@@ -198,7 +198,7 @@
           "type": "arrow"
         }
       ],
-      "updated": 1797463251046,
+      "updated": 1797606704426,
       "link": null,
       "locked": false
     },
@@ -210,7 +210,7 @@
       "width": 90,
       "height": 0,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#334155",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
@@ -221,12 +221,12 @@
       "frameId": null,
       "index": "a5",
       "roundness": null,
-      "seed": 1604508849,
+      "seed": 1605429004,
       "version": 4,
-      "versionNonce": 426752287,
+      "versionNonce": 1106418356,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797463251045,
+      "updated": 1797606704426,
       "link": null,
       "locked": false,
       "points": [
@@ -262,7 +262,7 @@
       "width": 90,
       "height": 65,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#334155",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
@@ -273,12 +273,12 @@
       "frameId": null,
       "index": "a6",
       "roundness": null,
-      "seed": 101401311,
+      "seed": 1568530356,
       "version": 4,
-      "versionNonce": 1543322975,
+      "versionNonce": 1332379060,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797463251045,
+      "updated": 1797606704426,
       "link": null,
       "locked": false,
       "points": [
@@ -314,8 +314,8 @@
       "width": 380,
       "height": 120,
       "angle": 0,
-      "strokeColor": "#e8590c",
-      "backgroundColor": "#ffec99",
+      "strokeColor": "#cd6002",
+      "backgroundColor": "#fedf89",
       "fillStyle": "solid",
       "strokeWidth": 2,
       "strokeStyle": "solid",
@@ -327,14 +327,14 @@
       "roundness": {
         "type": 3
       },
-      "seed": 627449489,
+      "seed": 697836940,
       "version": 5,
-      "versionNonce": 568875729,
+      "versionNonce": 1816307852,
       "isDeleted": false,
       "boundElements": [
         {
           "type": "text",
-          "id": "YGT7Tr5UEgRlw4dUlhMwl"
+          "id": "i74ZmTsYoTtHcrLWjC-qU"
         },
         {
           "id": "a3",
@@ -349,7 +349,7 @@
           "type": "arrow"
         }
       ],
-      "updated": 1797463251047,
+      "updated": 1797606704427,
       "link": null,
       "locked": false
     },
@@ -361,7 +361,7 @@
       "width": 370,
       "height": 35,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#334155",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
@@ -372,12 +372,12 @@
       "frameId": null,
       "index": "a8",
       "roundness": null,
-      "seed": 1652395775,
+      "seed": 2005911860,
       "version": 4,
-      "versionNonce": 1815946687,
+      "versionNonce": 435644980,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797463251046,
+      "updated": 1797606704426,
       "link": null,
       "locked": false,
       "points": [
@@ -417,8 +417,8 @@
       "width": 460,
       "height": 130,
       "angle": 0,
-      "strokeColor": "#6741d9",
-      "backgroundColor": "#d0bfff",
+      "strokeColor": "#6244a0",
+      "backgroundColor": "#e3d9ff",
       "fillStyle": "solid",
       "strokeWidth": 2,
       "strokeStyle": "solid",
@@ -430,14 +430,14 @@
       "roundness": {
         "type": 3
       },
-      "seed": 958801009,
+      "seed": 1628673036,
       "version": 4,
-      "versionNonce": 206250097,
+      "versionNonce": 1675912204,
       "isDeleted": false,
       "boundElements": [
         {
           "type": "text",
-          "id": "EsGvZj2_IMF9JTDn8kiJF"
+          "id": "9-CKl29CuthcIvUoAzosY"
         },
         {
           "id": "a4",
@@ -448,7 +448,7 @@
           "type": "arrow"
         }
       ],
-      "updated": 1797463251047,
+      "updated": 1797606704427,
       "link": null,
       "locked": false
     },
@@ -460,8 +460,8 @@
       "width": 460,
       "height": 130,
       "angle": 0,
-      "strokeColor": "#e8590c",
-      "backgroundColor": "#ffec99",
+      "strokeColor": "#cd6002",
+      "backgroundColor": "#fedf89",
       "fillStyle": "solid",
       "strokeWidth": 2,
       "strokeStyle": "solid",
@@ -473,14 +473,14 @@
       "roundness": {
         "type": 3
       },
-      "seed": 1863407391,
+      "seed": 447251124,
       "version": 4,
-      "versionNonce": 1742764081,
+      "versionNonce": 1112264972,
       "isDeleted": false,
       "boundElements": [
         {
           "type": "text",
-          "id": "k5vmD87Jfd6F-immp2cZL"
+          "id": "S9QPWNDI2BLH3aED8X7Bu"
         },
         {
           "id": "a5",
@@ -491,7 +491,7 @@
           "type": "arrow"
         }
       ],
-      "updated": 1797463251047,
+      "updated": 1797606704427,
       "link": null,
       "locked": false
     },
@@ -503,7 +503,7 @@
       "width": 280,
       "height": 90,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#334155",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
@@ -514,17 +514,17 @@
       "frameId": null,
       "index": "aB",
       "roundness": null,
-      "seed": 1185574481,
+      "seed": 605893260,
       "version": 4,
-      "versionNonce": 1441967711,
+      "versionNonce": 2005567924,
       "isDeleted": false,
       "boundElements": [
         {
           "type": "text",
-          "id": "D80sFpRGx5-dJ727PrgwN"
+          "id": "Z53pk8fyjFCLrjvFXlI_X"
         }
       ],
-      "updated": 1797463251047,
+      "updated": 1797606704427,
       "link": null,
       "locked": false,
       "points": [
@@ -560,7 +560,7 @@
       "width": 280,
       "height": 90,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#334155",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
@@ -571,17 +571,17 @@
       "frameId": null,
       "index": "aC",
       "roundness": null,
-      "seed": 574036799,
+      "seed": 493751348,
       "version": 4,
-      "versionNonce": 326907583,
+      "versionNonce": 1828910644,
       "isDeleted": false,
       "boundElements": [
         {
           "type": "text",
-          "id": "ABQw-fXOnN-dbMdsF2_7f"
+          "id": "IGh8FFpgcPTbEkzd4tsVn"
         }
       ],
-      "updated": 1797463251047,
+      "updated": 1797606704427,
       "link": null,
       "locked": false,
       "points": [
@@ -617,8 +617,8 @@
       "width": 500,
       "height": 150,
       "angle": 0,
-      "strokeColor": "#2f9e44",
-      "backgroundColor": "#b2f2bb",
+      "strokeColor": "#079455",
+      "backgroundColor": "#acefc6",
       "fillStyle": "solid",
       "strokeWidth": 2,
       "strokeStyle": "solid",
@@ -630,14 +630,14 @@
       "roundness": {
         "type": 3
       },
-      "seed": 348814385,
+      "seed": 1097793804,
       "version": 4,
-      "versionNonce": 442780177,
+      "versionNonce": 222678924,
       "isDeleted": false,
       "boundElements": [
         {
           "type": "text",
-          "id": "KfapApNKuZQT6Aq8fiBNJ"
+          "id": "R-HLk2eAXYAwUF31kJehv"
         },
         {
           "id": "a6",
@@ -648,7 +648,7 @@
           "type": "arrow"
         }
       ],
-      "updated": 1797463251047,
+      "updated": 1797606704427,
       "link": null,
       "locked": false
     },
@@ -660,7 +660,7 @@
       "width": 30,
       "height": 175,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#334155",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
@@ -671,12 +671,12 @@
       "frameId": null,
       "index": "aE",
       "roundness": null,
-      "seed": 1347378015,
+      "seed": 298214836,
       "version": 4,
-      "versionNonce": 164240159,
+      "versionNonce": 101495476,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797463251047,
+      "updated": 1797606704427,
       "link": null,
       "locked": false,
       "points": [
@@ -716,7 +716,7 @@
       "width": 30,
       "height": 175,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#334155",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
@@ -727,12 +727,12 @@
       "frameId": null,
       "index": "aF",
       "roundness": null,
-      "seed": 594398737,
+      "seed": 545456012,
       "version": 4,
-      "versionNonce": 1588010847,
+      "versionNonce": 903779764,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797463251047,
+      "updated": 1797606704427,
       "link": null,
       "locked": false,
       "points": [
@@ -772,8 +772,8 @@
       "width": 400,
       "height": 170,
       "angle": 0,
-      "strokeColor": "#c92a2a",
-      "backgroundColor": "#ffc9c9",
+      "strokeColor": "#d92d20",
+      "backgroundColor": "#fee4e2",
       "fillStyle": "solid",
       "strokeWidth": 2,
       "strokeStyle": "solid",
@@ -785,29 +785,29 @@
       "roundness": {
         "type": 3
       },
-      "seed": 1839896447,
+      "seed": 1557630772,
       "version": 2,
-      "versionNonce": 1449403121,
+      "versionNonce": 1815831052,
       "isDeleted": false,
       "boundElements": [
         {
           "type": "text",
-          "id": "Yr-7JUcQy4pf7ZgeC7xzJ"
+          "id": "Hc9F1YmfuM047AuyXPZ39"
         }
       ],
-      "updated": 1797463251044,
+      "updated": 1797606704425,
       "link": null,
       "locked": false
     },
     {
-      "id": "TRt5NhaweA4kFjgGEowrQ",
+      "id": "7Kw2_xFjDE43McZgpMYzW",
       "type": "text",
       "x": 56.527870178222656,
       "y": 125,
       "width": 116.94425964355469,
       "height": 60,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
@@ -818,12 +818,12 @@
       "frameId": null,
       "index": "aH",
       "roundness": null,
-      "seed": 1268285599,
+      "seed": 288134324,
       "version": 3,
-      "versionNonce": 1992299423,
+      "versionNonce": 248756404,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797463251048,
+      "updated": 1797606704427,
       "link": null,
       "locked": false,
       "text": "Caller\n(LiveKit room:\nWebRTC or SIP)",
@@ -837,14 +837,14 @@
       "lineHeight": 1.25
     },
     {
-      "id": "aYcdvqDnxCjbz7MqlMXv0",
+      "id": "ISf_y4YayvsrvgdVidhJV",
       "type": "text",
       "x": 389.5597610473633,
       "y": 125,
       "width": 240.88047790527344,
       "height": 60,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
@@ -855,12 +855,12 @@
       "frameId": null,
       "index": "aI",
       "roundness": null,
-      "seed": 119346367,
+      "seed": 228580916,
       "version": 3,
-      "versionNonce": 1672722897,
+      "versionNonce": 1139301516,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797463251048,
+      "updated": 1797606704427,
       "link": null,
       "locked": false,
       "text": "Your agent worker\nAgentSession: STT -> LLM -> TTS\n+ function tools",
@@ -874,14 +874,14 @@
       "lineHeight": 1.25
     },
     {
-      "id": "AgKFsxPYtpAkPgVHNruS0",
+      "id": "IU_zL43vXB-FWsJy-n8OV",
       "type": "text",
       "x": 795,
       "y": 130,
       "width": 281.2520751953125,
       "height": 180,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
@@ -892,12 +892,12 @@
       "frameId": null,
       "index": "aJ",
       "roundness": null,
-      "seed": 1765418207,
+      "seed": 2146301876,
       "version": 3,
-      "versionNonce": 769279935,
+      "versionNonce": 314737204,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797463251048,
+      "updated": 1797606704427,
       "link": null,
       "locked": false,
       "text": "spans from livekit-agents\n\nagent_session\n  user_turn       STT model, transcript\n  agent_turn      lk.pii.user_input, response\n    llm_node\n      llm_request   gen_ai.* messages, tokens\n        llm_request_run\n    function_tool   gen_ai.tool.*\n    tts_node        TTS model",
@@ -911,14 +911,14 @@
       "lineHeight": 1.2
     },
     {
-      "id": "YGT7Tr5UEgRlw4dUlhMwl",
+      "id": "i74ZmTsYoTtHcrLWjC-qU",
       "type": "text",
       "x": 385.9677505493164,
       "y": 340,
       "width": 248.0644989013672,
       "height": 80,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
@@ -929,12 +929,12 @@
       "frameId": null,
       "index": "aK",
       "roundness": null,
-      "seed": 1296841087,
+      "seed": 2117642036,
       "version": 3,
-      "versionNonce": 1771984817,
+      "versionNonce": 1380248332,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797463251048,
+      "updated": 1797606704427,
       "link": null,
       "locked": false,
       "text": "langsmith_tracing.py\nset_tracer_provider(provider,\n  metadata={thread_id: room name})\nOTLPSpanExporter",
@@ -948,14 +948,14 @@
       "lineHeight": 1.25
     },
     {
-      "id": "EsGvZj2_IMF9JTDn8kiJF",
+      "id": "9-CKl29CuthcIvUoAzosY",
       "type": "text",
       "x": 105.11976623535156,
       "y": 545,
       "width": 249.76046752929688,
       "height": 100,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
@@ -966,12 +966,12 @@
       "frameId": null,
       "index": "aL",
       "roundness": null,
-      "seed": 842012127,
+      "seed": 829686708,
       "version": 3,
-      "versionNonce": 1205401567,
+      "versionNonce": 287054772,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797463251048,
+      "updated": 1797606704427,
       "link": null,
       "locked": false,
       "text": "TRACE_VIA=collector\nshared collector, transform/livekit:\nnon-inference model spans -> chain;\nturn inputs/outputs; source=livekit;\nSIP numbers redacted",
@@ -985,14 +985,14 @@
       "lineHeight": 1.25
     },
     {
-      "id": "k5vmD87Jfd6F-immp2cZL",
+      "id": "S9QPWNDI2BLH3aED8X7Bu",
       "type": "text",
       "x": 667.0797882080078,
       "y": 555,
       "width": 245.84042358398438,
       "height": 80,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
@@ -1003,12 +1003,12 @@
       "frameId": null,
       "index": "aM",
       "roundness": null,
-      "seed": 2022703615,
+      "seed": 824274228,
       "version": 3,
-      "versionNonce": 2017081745,
+      "versionNonce": 856402316,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797463251048,
+      "updated": 1797606704427,
       "link": null,
       "locked": false,
       "text": "TRACE_VIA=direct\nLangSmithFixups exporter wrapper:\nthe same fix-ups, in process,\njust before export",
@@ -1022,14 +1022,14 @@
       "lineHeight": 1.25
     },
     {
-      "id": "D80sFpRGx5-dJ727PrgwN",
+      "id": "Z53pk8fyjFCLrjvFXlI_X",
       "type": "text",
       "x": 351.8210754394531,
       "y": 476.25,
       "width": 36.35784912109375,
       "height": 17.5,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
@@ -1040,12 +1040,12 @@
       "frameId": null,
       "index": "aN",
       "roundness": null,
-      "seed": 542992927,
+      "seed": 2053482164,
       "version": 3,
-      "versionNonce": 1791796223,
+      "versionNonce": 335971636,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797463251048,
+      "updated": 1797606704427,
       "link": null,
       "locked": false,
       "text": "OTLP",
@@ -1059,14 +1059,14 @@
       "lineHeight": 1.25
     },
     {
-      "id": "ABQw-fXOnN-dbMdsF2_7f",
+      "id": "IGh8FFpgcPTbEkzd4tsVn",
       "type": "text",
       "x": 631.8210754394531,
       "y": 476.25,
       "width": 36.35784912109375,
       "height": 17.5,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
@@ -1077,12 +1077,12 @@
       "frameId": null,
       "index": "aO",
       "roundness": null,
-      "seed": 694913663,
+      "seed": 1047999284,
       "version": 3,
-      "versionNonce": 1891557233,
+      "versionNonce": 2037815308,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797463251048,
+      "updated": 1797606704427,
       "link": null,
       "locked": false,
       "text": "OTLP",
@@ -1096,14 +1096,14 @@
       "lineHeight": 1.25
     },
     {
-      "id": "KfapApNKuZQT6Aq8fiBNJ",
+      "id": "R-HLk2eAXYAwUF31kJehv",
       "type": "text",
       "x": 326.607666015625,
       "y": 805,
       "width": 366.78466796875,
       "height": 60,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
@@ -1114,12 +1114,12 @@
       "frameId": null,
       "index": "aP",
       "roundness": null,
-      "seed": 560269023,
+      "seed": 858656692,
       "version": 3,
-      "versionNonce": 649448479,
+      "versionNonce": 1894235828,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797463251048,
+      "updated": 1797606704427,
       "link": null,
       "locked": false,
       "text": "LangSmith thread = room name\none LLM run per model call (messages, tools, tokens)\ntool runs; agent turns with what was said",
@@ -1133,14 +1133,14 @@
       "lineHeight": 1.25
     },
     {
-      "id": "Yr-7JUcQy4pf7ZgeC7xzJ",
+      "id": "Hc9F1YmfuM047AuyXPZ39",
       "type": "text",
       "x": 1115,
       "y": 558.75,
       "width": 265.5919494628906,
       "height": 112.5,
       "angle": 0,
-      "strokeColor": "#1e1e1e",
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
@@ -1151,12 +1151,12 @@
       "frameId": null,
       "index": "aQ",
       "roundness": null,
-      "seed": 1684659071,
+      "seed": 778682164,
       "version": 3,
-      "versionNonce": 561236305,
+      "versionNonce": 1098888844,
       "isDeleted": false,
       "boundElements": null,
-      "updated": 1797463251048,
+      "updated": 1797606704427,
       "link": null,
       "locked": false,
       "text": "Without the fix-ups\n\nWrapper, STT and TTS spans also carry\ngen_ai.request.model, so each model call\nbecomes 3 nested LLM runs and speech\nsteps look like LLM calls.",

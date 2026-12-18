@@ -17,4 +17,16 @@ Each diagram has two files: the [Excalidraw](https://excalidraw.com) source (`.e
 3. Export the SVG: **Export image** → SVG, with **Background** and **Embed scene** on and dark mode off. Save it over the old SVG with the same name.
 4. Check the README on GitHub, or open the SVG in a browser.
 
-Keep the existing colors: blue for vendors and apps, yellow for code you run (bridges, mapping), violet for the collector, green for LangSmith, gray for other destinations and notes.
+Keep the LangChain brand colors. They come from the [Macaw](https://github.com/langchain-ai/macaw-design-system) design tokens (`packages/tokens/src/tokens.css`); enter them as custom hex values in Excalidraw.
+
+| Role | Stroke | Fill |
+| --- | --- | --- |
+| Vendors and apps (blue) | `#006ddd` | `#cce9ff` |
+| Code you run: bridges, mapping, exporters (amber) | `#cd6002` | `#fedf89` |
+| Shared collector (violet) | `#6244a0` | `#e3d9ff` |
+| LangSmith (green) | `#079455` | `#acefc6` |
+| Other destinations and notes (gray) | `#475569` | `#e2e8f0` |
+| Warnings (red) | `#d92d20` | `#fee4e2` |
+| Code listings | `#006ddd` or `#6244a0` | `#ffffff` |
+
+Text is `#0f172a`, subtitles and notes `#475569`, and arrows `#334155`.
