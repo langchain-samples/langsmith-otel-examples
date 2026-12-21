@@ -20,7 +20,7 @@ Without the translation step, LangSmith still accepts ElevenLabs traces, but eve
 
 | Mode | How | Needs a public endpoint? | Notes |
 | --- | --- | --- | --- |
-| **Push to the collector** (recommended) | Post-call webhook with **Send directly to an OpenTelemetry collector** → collector `/v1/traces` | Yes, the collector | Nothing to run but the collector. One complete trace per call, seconds after analysis finishes. See [Push mode](#push-mode-webhook-to-the-collector). |
+| **Push to the collector** (recommended) | Post-call webhook → the collector's `elevenlabs_webhook` receiver | Yes, the collector | Nothing to run but the collector, which checks the signature. One complete trace per call, seconds after analysis finishes. See [Push mode](#push-mode-webhook-to-the-collector). |
 | **Pull** | `demo/bridge/sync.py` polls `GET /v1/convai/conversations/{id}?format=opentelemetry` and forwards each trace to the collector unchanged | No, outbound HTTPS only | For local runs without a tunnel, and for backfill. |
 | **Push, straight to LangSmith** | Post-call webhook to LangSmith's `/otel/v1/traces` with custom headers | Yes (LangSmith's) | Nothing to run at all, but nothing maps the trace: every run is a generic chain with no inputs, outputs, tokens or thread. |
 | **Live** | Monitoring WebSocket with `events_format=opentelemetry` | No | Enterprise or feature flag. Lower fidelity: no latency metrics or durations, tool results only on request. Not implemented here. |
@@ -124,19 +124,19 @@ Open your LangSmith project (`LANGSMITH_PROJECT`, default `elevenlabs-deepagent-
 
 ## Push mode (webhook to the collector)
 
-ElevenLabs posts the [OTLP export](https://elevenlabs.io/docs/eleven-agents/customization/opentelemetry-traces) for each finished call to the collector's OTLP/HTTP receiver. Each delivery is one complete trace, which is what the `elevenlabs` processor needs.
+ElevenLabs posts the [OTLP export](https://elevenlabs.io/docs/eleven-agents/customization/opentelemetry-traces) for each finished call to the collector's `elevenlabs_webhook` receiver ([`collector/receivers/elevenlabs`](../../collector/receivers/elevenlabs)). The receiver checks `ElevenLabs-Signature` against the raw body and rejects anything unsigned, stale (over 30 minutes) or tampered with. It accepts the export with or without ElevenLabs' envelope, as JSON or protobuf, and ignores other post-call events. Each delivery is one complete trace, which is what the `elevenlabs` processor needs.
 
-1. Expose the collector's port 4318 over HTTPS (for a test, `cloudflared tunnel --url http://localhost:4318` or ngrok).
-2. In ElevenLabs, create a workspace webhook pointing at `https://<host>/v1/traces`.
-3. In [Agents settings](https://elevenlabs.io/app/agents/settings), set it as the post-call webhook, enable the **Transcript** event, turn on **Use OpenTelemetry format**, then turn on **Send directly to an OpenTelemetry collector**. Turn on **Enable retries** on the webhook.
+1. Expose the receiver's port 4319 over HTTPS. For a test: `ngrok http 4319`.
+2. In ElevenLabs, create a workspace webhook pointing at `https://<host>/elevenlabs/webhook`, with HMAC auth. Copy its secret into `.env` as `ELEVENLABS_WEBHOOK_SECRET`, then restart the collector (Quickstart step 1). Without a secret, the receiver rejects every request.
+3. In [Agents settings](https://elevenlabs.io/app/agents/settings), or on one agent with `platform_settings.workspace_overrides.webhooks`, set it as the post-call webhook, enable the **Transcript** event, turn on **Use OpenTelemetry format**, then turn on **Send directly to an OpenTelemetry collector**. Turn on **Enable retries** on the webhook.
 
-The collector doesn't check `ElevenLabs-Signature`. Before exposing it beyond a test, limit who can post to it, for example with network rules or a shared header checked by a proxy or a collector auth extension. [`demo/bridge/webhook.py`](demo/bridge/webhook.py) shows signature verification if you need it.
+Only port 4319 should be reachable from outside. The OTLP ports (4317, 4318) accept traces without auth, so keep them on localhost or a private network.
 
 ## The collector
 
 The [shared collector](../../collector/config.yaml) has one traces pipeline for every vendor. The parts that matter here:
 
-- **Receiver:** OTLP over HTTP (`:4318`) and gRPC (`:4317`).
+- **Receivers:** OTLP over HTTP (`:4318`) and gRPC (`:4317`), and `elevenlabs_webhook` (`:4319`) for signed ElevenLabs post-call webhooks.
 - **`transform/tag_source`:** sets `langsmith.metadata.source=elevenlabs` on every span whose resource has `service.name=elevenlabs-convai`. A live ElevenLabs export (December 2026) uses that name and the `elevenlabs.convai` scope the Go processor matches, the same as the synthetic fixture (`fixtures/make_sample.py`). LangSmith shows it as run metadata, so you can filter on `source = elevenlabs`. The deep agent's spans already carry `source=deep-agent` from the LangSmith SDK, and a source your app set is kept. ElevenLabs' own conversation source (for example `post_call_webhook`) lands in `elevenlabs_source` so it doesn't collide.
 - **`transform/livekit`:** only touches LiveKit spans; ElevenLabs spans pass through.
 - **`elevenlabs`:** the custom processor described below.

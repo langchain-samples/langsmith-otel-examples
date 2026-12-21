@@ -1,8 +1,9 @@
-# Builds the shared custom collector, including every processor under ./processors.
+# Builds the shared custom collector, including the local receivers and processors.
 FROM golang:1.26 AS build
 WORKDIR /build
 RUN go install go.opentelemetry.io/collector/cmd/builder@v0.167.0
 COPY builder-config.yaml .
+COPY receivers ./receivers
 COPY processors ./processors
 RUN CGO_ENABLED=0 builder --config=builder-config.yaml
 

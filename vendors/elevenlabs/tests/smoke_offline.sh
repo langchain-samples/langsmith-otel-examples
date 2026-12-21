@@ -15,7 +15,7 @@ export MOCK_CONVERSATION_ID="conv_smoke_$(date +%s)"
 export MOCK_LOG=/tmp/mock_langsmith.log
 export LANGSMITH_PROJECT=smoke-project
 # Own ports and data folder, so a collector you already run is left alone.
-export OTLP_HTTP_PORT=24318 OTLP_GRPC_PORT=24317 COLLECTOR_DATA_DIR=./collector/data/smoke
+export OTLP_HTTP_PORT=24318 OTLP_GRPC_PORT=24317 ELEVENLABS_WEBHOOK_PORT=24319 COLLECTOR_DATA_DIR=./collector/data/smoke
 archive="$REPO_ROOT/collector/data/smoke/traces.jsonl"
 for port in 9998 9999 "$OTLP_HTTP_PORT" "$OTLP_GRPC_PORT"; do
   python3 -c "import socket,sys; s=socket.socket(); sys.exit(s.connect_ex(('127.0.0.1', $port)) == 0)" \
