@@ -34,7 +34,9 @@ FINAL_STATUSES = {"done", "failed"}
 
 def eleven_client() -> httpx.Client:
     base = os.environ.get("ELEVENLABS_API_BASE", "https://api.elevenlabs.io").rstrip("/")
-    return httpx.Client(base_url=f"{base}/v1/convai", headers={"xi-api-key": os.environ["ELEVENLABS_API_KEY"]}, timeout=30)
+    return httpx.Client(
+        base_url=f"{base}/v1/convai", headers={"xi-api-key": os.environ["ELEVENLABS_API_KEY"]}, timeout=30
+    )
 
 
 def load_state() -> dict:
@@ -97,8 +99,11 @@ def main() -> None:
     ap.add_argument("--watch", action="store_true", help="poll until interrupted")
     ap.add_argument("--interval", type=int, default=30, help="seconds between polls with --watch")
     ap.add_argument("--since-hours", type=float, default=24)
-    ap.add_argument("--agent-id", default=os.environ.get("ELEVENLABS_AGENT_ID") or None,
-                    help="only this agent (default: ELEVENLABS_AGENT_ID; pass '' for all agents)")
+    ap.add_argument(
+        "--agent-id",
+        default=os.environ.get("ELEVENLABS_AGENT_ID") or None,
+        help="only this agent (default: ELEVENLABS_AGENT_ID; pass '' for all agents)",
+    )
     ap.add_argument("--conversation-id", action="append", help="send specific conversations and exit")
     args = ap.parse_args()
 

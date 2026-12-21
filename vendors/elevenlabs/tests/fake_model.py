@@ -16,12 +16,26 @@ class ScriptedToolModel(GenericFakeChatModel):
 
 
 def care_navigator_script() -> ScriptedToolModel:
-    return ScriptedToolModel(messages=iter([
-        AIMessage(content="", tool_calls=[
-            {"name": "check_coverage", "args": {"plan": "Gold PPO", "service": "physical therapy"}, "id": "call_1"},
-            {"name": "find_slots", "args": {"specialty": "physical therapy"}, "id": "call_2"},
-        ], usage_metadata={"input_tokens": 1200, "output_tokens": 40, "total_tokens": 1240}),
-        AIMessage(content="Gold PPO covers physical therapy with a $20 copay and no referral. "
-                          "The next opening is Tuesday at 11 AM.",
-                  usage_metadata={"input_tokens": 1400, "output_tokens": 30, "total_tokens": 1430}),
-    ]))
+    return ScriptedToolModel(
+        messages=iter(
+            [
+                AIMessage(
+                    content="",
+                    tool_calls=[
+                        {
+                            "name": "check_coverage",
+                            "args": {"plan": "Gold PPO", "service": "physical therapy"},
+                            "id": "call_1",
+                        },
+                        {"name": "find_slots", "args": {"specialty": "physical therapy"}, "id": "call_2"},
+                    ],
+                    usage_metadata={"input_tokens": 1200, "output_tokens": 40, "total_tokens": 1240},
+                ),
+                AIMessage(
+                    content="Gold PPO covers physical therapy with a $20 copay and no referral. "
+                    "The next opening is Tuesday at 11 AM.",
+                    usage_metadata={"input_tokens": 1400, "output_tokens": 30, "total_tokens": 1430},
+                ),
+            ]
+        )
+    )

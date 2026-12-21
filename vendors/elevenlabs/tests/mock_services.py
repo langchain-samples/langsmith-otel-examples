@@ -1,9 +1,9 @@
 """Offline stand-ins for ElevenLabs and LangSmith, for the smoke test.
 
-  :9998  ElevenLabs API: list + GET ?format=opentelemetry, serving fixtures/conversation_otlp.json
-         with the conversation ID rewritten to MOCK_CONVERSATION_ID
-  :9999  LangSmith: accepts any POST (OTLP at /otel/v1/traces, SDK runs at /runs/...), logs
-         path and headers to MOCK_LOG; GET /info returns {} so the SDK uses defaults
+:9998  ElevenLabs API: list + GET ?format=opentelemetry, serving fixtures/conversation_otlp.json
+       with the conversation ID rewritten to MOCK_CONVERSATION_ID
+:9999  LangSmith: accepts any POST (OTLP at /otel/v1/traces, SDK runs at /runs/...), logs
+       path and headers to MOCK_LOG; GET /info returns {} so the SDK uses defaults
 """
 
 from __future__ import annotations
@@ -22,8 +22,11 @@ LOG = Path(os.environ.get("MOCK_LOG", "/tmp/mock_langsmith.log"))
 def sample() -> dict:
     raw = (ROOT / "fixtures" / "conversation_otlp.json").read_text()
     data = json.loads(raw)
-    old = next(a["value"]["stringValue"] for a in data["resourceSpans"][0]["resource"]["attributes"]
-               if a["key"] == "elevenlabs.conversation_id")
+    old = next(
+        a["value"]["stringValue"]
+        for a in data["resourceSpans"][0]["resource"]["attributes"]
+        if a["key"] == "elevenlabs.conversation_id"
+    )
     return json.loads(raw.replace(old, CONV_ID))
 
 
@@ -59,14 +62,19 @@ class LangSmith(BaseHTTPRequestHandler):
         n = int(self.headers.get("Content-Length", 0))
         body = self.rfile.read(n)
         with LOG.open("a") as f:
-            f.write(json.dumps({
-                "path": self.path,
-                "content_type": self.headers.get("Content-Type"),
-                "project": self.headers.get("Langsmith-Project"),
-                "has_api_key": bool(self.headers.get("x-api-key")),
-                "bytes": n,
-                "has_conversation_id": CONV_ID.encode() in body,  # what links runs into one thread
-            }) + "\n")
+            f.write(
+                json.dumps(
+                    {
+                        "path": self.path,
+                        "content_type": self.headers.get("Content-Type"),
+                        "project": self.headers.get("Langsmith-Project"),
+                        "has_api_key": bool(self.headers.get("x-api-key")),
+                        "bytes": n,
+                        "has_conversation_id": CONV_ID.encode() in body,  # what links runs into one thread
+                    }
+                )
+                + "\n"
+            )
         self.send_response(200)
         self.send_header("Content-Type", "application/x-protobuf")
         self.send_header("Content-Length", "0")

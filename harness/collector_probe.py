@@ -38,27 +38,49 @@ def payload() -> dict:
 
     def span(i: int, name: str, extra: dict, events: list | None = None) -> dict:
         return {
-            "traceId": "0" * 31 + "1", "spanId": f"{i:016x}", "name": name, "kind": 1,
-            "startTimeUnixNano": str(now - 1_000_000), "endTimeUnixNano": str(now),
-            "attributes": _kv({"langsmith.metadata.source": SOURCE, **extra}), "events": events or [],
+            "traceId": "0" * 31 + "1",
+            "spanId": f"{i:016x}",
+            "name": name,
+            "kind": 1,
+            "startTimeUnixNano": str(now - 1_000_000),
+            "endTimeUnixNano": str(now),
+            "attributes": _kv({"langsmith.metadata.source": SOURCE, **extra}),
+            "events": events or [],
         }
 
-    return {"resourceSpans": [{
-        "resource": {"attributes": _kv({"service.name": "probe-agent", "elevenlabs.telephony.from_number": "+1555"})},
-        "scopeSpans": [{
-            "scope": {"name": "probe"},
-            "spans": [
-                span(1, "agent_turn", {**PII, **KEEP},
-                     [{"name": "caller_linked", "timeUnixNano": str(now), "attributes": _kv(PII)}]),
-                span(2, "llm_request", {"gen_ai.request.model": "gpt-4.1-mini", "gen_ai.operation.name": "chat"}),
-            ],
-        }],
-    }]}
+    return {
+        "resourceSpans": [
+            {
+                "resource": {
+                    "attributes": _kv({"service.name": "probe-agent", "elevenlabs.telephony.from_number": "+1555"})
+                },
+                "scopeSpans": [
+                    {
+                        "scope": {"name": "probe"},
+                        "spans": [
+                            span(
+                                1,
+                                "agent_turn",
+                                {**PII, **KEEP},
+                                [{"name": "caller_linked", "timeUnixNano": str(now), "attributes": _kv(PII)}],
+                            ),
+                            span(
+                                2,
+                                "llm_request",
+                                {"gen_ai.request.model": "gpt-4.1-mini", "gen_ai.operation.name": "chat"},
+                            ),
+                        ],
+                    }
+                ],
+            }
+        ]
+    }
 
 
 def send(url: str) -> None:
-    req = urllib.request.Request(url, data=json.dumps(payload()).encode(),
-                                 headers={"Content-Type": "application/json"}, method="POST")
+    req = urllib.request.Request(
+        url, data=json.dumps(payload()).encode(), headers={"Content-Type": "application/json"}, method="POST"
+    )
     with urllib.request.urlopen(req, timeout=30) as resp:
         print(f"probe: HTTP {resp.status} -> {url}")
 
@@ -69,8 +91,11 @@ def check(archive: Path) -> list[str]:
     for key in PII:
         if re.search(rf'"key":\s*"{re.escape(key)}"', text):
             errors.append(f"{key} not redacted")
-    spans = {sp["name"]: attrs(sp) for _, _, sp in iter_spans(read_archive(archive))
-             if attrs(sp).get("langsmith.metadata.source") == SOURCE}
+    spans = {
+        sp["name"]: attrs(sp)
+        for _, _, sp in iter_spans(read_archive(archive))
+        if attrs(sp).get("langsmith.metadata.source") == SOURCE
+    }
     if len(spans) != 2:
         return errors + [f"expected 2 probe spans with source={SOURCE!r} kept, got {len(spans)}"]
     if "langsmith.span.kind" in spans["llm_request"]:

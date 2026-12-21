@@ -51,8 +51,13 @@ def summarize_run(run) -> dict:
     """Turn a LangSmith run into the same summary shape harness.core.predict_runs returns."""
     metadata = _get(run, "metadata") or {}
     thread = _get(run, "thread_id") or next(
-        (metadata.get(k.removeprefix("langsmith.metadata.")) for k in THREAD_KEYS
-         if metadata.get(k.removeprefix("langsmith.metadata."))), None)
+        (
+            metadata.get(k.removeprefix("langsmith.metadata."))
+            for k in THREAD_KEYS
+            if metadata.get(k.removeprefix("langsmith.metadata."))
+        ),
+        None,
+    )
     return {
         "name": _get(run, "name"),
         "run_type": str(_get(run, "run_type") or "").split(".")[-1].lower(),
@@ -63,8 +68,9 @@ def summarize_run(run) -> dict:
     }
 
 
-async def read_runs(client, project: str, trace_ids: dict[str, list[str]], expected_count: int,
-                    timeout: float) -> list[dict]:
+async def read_runs(
+    client, project: str, trace_ids: dict[str, list[str]], expected_count: int, timeout: float
+) -> list[dict]:
     project_id = None
     deadline = time.monotonic() + timeout
     runs: list[dict] = []
@@ -74,8 +80,10 @@ async def read_runs(client, project: str, trace_ids: dict[str, list[str]], expec
             runs = []
             for candidates in trace_ids.values():
                 for tid in candidates:
-                    found = [summarize_run(run) async for run in client.runs.query(
-                        project_ids=[project_id], trace_id=tid, selects=SELECTS)]
+                    found = [
+                        summarize_run(run)
+                        async for run in client.runs.query(project_ids=[project_id], trace_id=tid, selects=SELECTS)
+                    ]
                     if found:
                         runs.extend(found)
                         break
@@ -111,7 +119,9 @@ def main() -> int:
             ids = langsmith_trace_ids(send(vendor, "direct", raw=(stage == "raw"), project=project))
             n_spans = sum(1 for _ in iter_spans(vendor.fixture))
             runs = asyncio.run(read_runs(client, project, ids, n_spans, args.timeout))
-            errors = compare(vendor.spec[stage], runs) if runs else [f"no runs found in {project!r} within {args.timeout}s"]
+            errors = (
+                compare(vendor.spec[stage], runs) if runs else [f"no runs found in {project!r} within {args.timeout}s"]
+            )
             failed |= bool(errors)
             print(f"{'FAIL' if errors else 'ok':4}  {vendor.name:12} {stage:7} {summarize(runs) if runs else {}}")
             for e in errors:

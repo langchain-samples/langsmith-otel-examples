@@ -102,7 +102,12 @@ def test_destination_direct(monkeypatch):
     monkeypatch.setenv("LANGSMITH_WORKSPACE_ID", "ws")
     url, headers = destination()
     assert url == "https://ls.example/api/v1/otel/v1/traces"
-    assert headers == {"Content-Type": "application/json", "x-api-key": "k", "Langsmith-Project": "p", "X-Tenant-Id": "ws"}
+    assert headers == {
+        "Content-Type": "application/json",
+        "x-api-key": "k",
+        "Langsmith-Project": "p",
+        "X-Tenant-Id": "ws",
+    }
 
     monkeypatch.setenv("TRACE_VIA", "sideways")
     with pytest.raises(ValueError):

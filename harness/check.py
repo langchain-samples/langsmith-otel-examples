@@ -28,8 +28,11 @@ def main() -> int:
     failed = False
     archive = read_archive(args.archive) if args.archive else None
     for vendor in vendors(args.vendor or None):
-        stages = {"collector": vendor.spans_from(archive)} if archive else {
-            "raw": vendor.payload("raw"), "mapped": vendor.payload("mapped")}
+        stages = (
+            {"collector": vendor.spans_from(archive)}
+            if archive
+            else {"raw": vendor.payload("raw"), "mapped": vendor.payload("mapped")}
+        )
         for stage, payload in stages.items():
             runs = predict_runs(payload)
             expected = vendor.spec["mapped" if stage == "collector" else stage]

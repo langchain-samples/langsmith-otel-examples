@@ -62,18 +62,22 @@ def test_refresh_ids_keeps_structure_and_moves_to_now():
     ids = {sp["spanId"] for sp in new}
     assert all(sp["parentSpanId"] in ids for sp in new if sp.get("parentSpanId"))
     assert abs(max(int(sp["endTimeUnixNano"]) for sp in new) - time.time_ns()) < 60e9
-    assert [int(b["endTimeUnixNano"]) - int(b["startTimeUnixNano"]) for b in new] == \
-        [int(a["endTimeUnixNano"]) - int(a["startTimeUnixNano"]) for a in old]
+    assert [int(b["endTimeUnixNano"]) - int(b["startTimeUnixNano"]) for b in new] == [
+        int(a["endTimeUnixNano"]) - int(a["startTimeUnixNano"]) for a in old
+    ]
 
 
-@pytest.mark.parametrize(("attributes", "expected"), [
-    ({}, "chain"),
-    ({"gen_ai.request.model": "gpt-4.1"}, "llm"),
-    ({"gen_ai.request.model": "gpt-4.1", "langsmith.span.kind": "chain"}, "chain"),
-    ({"gen_ai.operation.name": "execute_tool"}, "tool"),
-    ({"langsmith.span.kind": "chain", "gen_ai.tool.name": "lookup"}, "tool"),  # tool rules run last
-    ({"langsmith.span.kind": "nonsense"}, "chain"),
-])
+@pytest.mark.parametrize(
+    ("attributes", "expected"),
+    [
+        ({}, "chain"),
+        ({"gen_ai.request.model": "gpt-4.1"}, "llm"),
+        ({"gen_ai.request.model": "gpt-4.1", "langsmith.span.kind": "chain"}, "chain"),
+        ({"gen_ai.operation.name": "execute_tool"}, "tool"),
+        ({"langsmith.span.kind": "chain", "gen_ai.tool.name": "lookup"}, "tool"),  # tool rules run last
+        ({"langsmith.span.kind": "nonsense"}, "chain"),
+    ],
+)
 def test_run_type_rules(attributes, expected):
     assert run_type(attributes) == expected
 
@@ -81,25 +85,58 @@ def test_run_type_rules(attributes, expected):
 def test_compare_reports_differences():
     runs = [{"name": "a", "run_type": "llm", "inputs": True, "outputs": False, "usage": True, "thread_id": "t"}]
     assert compare({"run_types": {"llm": 1}, "thread_id": "t", "runs": [{"name": "a", "outputs": False}]}, runs) == []
-    errors = compare({"run_types": {"llm": 2, "tool": 1}, "thread_id": "x", "runs": [{"name": "a", "outputs": True}]}, runs)
+    errors = compare(
+        {"run_types": {"llm": 2, "tool": 1}, "thread_id": "x", "runs": [{"name": "a", "outputs": True}]}, runs
+    )
     assert len(errors) == 4
 
 
 def test_summarize_run_reads_langsmith_runs():
-    run = {"name": "llm_request", "run_type": "llm", "inputs": {"messages": []}, "outputs": {},
-           "total_tokens": 30, "thread_id": None, "metadata": {"thread_id": "room-1"}}
-    assert summarize_run(run) == {"name": "llm_request", "run_type": "llm", "inputs": True, "outputs": False,
-                                  "usage": True, "thread_id": "room-1"}
+    run = {
+        "name": "llm_request",
+        "run_type": "llm",
+        "inputs": {"messages": []},
+        "outputs": {},
+        "total_tokens": 30,
+        "thread_id": None,
+        "metadata": {"thread_id": "room-1"},
+    }
+    assert summarize_run(run) == {
+        "name": "llm_request",
+        "run_type": "llm",
+        "inputs": True,
+        "outputs": False,
+        "usage": True,
+        "thread_id": "room-1",
+    }
     assert otel_trace_to_langsmith("85ac6791935fa391ecf8ff83bb2be7da") == "85ac6791-935f-a391-ecf8-ff83bb2be7da"
 
 
 def test_langsmith_trace_ids_tries_trace_id_then_root_span_id():
-    otlp = {"resourceSpans": [{"scopeSpans": [{"spans": [
-        {"traceId": "c731729b9e25264fcd45b68812580202", "spanId": "e0478592a7048673"},
-        {"traceId": "c731729b9e25264fcd45b68812580202", "spanId": "1111111111111111", "parentSpanId": "e0478592a7048673"},
-    ]}]}]}
-    assert langsmith_trace_ids(otlp) == {"c731729b9e25264fcd45b68812580202": [
-        "c731729b-9e25-264f-cd45-b68812580202", "00000000-0000-0000-e047-8592a7048673"]}
+    otlp = {
+        "resourceSpans": [
+            {
+                "scopeSpans": [
+                    {
+                        "spans": [
+                            {"traceId": "c731729b9e25264fcd45b68812580202", "spanId": "e0478592a7048673"},
+                            {
+                                "traceId": "c731729b9e25264fcd45b68812580202",
+                                "spanId": "1111111111111111",
+                                "parentSpanId": "e0478592a7048673",
+                            },
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+    assert langsmith_trace_ids(otlp) == {
+        "c731729b9e25264fcd45b68812580202": [
+            "c731729b-9e25-264f-cd45-b68812580202",
+            "00000000-0000-0000-e047-8592a7048673",
+        ]
+    }
 
 
 def test_elevenlabs_go_processor_reference_is_current():
