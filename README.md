@@ -8,7 +8,7 @@ Tested examples of third-party vendors sending OpenTelemetry traces into [LangSm
 
 | Vendor | How traces leave it | Raw result in LangSmith | Fix-ups needed, and where they run | Thread key | Tested live |
 | --- | --- | --- | --- | --- | --- |
-| [ElevenLabs Agents](vendors/elevenlabs/) | Post-call OTLP JSON, pulled from the API or pushed by webhook | 12 chain runs, no inputs or outputs; everything lands in metadata | Yes: `elevenlabs.*` → `gen_ai.*` / `langsmith.*`. In a custom collector processor, because each reply needs the whole conversation | Conversation ID | No; offline with mocks |
+| [ElevenLabs Agents](vendors/elevenlabs/) | Post-call OTLP JSON, pulled from the API or pushed by webhook | 12 chain runs, no inputs or outputs; everything lands in metadata | Yes: `elevenlabs.*` → `gen_ai.*` / `langsmith.*`. In a custom collector processor, because each reply needs the whole conversation | Conversation ID | Yes, December 2026 (self-hosted 0.18) |
 
 "Raw" means sent straight to LangSmith with no changes. Each vendor's `expected.json` states the raw and fixed-up results exactly, and the harness checks them.
 
@@ -75,6 +75,20 @@ It exports to LangSmith, a file (object-storage stand-in) and `debug`. Add other
 Fix-ups that need more than one span, like ElevenLabs' conversation history, can't use the transform processor. Write a custom processor for them, as `processors/elevenlabs` does, rather than code in the app's path. The target for every vendor is nothing between it and LangSmith, or a collector and its processors.
 
 Each vendor can also send straight to LangSmith (`TRACE_VIA=direct`), but that drops everything above: source tags, per-vendor fix-ups done in the collector, redaction, other backends, and keeping the LangSmith key in one place. Use the collector, and treat direct as a comparison or a fallback where you can't run one.
+
+**Self-hosted LangSmith:** set `LANGSMITH_OTLP_TRACES_ENDPOINT=https://<your-host>/api/v1/otel/v1/traces`. With an org-scoped key, also set `LANGSMITH_WORKSPACE_ID`; the collector sends it as `X-Tenant-Id`. To send to a LangSmith Agent rather than a project, use the `Langsmith-Agent-Id` and `Langsmith-Agent-Environment` headers instead of `Langsmith-Project`, never both.
+
+### Write a custom processor or receiver
+
+The collector is built with the [OpenTelemetry Collector Builder](https://opentelemetry.io/docs/collector/extend/ocb/) (ocb) from [`collector/Dockerfile`](collector/Dockerfile) and [`collector/builder-config.yaml`](collector/builder-config.yaml), which list only the components the repo uses plus the local ones. Copy [`processors/elevenlabs`](collector/processors/elevenlabs) (or [`receivers/elevenlabs`](collector/receivers/elevenlabs)) and change:
+
+| File | What it holds |
+| --- | --- |
+| `config.go` | The settings users put in `config.yaml`, with validation |
+| `factory.go` | The name used in `config.yaml` (`component.MustNewType(...)`), default settings, and which signals it handles |
+| `processor.go` | `processTraces`: receives each batch as `ptrace.Traces`, changes it, and returns it |
+
+Then add the module to `builder-config.yaml` with a `path:`, add it to `config.yaml` and the pipeline, add its gofmt, vet and test steps to CI, and rebuild with `docker compose up -d --build`. To use the stock `otel/opentelemetry-collector-contrib` image instead, follow the comment in `docker-compose.yml` and remove the local components from the pipeline.
 
 ## Add a vendor
 
