@@ -35,7 +35,7 @@ func createTracesProcessor(
 	cfg component.Config,
 	next consumer.Traces,
 ) (processor.Traces, error) {
-	p := &slowTurnProcessor{cfg: cfg.(*Config), logger: set.Logger}
+	p := &elevenlabsProcessor{cfg: cfg.(*Config), logger: set.Logger}
 	return processorhelper.NewTraces(ctx, set, cfg, next, p.processTraces,
 		processorhelper.WithCapabilities(consumer.Capabilities{MutatesData: true}))
 }

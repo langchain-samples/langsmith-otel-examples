@@ -12,7 +12,6 @@ import (
 
 const (
 	agentSpanName   = "agent_response"                                      // name after mapping
-	rawAgentSpan    = "elevenlabs.recv.agent_response"                      // name before mapping
 	latencyAttr     = "elevenlabs.metric.convai_ttf_audio_since_silence_ms" // end-to-end response latency
 	tagsAttr        = "langsmith.span.tags"                                 // comma-separated LangSmith tags
 	slowAttr        = "langsmith.metadata.slow_turn"
@@ -20,7 +19,7 @@ const (
 	elevenlabsScope = "elevenlabs.convai"
 )
 
-type slowTurnProcessor struct {
+type elevenlabsProcessor struct {
 	cfg    *Config
 	logger *zap.Logger
 }
@@ -28,7 +27,7 @@ type slowTurnProcessor struct {
 // processTraces runs once per batch. It maps ElevenLabs post-call traces to
 // LangSmith's conventions (mapping.go), then flags slow agent turns. Spans
 // from other sources pass through unchanged.
-func (p *slowTurnProcessor) processTraces(_ context.Context, td ptrace.Traces) (ptrace.Traces, error) {
+func (p *elevenlabsProcessor) processTraces(_ context.Context, td ptrace.Traces) (ptrace.Traces, error) {
 	if n := mapConversations(td); n > 0 {
 		p.logger.Debug("mapped ElevenLabs conversations", zap.Int("count", n))
 	}
@@ -39,7 +38,7 @@ func (p *slowTurnProcessor) processTraces(_ context.Context, td ptrace.Traces) (
 				continue
 			}
 			for _, span := range ss.Spans().All() {
-				if span.Name() != agentSpanName && span.Name() != rawAgentSpan {
+				if span.Name() != agentSpanName {
 					continue
 				}
 				latency, ok := number(span.Attributes(), latencyAttr)

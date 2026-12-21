@@ -65,13 +65,17 @@ func (r *webhookReceiver) handle(w http.ResponseWriter, req *http.Request) {
 		return
 	}
 	body, err := io.ReadAll(io.LimitReader(req.Body, maxBody+1))
-	if err != nil || len(body) > maxBody {
-		http.Error(w, "unreadable or too large body", http.StatusRequestEntityTooLarge)
+	switch {
+	case err != nil:
+		http.Error(w, "unreadable body", http.StatusBadRequest)
+		return
+	case len(body) > maxBody:
+		http.Error(w, "body too large", http.StatusRequestEntityTooLarge)
 		return
 	}
 	if err := r.verify(body, req.Header.Get("ElevenLabs-Signature")); err != nil {
 		r.logger.Warn("rejected ElevenLabs webhook", zap.Error(err))
-		http.Error(w, err.Error(), http.StatusUnauthorized) // 4xx: ElevenLabs doesn't retry
+		http.Error(w, "unauthorized", http.StatusUnauthorized) // the reason is in the log; 4xx: no retry
 		return
 	}
 	td, skip, err := decode(body, req.Header.Get("Content-Type"))
