@@ -50,7 +50,9 @@ jobs:
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
           go-version-file: collector/processors/elevenlabs/go.mod
-          cache-dependency-path: collector/processors/elevenlabs/go.sum
+          cache-dependency-path: |
+            collector/processors/elevenlabs/go.sum
+            collector/receivers/elevenlabs/go.sum
       - name: Processor gofmt and vet
         working-directory: collector/processors/elevenlabs
         run: |
@@ -59,6 +61,15 @@ jobs:
           go vet ./...
       - name: Processor unit tests
         working-directory: collector/processors/elevenlabs
+        run: go test ./...
+      - name: Webhook receiver gofmt and vet
+        working-directory: collector/receivers/elevenlabs
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then echo "run gofmt -w on: $unformatted"; exit 1; fi
+          go vet ./...
+      - name: Webhook receiver unit tests
+        working-directory: collector/receivers/elevenlabs
         run: go test ./...
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Build the collector image, reusing cached layers

@@ -13,6 +13,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 export OTLP_HTTP_PORT="${CHECK_OTLP_HTTP_PORT:-14318}" OTLP_GRPC_PORT="${CHECK_OTLP_GRPC_PORT:-14317}"
+export ELEVENLABS_WEBHOOK_PORT="${CHECK_WEBHOOK_PORT:-14319}"
 export MOCK_PORT="${CHECK_MOCK_PORT:-19999}"
 export MOCK_LOG=/tmp/harness_mock_langsmith.$$.log
 export COLLECTOR_DATA_DIR=./collector/data/harness-check

@@ -1,14 +1,9 @@
-import hashlib
-import hmac
 import json
-import time
 from pathlib import Path
 
 import pytest
-from fastapi import HTTPException
 
 from demo.bridge.otlp import destination
-from demo.bridge.webhook import verify_signature
 from mapping import _usage, transform
 
 SAMPLE = json.loads((Path(__file__).parent.parent / "fixtures" / "conversation_otlp.json").read_text())
@@ -69,21 +64,6 @@ def test_usage_handles_dotted_model_ids():
     usage, model = _usage(attrs)
     assert model == "gpt-4.1-mini"
     assert usage["input_tokens"] == 15 and usage["output_tokens"] == 3
-
-
-def _sign(body: bytes, secret: str, ts: int) -> str:
-    return f"t={ts},v0=" + hmac.new(secret.encode(), f"{ts}.".encode() + body, hashlib.sha256).hexdigest()
-
-
-def test_signature_accepts_valid_and_rejects_tampered_or_stale():
-    body, secret, now = b'{"a":1}', "whsec", int(time.time())
-    verify_signature(body, _sign(body, secret, now), secret)
-    with pytest.raises(HTTPException):
-        verify_signature(b'{"a":2}', _sign(body, secret, now), secret)
-    with pytest.raises(HTTPException):
-        verify_signature(body, _sign(body, secret, now - 3600), secret)
-    with pytest.raises(HTTPException):
-        verify_signature(body, None, secret)
 
 
 def test_destination_collector_default(monkeypatch):

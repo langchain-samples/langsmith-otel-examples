@@ -10,6 +10,7 @@ uv run python -m harness.check                        # fixtures vs expected.jso
 uv run pytest                                         # harness, every vendor, repo limits
 bash harness/collector_check.sh                       # through the real collector (Docker)
 (cd collector/processors/elevenlabs && gofmt -l . && go vet ./... && go test ./...)
+(cd collector/receivers/elevenlabs && gofmt -l . && go vet ./... && go test ./...)
 ```
 
 Each vendor with its own `pyproject.toml` also runs `uv run pytest` in its folder.

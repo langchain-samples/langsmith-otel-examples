@@ -8,7 +8,7 @@ Tested examples of third-party vendors sending OpenTelemetry traces into [LangSm
 
 | Vendor | How traces leave it | Raw result in LangSmith | Fix-ups needed, and where they run | Thread key | Tested live |
 | --- | --- | --- | --- | --- | --- |
-| [ElevenLabs Agents](vendors/elevenlabs/) | Post-call OTLP JSON, pulled from the API or pushed by webhook | 12 chain runs, no inputs or outputs; everything lands in metadata | Yes: `elevenlabs.*` → `gen_ai.*` / `langsmith.*`. In the bridge, because each reply needs the whole conversation | Conversation ID | No; offline with mocks |
+| [ElevenLabs Agents](vendors/elevenlabs/) | Post-call OTLP JSON, pulled from the API or pushed by webhook | 12 chain runs, no inputs or outputs; everything lands in metadata | Yes: `elevenlabs.*` → `gen_ai.*` / `langsmith.*`. In a custom collector processor, because each reply needs the whole conversation | Conversation ID | Yes, December 2026 (self-hosted 0.18) |
 
 "Raw" means sent straight to LangSmith with no changes. Each vendor's `expected.json` states the raw and fixed-up results exactly, and the harness checks them.
 
@@ -25,7 +25,7 @@ collector/           shared OTel Collector: config, custom build, custom process
 harness/             checks every vendor offline, through the collector, or against real LangSmith
 tests/               pytest over every vendor folder, plus repo-wide limits
 docs/diagrams/       Excalidraw sources and SVG exports
-docker-compose.yml   runs the shared collector on :4317 (gRPC) and :4318 (HTTP)
+docker-compose.yml   runs the shared collector on :4317 (gRPC), :4318 (HTTP) and :4319 (ElevenLabs webhooks)
 CONTRIBUTING.md      the checks CI runs, to run before you push
 ```
 
@@ -67,21 +67,35 @@ uv run python -m harness.send --via direct --raw        # straight to LangSmith,
 
 1. `transform/tag_source` adds `langsmith.metadata.source=<vendor>`, so you can filter by vendor in LangSmith.
 2. Per-vendor fix-ups that work one span at a time, as `transform` processors. ElevenLabs doesn't need one.
-3. Custom processors, such as [`processors/elevenlabs`](collector/processors/elevenlabs) (Go), which tags slow agent turns.
+3. Custom processors, such as [`processors/elevenlabs`](collector/processors/elevenlabs) (Go), which maps ElevenLabs conversations to LangSmith fields and tags slow agent turns.
 4. `transform/redact` removes the phone-number and caller-identity keys these samples know about, from resource, span and span event attributes, before anything leaves. It's an example policy, not complete PII removal: transcripts and tool payloads still go through.
 
 It exports to LangSmith, a file (object-storage stand-in) and `debug`. Add other OTLP backends as more exporters. The collector holds the LangSmith key, so apps sending through it don't need one. For the same reason, `docker-compose.yml` publishes its ports on localhost only: the receiver has no auth.
 
-Fix-ups that need more than one span, like ElevenLabs' conversation history, can't run in the collector. They run in your code before export instead.
+Fix-ups that need more than one span, like ElevenLabs' conversation history, can't use the transform processor. Write a custom processor for them, as `processors/elevenlabs` does, rather than code in the app's path. The target for every vendor is nothing between it and LangSmith, or a collector and its processors.
 
 Each vendor can also send straight to LangSmith (`TRACE_VIA=direct`), but that drops everything above: source tags, per-vendor fix-ups done in the collector, redaction, other backends, and keeping the LangSmith key in one place. Use the collector, and treat direct as a comparison or a fallback where you can't run one.
+
+**Self-hosted LangSmith:** set `LANGSMITH_OTLP_TRACES_ENDPOINT=https://<your-host>/api/v1/otel/v1/traces`. With an org-scoped key, also set `LANGSMITH_WORKSPACE_ID`; the collector sends it as `X-Tenant-Id`. To send to a LangSmith Agent rather than a project, use the `Langsmith-Agent-Id` and `Langsmith-Agent-Environment` headers instead of `Langsmith-Project`, never both.
+
+### Write a custom processor or receiver
+
+The collector is built with the [OpenTelemetry Collector Builder](https://opentelemetry.io/docs/collector/extend/ocb/) (ocb) from [`collector/Dockerfile`](collector/Dockerfile) and [`collector/builder-config.yaml`](collector/builder-config.yaml), which list only the components the repo uses plus the local ones. Copy [`processors/elevenlabs`](collector/processors/elevenlabs) (or [`receivers/elevenlabs`](collector/receivers/elevenlabs)) and change:
+
+| File | What it holds |
+| --- | --- |
+| `config.go` | The settings users put in `config.yaml`, with validation |
+| `factory.go` | The name used in `config.yaml` (`component.MustNewType(...)`), default settings, and which signals it handles |
+| `processor.go` | `processTraces`: receives each batch as `ptrace.Traces`, changes it, and returns it |
+
+Then add the module to `builder-config.yaml` with a `path:`, add it to `config.yaml` and the pipeline, add its gofmt, vet and test steps to CI, and rebuild with `docker compose up -d --build`. To use the stock `otel/opentelemetry-collector-contrib` image instead, follow the comment in `docker-compose.yml` and remove the local components from the pipeline.
 
 ## Add a vendor
 
 1. Create `vendors/<name>/` and start its README from [VENDOR_TEMPLATE.md](VENDOR_TEMPLATE.md).
 2. Record a real trace into `fixtures/` (preferred), or write a synthetic one from the vendor's docs. Synthetic data only: no customer names, real transcripts or credentials.
 3. Write `expected.json` for the raw result: `uv run python -m harness.check <name>` prints what LangSmith would show.
-4. If the raw result needs work, write `mapping.py` and the `mapped` section of `expected.json`. Put per-span fix-ups in the collector too, and say in `mapping.runs_in` where they run.
+4. If the raw result needs work, write `mapping.py` as the reference and the `mapped` section of `expected.json`. Do the same fix-ups in the collector (transform rules, or a custom processor if they need more than one span), and set `mapping.runs_in` to `collector`.
 5. Add a `transform/tag_source` line for the vendor in `collector/config.yaml`, and add any vendor keys that carry phone numbers or identity to `transform/redact`.
 6. Draw `docs/diagrams/<name>-dataflow` (see [docs/diagrams](docs/diagrams/README.md)) and embed it in the vendor README.
 7. Add a `<Name> vendor` job to [`.github/workflows/ci.yml`](.github/workflows/ci.yml) if the vendor has its own tests, and a `/vendors/<name>/` line to [`.github/CODEOWNERS`](.github/CODEOWNERS).

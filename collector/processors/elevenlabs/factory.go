@@ -1,6 +1,7 @@
 // Package elevenlabsprocessor is an example custom OpenTelemetry Collector
-// processor. It flags slow ElevenLabs agent turns so they are easy to find in
-// LangSmith. Use it as a template for your own processors.
+// processor. It maps ElevenLabs post-call traces to LangSmith's conventions
+// (run types, inputs, outputs, token usage, threads) and flags slow agent turns
+// so they are easy to find. Use it as a template for your own processors.
 package elevenlabsprocessor
 
 import (
@@ -34,7 +35,7 @@ func createTracesProcessor(
 	cfg component.Config,
 	next consumer.Traces,
 ) (processor.Traces, error) {
-	p := &slowTurnProcessor{cfg: cfg.(*Config), logger: set.Logger}
+	p := &elevenlabsProcessor{cfg: cfg.(*Config), logger: set.Logger}
 	return processorhelper.NewTraces(ctx, set, cfg, next, p.processTraces,
 		processorhelper.WithCapabilities(consumer.Capabilities{MutatesData: true}))
 }

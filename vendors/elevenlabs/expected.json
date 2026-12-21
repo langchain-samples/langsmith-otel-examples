@@ -1,6 +1,6 @@
 {
   "fixture": "fixtures/conversation_otlp.json",
-  "mapping": {"file": "mapping.py", "runs_in": "bridge"},
+  "mapping": {"file": "mapping.py", "runs_in": "collector"},
   "source_tag": "elevenlabs",
   "raw": {
     "note": "LangSmith accepts it, but every run is a chain with empty inputs and outputs; data only shows up as otel.span.elevenlabs.* metadata. No threads.",

@@ -1,0 +1,1621 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "elevenlabs-convai"
+            }
+          },
+          {
+            "key": "elevenlabs.conversation_id",
+            "value": {
+              "stringValue": "conv_demo_6d135e894b7d"
+            }
+          },
+          {
+            "key": "elevenlabs.agent_id",
+            "value": {
+              "stringValue": "agent_demo"
+            }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "elevenlabs.convai",
+            "version": "1.0.0"
+          },
+          "spans": [
+            {
+              "traceId": "6d135e894b7d28947597c6b60f0a9f8f",
+              "spanId": "1f7fc6df9ad727b2",
+              "name": "Scheduling Assistant (demo)",
+              "kind": 1,
+              "startTimeUnixNano": "1797448371000000000",
+              "endTimeUnixNano": "1797448417000000000",
+              "attributes": [
+                {
+                  "key": "elevenlabs.agent_id",
+                  "value": {
+                    "stringValue": "agent_demo"
+                  }
+                },
+                {
+                  "key": "elevenlabs.agent_name",
+                  "value": {
+                    "stringValue": "Scheduling Assistant (demo)"
+                  }
+                },
+                {
+                  "key": "elevenlabs.conversation_id",
+                  "value": {
+                    "stringValue": "conv_demo_6d135e894b7d"
+                  }
+                },
+                {
+                  "key": "elevenlabs.status",
+                  "value": {
+                    "stringValue": "done"
+                  }
+                },
+                {
+                  "key": "elevenlabs.session.duration_ms",
+                  "value": {
+                    "intValue": "46000"
+                  }
+                },
+                {
+                  "key": "elevenlabs.source",
+                  "value": {
+                    "stringValue": "post_call_webhook"
+                  }
+                },
+                {
+                  "key": "elevenlabs.environment",
+                  "value": {
+                    "stringValue": "staging"
+                  }
+                },
+                {
+                  "key": "elevenlabs.user_id",
+                  "value": {
+                    "stringValue": "caller-demo-001"
+                  }
+                },
+                {
+                  "key": "elevenlabs.cost",
+                  "value": {
+                    "intValue": "412"
+                  }
+                },
+                {
+                  "key": "elevenlabs.termination_reason",
+                  "value": {
+                    "stringValue": "end_call tool was called"
+                  }
+                },
+                {
+                  "key": "elevenlabs.analysis.call_successful",
+                  "value": {
+                    "stringValue": "success"
+                  }
+                },
+                {
+                  "key": "elevenlabs.analysis.transcript_summary",
+                  "value": {
+                    "stringValue": "Caller rescheduled a follow-up from Tuesday 10 AM to Thursday 2 PM."
+                  }
+                },
+                {
+                  "key": "elevenlabs.analysis.evaluation_criteria_results.resolved",
+                  "value": {
+                    "stringValue": "{\"criteria_id\": \"resolved\", \"result\": \"success\", \"rationale\": \"Appointment moved.\"}"
+                  }
+                },
+                {
+                  "key": "elevenlabs.dynamic_variable.clinic",
+                  "value": {
+                    "stringValue": "Demo Clinic"
+                  }
+                },
+                {
+                  "key": "elevenlabs.telephony.direction",
+                  "value": {
+                    "stringValue": "inbound"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.thread_id",
+                  "value": {
+                    "stringValue": "conv_demo_6d135e894b7d"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.conversation_id",
+                  "value": {
+                    "stringValue": "conv_demo_6d135e894b7d"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.agent_id",
+                  "value": {
+                    "stringValue": "agent_demo"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.ls_provider",
+                  "value": {
+                    "stringValue": "elevenlabs"
+                  }
+                },
+                {
+                  "key": "langsmith.span.kind",
+                  "value": {
+                    "stringValue": "chain"
+                  }
+                },
+                {
+                  "key": "langsmith.trace.name",
+                  "value": {
+                    "stringValue": "Scheduling Assistant (demo)"
+                  }
+                },
+                {
+                  "key": "gen_ai.prompt",
+                  "value": {
+                    "stringValue": "{\"messages\": [{\"role\": \"assistant\", \"content\": \"Hi, this is the scheduling assistant. How can I help today?\"}, {\"role\": \"user\", \"content\": \"I need to reschedule my follow-up appointment.\"}, {\"role\": \"assistant\", \"content\": \"Sure. Let me look up your upcoming appointments.\"}, {\"role\": \"user\", \"content\": \"Thanks.\"}, {\"role\": \"assistant\", \"content\": \"I found your appointment on Tuesday at 10 AM. Would Thursday at 2 PM work instead?\"}, {\"role\": \"user\", \"content\": \"Yes, Thursday works.\"}, {\"role\": \"assistant\", \"content\": \"Done. You're booked for Thursday at 2 PM. Anything else?\"}, {\"role\": \"user\", \"content\": \"No, that's all.\"}, {\"role\": \"assistant\", \"content\": \"Have a great day.\"}]}"
+                  }
+                },
+                {
+                  "key": "gen_ai.completion",
+                  "value": {
+                    "stringValue": "{\"status\": \"done\", \"termination_reason\": \"end_call tool was called\", \"call_successful\": \"success\", \"summary\": \"Caller rescheduled a follow-up from Tuesday 10 AM to Thursday 2 PM.\", \"evaluation\": {\"resolved\": {\"criteria_id\": \"resolved\", \"result\": \"success\", \"rationale\": \"Appointment moved.\"}}}"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.agent_name",
+                  "value": {
+                    "stringValue": "Scheduling Assistant (demo)"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.status",
+                  "value": {
+                    "stringValue": "done"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.session_duration_ms",
+                  "value": {
+                    "intValue": "46000"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.elevenlabs_source",
+                  "value": {
+                    "stringValue": "post_call_webhook"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.environment",
+                  "value": {
+                    "stringValue": "staging"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.user_id",
+                  "value": {
+                    "stringValue": "caller-demo-001"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.cost",
+                  "value": {
+                    "intValue": "412"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.termination_reason",
+                  "value": {
+                    "stringValue": "end_call tool was called"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.analysis_call_successful",
+                  "value": {
+                    "stringValue": "success"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.analysis_transcript_summary",
+                  "value": {
+                    "stringValue": "Caller rescheduled a follow-up from Tuesday 10 AM to Thursday 2 PM."
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.analysis_evaluation_criteria_results_resolved",
+                  "value": {
+                    "stringValue": "{\"criteria_id\": \"resolved\", \"result\": \"success\", \"rationale\": \"Appointment moved.\"}"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.dynamic_variable_clinic",
+                  "value": {
+                    "stringValue": "Demo Clinic"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.telephony_direction",
+                  "value": {
+                    "stringValue": "inbound"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              }
+            },
+            {
+              "traceId": "6d135e894b7d28947597c6b60f0a9f8f",
+              "spanId": "d777ebde2a6e4d38",
+              "name": "agent_response",
+              "kind": 1,
+              "startTimeUnixNano": "1797448371000000000",
+              "endTimeUnixNano": "1797448375000000000",
+              "attributes": [
+                {
+                  "key": "elevenlabs.event.type",
+                  "value": {
+                    "stringValue": "agent"
+                  }
+                },
+                {
+                  "key": "elevenlabs.turn.index",
+                  "value": {
+                    "intValue": "0"
+                  }
+                },
+                {
+                  "key": "elevenlabs.agent.text",
+                  "value": {
+                    "stringValue": "Hi, this is the scheduling assistant. How can I help today?"
+                  }
+                },
+                {
+                  "key": "elevenlabs.producing_llm",
+                  "value": {
+                    "stringValue": "gemini-2.5-flash"
+                  }
+                },
+                {
+                  "key": "elevenlabs.voice_id",
+                  "value": {
+                    "stringValue": "voice_abc123"
+                  }
+                },
+                {
+                  "key": "elevenlabs.turn.agent_id",
+                  "value": {
+                    "stringValue": "agent_demo"
+                  }
+                },
+                {
+                  "key": "elevenlabs.llm_usage.gemini-2.5-flash.input",
+                  "value": {
+                    "stringValue": "{\"tokens\": 900, \"price\": 0.00027}"
+                  }
+                },
+                {
+                  "key": "elevenlabs.llm_usage.gemini-2.5-flash.input_cache_read",
+                  "value": {
+                    "stringValue": "{\"tokens\": 600, \"price\": 2e-05}"
+                  }
+                },
+                {
+                  "key": "elevenlabs.llm_usage.gemini-2.5-flash.output_total",
+                  "value": {
+                    "stringValue": "{\"tokens\": 25, \"price\": 6e-05}"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.thread_id",
+                  "value": {
+                    "stringValue": "conv_demo_6d135e894b7d"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.conversation_id",
+                  "value": {
+                    "stringValue": "conv_demo_6d135e894b7d"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.agent_id",
+                  "value": {
+                    "stringValue": "agent_demo"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.ls_provider",
+                  "value": {
+                    "stringValue": "elevenlabs"
+                  }
+                },
+                {
+                  "key": "langsmith.span.kind",
+                  "value": {
+                    "stringValue": "llm"
+                  }
+                },
+                {
+                  "key": "gen_ai.prompt",
+                  "value": {
+                    "stringValue": "{\"messages\": []}"
+                  }
+                },
+                {
+                  "key": "gen_ai.completion",
+                  "value": {
+                    "stringValue": "{\"messages\": [{\"role\": \"assistant\", \"content\": \"Hi, this is the scheduling assistant. How can I help today?\"}]}"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "gemini-2.5-flash"
+                  }
+                },
+                {
+                  "key": "gen_ai.response.model",
+                  "value": {
+                    "stringValue": "gemini-2.5-flash"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.ls_model_name",
+                  "value": {
+                    "stringValue": "gemini-2.5-flash"
+                  }
+                },
+                {
+                  "key": "langsmith.usage_metadata",
+                  "value": {
+                    "stringValue": "{\"input_tokens\": 1500, \"output_tokens\": 25, \"total_tokens\": 1525, \"input_cost\": 0.00029, \"output_cost\": 6e-05, \"total_cost\": 0.00035, \"input_token_details\": {\"cache_read\": 600}}"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.voice_id",
+                  "value": {
+                    "stringValue": "voice_abc123"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.turn_index",
+                  "value": {
+                    "intValue": "0"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              },
+              "parentSpanId": "1f7fc6df9ad727b2"
+            },
+            {
+              "traceId": "6d135e894b7d28947597c6b60f0a9f8f",
+              "spanId": "6d26434c511b4938",
+              "name": "user_turn",
+              "kind": 1,
+              "startTimeUnixNano": "1797448375000000000",
+              "endTimeUnixNano": "1797448380000000000",
+              "attributes": [
+                {
+                  "key": "elevenlabs.event.type",
+                  "value": {
+                    "stringValue": "user"
+                  }
+                },
+                {
+                  "key": "elevenlabs.turn.index",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "elevenlabs.user.text",
+                  "value": {
+                    "stringValue": "I need to reschedule my follow-up appointment."
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.thread_id",
+                  "value": {
+                    "stringValue": "conv_demo_6d135e894b7d"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.conversation_id",
+                  "value": {
+                    "stringValue": "conv_demo_6d135e894b7d"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.agent_id",
+                  "value": {
+                    "stringValue": "agent_demo"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.ls_provider",
+                  "value": {
+                    "stringValue": "elevenlabs"
+                  }
+                },
+                {
+                  "key": "langsmith.span.kind",
+                  "value": {
+                    "stringValue": "chain"
+                  }
+                },
+                {
+                  "key": "gen_ai.prompt",
+                  "value": {
+                    "stringValue": "{\"messages\": [{\"role\": \"user\", \"content\": \"I need to reschedule my follow-up appointment.\"}]}"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.turn_index",
+                  "value": {
+                    "intValue": "1"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              },
+              "parentSpanId": "1f7fc6df9ad727b2"
+            },
+            {
+              "traceId": "6d135e894b7d28947597c6b60f0a9f8f",
+              "spanId": "a29c453bbe944e4e",
+              "name": "agent_response",
+              "kind": 1,
+              "startTimeUnixNano": "1797448380000000000",
+              "endTimeUnixNano": "1797448391000000000",
+              "attributes": [
+                {
+                  "key": "elevenlabs.event.type",
+                  "value": {
+                    "stringValue": "agent"
+                  }
+                },
+                {
+                  "key": "elevenlabs.turn.index",
+                  "value": {
+                    "intValue": "2"
+                  }
+                },
+                {
+                  "key": "elevenlabs.agent.text",
+                  "value": {
+                    "stringValue": "Sure. Let me look up your upcoming appointments."
+                  }
+                },
+                {
+                  "key": "elevenlabs.producing_llm",
+                  "value": {
+                    "stringValue": "gemini-2.5-flash"
+                  }
+                },
+                {
+                  "key": "elevenlabs.voice_id",
+                  "value": {
+                    "stringValue": "voice_abc123"
+                  }
+                },
+                {
+                  "key": "elevenlabs.turn.agent_id",
+                  "value": {
+                    "stringValue": "agent_demo"
+                  }
+                },
+                {
+                  "key": "elevenlabs.metric.convai_ttf_audio_since_silence_ms",
+                  "value": {
+                    "doubleValue": 1874.6
+                  }
+                },
+                {
+                  "key": "elevenlabs.metric.convai_llm_service_ttfb_ms",
+                  "value": {
+                    "doubleValue": 343.2
+                  }
+                },
+                {
+                  "key": "elevenlabs.metric.convai_tts_service_ttfb_ms",
+                  "value": {
+                    "doubleValue": 120.7
+                  }
+                },
+                {
+                  "key": "elevenlabs.llm_usage.gemini-2.5-flash.input",
+                  "value": {
+                    "stringValue": "{\"tokens\": 1000, \"price\": 0.00027}"
+                  }
+                },
+                {
+                  "key": "elevenlabs.llm_usage.gemini-2.5-flash.input_cache_read",
+                  "value": {
+                    "stringValue": "{\"tokens\": 600, \"price\": 2e-05}"
+                  }
+                },
+                {
+                  "key": "elevenlabs.llm_usage.gemini-2.5-flash.output_total",
+                  "value": {
+                    "stringValue": "{\"tokens\": 27, \"price\": 6e-05}"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.thread_id",
+                  "value": {
+                    "stringValue": "conv_demo_6d135e894b7d"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.conversation_id",
+                  "value": {
+                    "stringValue": "conv_demo_6d135e894b7d"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.agent_id",
+                  "value": {
+                    "stringValue": "agent_demo"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.ls_provider",
+                  "value": {
+                    "stringValue": "elevenlabs"
+                  }
+                },
+                {
+                  "key": "langsmith.span.kind",
+                  "value": {
+                    "stringValue": "llm"
+                  }
+                },
+                {
+                  "key": "gen_ai.prompt",
+                  "value": {
+                    "stringValue": "{\"messages\": [{\"role\": \"assistant\", \"content\": \"Hi, this is the scheduling assistant. How can I help today?\"}, {\"role\": \"user\", \"content\": \"I need to reschedule my follow-up appointment.\"}]}"
+                  }
+                },
+                {
+                  "key": "gen_ai.completion",
+                  "value": {
+                    "stringValue": "{\"messages\": [{\"role\": \"assistant\", \"content\": \"Sure. Let me look up your upcoming appointments.\"}]}"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "gemini-2.5-flash"
+                  }
+                },
+                {
+                  "key": "gen_ai.response.model",
+                  "value": {
+                    "stringValue": "gemini-2.5-flash"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.ls_model_name",
+                  "value": {
+                    "stringValue": "gemini-2.5-flash"
+                  }
+                },
+                {
+                  "key": "langsmith.usage_metadata",
+                  "value": {
+                    "stringValue": "{\"input_tokens\": 1600, \"output_tokens\": 27, \"total_tokens\": 1627, \"input_cost\": 0.00029, \"output_cost\": 6e-05, \"total_cost\": 0.00035, \"input_token_details\": {\"cache_read\": 600}}"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.convai_ttf_audio_since_silence_ms",
+                  "value": {
+                    "doubleValue": 1874.6
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.convai_llm_service_ttfb_ms",
+                  "value": {
+                    "doubleValue": 343.2
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.convai_tts_service_ttfb_ms",
+                  "value": {
+                    "doubleValue": 120.7
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.voice_id",
+                  "value": {
+                    "stringValue": "voice_abc123"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.turn_index",
+                  "value": {
+                    "intValue": "2"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              },
+              "parentSpanId": "1f7fc6df9ad727b2"
+            },
+            {
+              "traceId": "6d135e894b7d28947597c6b60f0a9f8f",
+              "spanId": "51d5026351aeb1e5",
+              "name": "lookup_appointments",
+              "kind": 1,
+              "startTimeUnixNano": "1797448380000000000",
+              "endTimeUnixNano": "1797448381420000000",
+              "attributes": [
+                {
+                  "key": "elevenlabs.event.type",
+                  "value": {
+                    "stringValue": "client_tool_call"
+                  }
+                },
+                {
+                  "key": "elevenlabs.tool.name",
+                  "value": {
+                    "stringValue": "lookup_appointments"
+                  }
+                },
+                {
+                  "key": "elevenlabs.tool.latency_ms",
+                  "value": {
+                    "doubleValue": 1420.0
+                  }
+                },
+                {
+                  "key": "elevenlabs.tool.params",
+                  "value": {
+                    "stringValue": "{\"patient_ref\": \"demo-001\"}"
+                  }
+                },
+                {
+                  "key": "elevenlabs.tool.result",
+                  "value": {
+                    "stringValue": "{\"appointments\": [{\"id\": \"apt_1\", \"when\": \"Tue 10:00\"}]}"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.thread_id",
+                  "value": {
+                    "stringValue": "conv_demo_6d135e894b7d"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.conversation_id",
+                  "value": {
+                    "stringValue": "conv_demo_6d135e894b7d"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.agent_id",
+                  "value": {
+                    "stringValue": "agent_demo"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.ls_provider",
+                  "value": {
+                    "stringValue": "elevenlabs"
+                  }
+                },
+                {
+                  "key": "langsmith.span.kind",
+                  "value": {
+                    "stringValue": "tool"
+                  }
+                },
+                {
+                  "key": "gen_ai.prompt",
+                  "value": {
+                    "stringValue": "{\"patient_ref\": \"demo-001\"}"
+                  }
+                },
+                {
+                  "key": "gen_ai.completion",
+                  "value": {
+                    "stringValue": "{\"appointments\": [{\"id\": \"apt_1\", \"when\": \"Tue 10:00\"}]}"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.tool_latency_ms",
+                  "value": {
+                    "doubleValue": 1420.0
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              },
+              "parentSpanId": "a29c453bbe944e4e"
+            },
+            {
+              "traceId": "6d135e894b7d28947597c6b60f0a9f8f",
+              "spanId": "1f0204e613ed27cc",
+              "name": "user_turn",
+              "kind": 1,
+              "startTimeUnixNano": "1797448391000000000",
+              "endTimeUnixNano": "1797448393000000000",
+              "attributes": [
+                {
+                  "key": "elevenlabs.event.type",
+                  "value": {
+                    "stringValue": "user"
+                  }
+                },
+                {
+                  "key": "elevenlabs.turn.index",
+                  "value": {
+                    "intValue": "3"
+                  }
+                },
+                {
+                  "key": "elevenlabs.user.text",
+                  "value": {
+                    "stringValue": "Thanks."
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.thread_id",
+                  "value": {
+                    "stringValue": "conv_demo_6d135e894b7d"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.conversation_id",
+                  "value": {
+                    "stringValue": "conv_demo_6d135e894b7d"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.agent_id",
+                  "value": {
+                    "stringValue": "agent_demo"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.ls_provider",
+                  "value": {
+                    "stringValue": "elevenlabs"
+                  }
+                },
+                {
+                  "key": "langsmith.span.kind",
+                  "value": {
+                    "stringValue": "chain"
+                  }
+                },
+                {
+                  "key": "gen_ai.prompt",
+                  "value": {
+                    "stringValue": "{\"messages\": [{\"role\": \"user\", \"content\": \"Thanks.\"}]}"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.turn_index",
+                  "value": {
+                    "intValue": "3"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              },
+              "parentSpanId": "1f7fc6df9ad727b2"
+            },
+            {
+              "traceId": "6d135e894b7d28947597c6b60f0a9f8f",
+              "spanId": "ec8624fc254e633c",
+              "name": "agent_response",
+              "kind": 1,
+              "startTimeUnixNano": "1797448393000000000",
+              "endTimeUnixNano": "1797448402000000000",
+              "attributes": [
+                {
+                  "key": "elevenlabs.event.type",
+                  "value": {
+                    "stringValue": "agent"
+                  }
+                },
+                {
+                  "key": "elevenlabs.turn.index",
+                  "value": {
+                    "intValue": "4"
+                  }
+                },
+                {
+                  "key": "elevenlabs.agent.text",
+                  "value": {
+                    "stringValue": "I found your appointment on Tuesday at 10 AM. Would Thursday at 2 PM work instead?"
+                  }
+                },
+                {
+                  "key": "elevenlabs.producing_llm",
+                  "value": {
+                    "stringValue": "gemini-2.5-flash"
+                  }
+                },
+                {
+                  "key": "elevenlabs.voice_id",
+                  "value": {
+                    "stringValue": "voice_abc123"
+                  }
+                },
+                {
+                  "key": "elevenlabs.turn.agent_id",
+                  "value": {
+                    "stringValue": "agent_demo"
+                  }
+                },
+                {
+                  "key": "elevenlabs.metric.convai_ttf_audio_since_silence_ms",
+                  "value": {
+                    "doubleValue": 816.4
+                  }
+                },
+                {
+                  "key": "elevenlabs.metric.convai_llm_service_ttfb_ms",
+                  "value": {
+                    "doubleValue": 345.2
+                  }
+                },
+                {
+                  "key": "elevenlabs.metric.convai_tts_service_ttfb_ms",
+                  "value": {
+                    "doubleValue": 120.7
+                  }
+                },
+                {
+                  "key": "elevenlabs.llm_usage.gemini-2.5-flash.input",
+                  "value": {
+                    "stringValue": "{\"tokens\": 1100, \"price\": 0.00027}"
+                  }
+                },
+                {
+                  "key": "elevenlabs.llm_usage.gemini-2.5-flash.input_cache_read",
+                  "value": {
+                    "stringValue": "{\"tokens\": 600, \"price\": 2e-05}"
+                  }
+                },
+                {
+                  "key": "elevenlabs.llm_usage.gemini-2.5-flash.output_total",
+                  "value": {
+                    "stringValue": "{\"tokens\": 29, \"price\": 6e-05}"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.thread_id",
+                  "value": {
+                    "stringValue": "conv_demo_6d135e894b7d"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.conversation_id",
+                  "value": {
+                    "stringValue": "conv_demo_6d135e894b7d"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.agent_id",
+                  "value": {
+                    "stringValue": "agent_demo"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.ls_provider",
+                  "value": {
+                    "stringValue": "elevenlabs"
+                  }
+                },
+                {
+                  "key": "langsmith.span.kind",
+                  "value": {
+                    "stringValue": "llm"
+                  }
+                },
+                {
+                  "key": "gen_ai.prompt",
+                  "value": {
+                    "stringValue": "{\"messages\": [{\"role\": \"assistant\", \"content\": \"Hi, this is the scheduling assistant. How can I help today?\"}, {\"role\": \"user\", \"content\": \"I need to reschedule my follow-up appointment.\"}, {\"role\": \"assistant\", \"content\": \"Sure. Let me look up your upcoming appointments.\"}, {\"role\": \"user\", \"content\": \"Thanks.\"}]}"
+                  }
+                },
+                {
+                  "key": "gen_ai.completion",
+                  "value": {
+                    "stringValue": "{\"messages\": [{\"role\": \"assistant\", \"content\": \"I found your appointment on Tuesday at 10 AM. Would Thursday at 2 PM work instead?\"}]}"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "gemini-2.5-flash"
+                  }
+                },
+                {
+                  "key": "gen_ai.response.model",
+                  "value": {
+                    "stringValue": "gemini-2.5-flash"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.ls_model_name",
+                  "value": {
+                    "stringValue": "gemini-2.5-flash"
+                  }
+                },
+                {
+                  "key": "langsmith.usage_metadata",
+                  "value": {
+                    "stringValue": "{\"input_tokens\": 1700, \"output_tokens\": 29, \"total_tokens\": 1729, \"input_cost\": 0.00029, \"output_cost\": 6e-05, \"total_cost\": 0.00035, \"input_token_details\": {\"cache_read\": 600}}"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.convai_ttf_audio_since_silence_ms",
+                  "value": {
+                    "doubleValue": 816.4
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.convai_llm_service_ttfb_ms",
+                  "value": {
+                    "doubleValue": 345.2
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.convai_tts_service_ttfb_ms",
+                  "value": {
+                    "doubleValue": 120.7
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.voice_id",
+                  "value": {
+                    "stringValue": "voice_abc123"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.turn_index",
+                  "value": {
+                    "intValue": "4"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              },
+              "parentSpanId": "1f7fc6df9ad727b2"
+            },
+            {
+              "traceId": "6d135e894b7d28947597c6b60f0a9f8f",
+              "spanId": "3946d8b62b02395f",
+              "name": "user_turn",
+              "kind": 1,
+              "startTimeUnixNano": "1797448402000000000",
+              "endTimeUnixNano": "1797448405000000000",
+              "attributes": [
+                {
+                  "key": "elevenlabs.event.type",
+                  "value": {
+                    "stringValue": "user"
+                  }
+                },
+                {
+                  "key": "elevenlabs.turn.index",
+                  "value": {
+                    "intValue": "5"
+                  }
+                },
+                {
+                  "key": "elevenlabs.user.text",
+                  "value": {
+                    "stringValue": "Yes, Thursday works."
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.thread_id",
+                  "value": {
+                    "stringValue": "conv_demo_6d135e894b7d"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.conversation_id",
+                  "value": {
+                    "stringValue": "conv_demo_6d135e894b7d"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.agent_id",
+                  "value": {
+                    "stringValue": "agent_demo"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.ls_provider",
+                  "value": {
+                    "stringValue": "elevenlabs"
+                  }
+                },
+                {
+                  "key": "langsmith.span.kind",
+                  "value": {
+                    "stringValue": "chain"
+                  }
+                },
+                {
+                  "key": "gen_ai.prompt",
+                  "value": {
+                    "stringValue": "{\"messages\": [{\"role\": \"user\", \"content\": \"Yes, Thursday works.\"}]}"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.turn_index",
+                  "value": {
+                    "intValue": "5"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              },
+              "parentSpanId": "1f7fc6df9ad727b2"
+            },
+            {
+              "traceId": "6d135e894b7d28947597c6b60f0a9f8f",
+              "spanId": "a2f73c1a35c2d8d5",
+              "name": "agent_response",
+              "kind": 1,
+              "startTimeUnixNano": "1797448405000000000",
+              "endTimeUnixNano": "1797448411000000000",
+              "attributes": [
+                {
+                  "key": "elevenlabs.event.type",
+                  "value": {
+                    "stringValue": "agent"
+                  }
+                },
+                {
+                  "key": "elevenlabs.turn.index",
+                  "value": {
+                    "intValue": "6"
+                  }
+                },
+                {
+                  "key": "elevenlabs.agent.text",
+                  "value": {
+                    "stringValue": "Done. You're booked for Thursday at 2 PM. Anything else?"
+                  }
+                },
+                {
+                  "key": "elevenlabs.producing_llm",
+                  "value": {
+                    "stringValue": "gemini-2.5-flash"
+                  }
+                },
+                {
+                  "key": "elevenlabs.voice_id",
+                  "value": {
+                    "stringValue": "voice_abc123"
+                  }
+                },
+                {
+                  "key": "elevenlabs.turn.agent_id",
+                  "value": {
+                    "stringValue": "agent_demo"
+                  }
+                },
+                {
+                  "key": "elevenlabs.metric.convai_ttf_audio_since_silence_ms",
+                  "value": {
+                    "doubleValue": 818.4
+                  }
+                },
+                {
+                  "key": "elevenlabs.metric.convai_llm_service_ttfb_ms",
+                  "value": {
+                    "doubleValue": 347.2
+                  }
+                },
+                {
+                  "key": "elevenlabs.metric.convai_tts_service_ttfb_ms",
+                  "value": {
+                    "doubleValue": 120.7
+                  }
+                },
+                {
+                  "key": "elevenlabs.llm_usage.gemini-2.5-flash.input",
+                  "value": {
+                    "stringValue": "{\"tokens\": 1200, \"price\": 0.00027}"
+                  }
+                },
+                {
+                  "key": "elevenlabs.llm_usage.gemini-2.5-flash.input_cache_read",
+                  "value": {
+                    "stringValue": "{\"tokens\": 600, \"price\": 2e-05}"
+                  }
+                },
+                {
+                  "key": "elevenlabs.llm_usage.gemini-2.5-flash.output_total",
+                  "value": {
+                    "stringValue": "{\"tokens\": 31, \"price\": 6e-05}"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.thread_id",
+                  "value": {
+                    "stringValue": "conv_demo_6d135e894b7d"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.conversation_id",
+                  "value": {
+                    "stringValue": "conv_demo_6d135e894b7d"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.agent_id",
+                  "value": {
+                    "stringValue": "agent_demo"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.ls_provider",
+                  "value": {
+                    "stringValue": "elevenlabs"
+                  }
+                },
+                {
+                  "key": "langsmith.span.kind",
+                  "value": {
+                    "stringValue": "llm"
+                  }
+                },
+                {
+                  "key": "gen_ai.prompt",
+                  "value": {
+                    "stringValue": "{\"messages\": [{\"role\": \"assistant\", \"content\": \"Hi, this is the scheduling assistant. How can I help today?\"}, {\"role\": \"user\", \"content\": \"I need to reschedule my follow-up appointment.\"}, {\"role\": \"assistant\", \"content\": \"Sure. Let me look up your upcoming appointments.\"}, {\"role\": \"user\", \"content\": \"Thanks.\"}, {\"role\": \"assistant\", \"content\": \"I found your appointment on Tuesday at 10 AM. Would Thursday at 2 PM work instead?\"}, {\"role\": \"user\", \"content\": \"Yes, Thursday works.\"}]}"
+                  }
+                },
+                {
+                  "key": "gen_ai.completion",
+                  "value": {
+                    "stringValue": "{\"messages\": [{\"role\": \"assistant\", \"content\": \"Done. You're booked for Thursday at 2 PM. Anything else?\"}]}"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "gemini-2.5-flash"
+                  }
+                },
+                {
+                  "key": "gen_ai.response.model",
+                  "value": {
+                    "stringValue": "gemini-2.5-flash"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.ls_model_name",
+                  "value": {
+                    "stringValue": "gemini-2.5-flash"
+                  }
+                },
+                {
+                  "key": "langsmith.usage_metadata",
+                  "value": {
+                    "stringValue": "{\"input_tokens\": 1800, \"output_tokens\": 31, \"total_tokens\": 1831, \"input_cost\": 0.00029, \"output_cost\": 6e-05, \"total_cost\": 0.00035, \"input_token_details\": {\"cache_read\": 600}}"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.convai_ttf_audio_since_silence_ms",
+                  "value": {
+                    "doubleValue": 818.4
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.convai_llm_service_ttfb_ms",
+                  "value": {
+                    "doubleValue": 347.2
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.convai_tts_service_ttfb_ms",
+                  "value": {
+                    "doubleValue": 120.7
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.voice_id",
+                  "value": {
+                    "stringValue": "voice_abc123"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.turn_index",
+                  "value": {
+                    "intValue": "6"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              },
+              "parentSpanId": "1f7fc6df9ad727b2"
+            },
+            {
+              "traceId": "6d135e894b7d28947597c6b60f0a9f8f",
+              "spanId": "0e838d13ffd7ed2d",
+              "name": "reschedule_appointment",
+              "kind": 1,
+              "startTimeUnixNano": "1797448405000000000",
+              "endTimeUnixNano": "1797448405900000000",
+              "attributes": [
+                {
+                  "key": "elevenlabs.event.type",
+                  "value": {
+                    "stringValue": "client_tool_call"
+                  }
+                },
+                {
+                  "key": "elevenlabs.tool.name",
+                  "value": {
+                    "stringValue": "reschedule_appointment"
+                  }
+                },
+                {
+                  "key": "elevenlabs.tool.latency_ms",
+                  "value": {
+                    "doubleValue": 900.0
+                  }
+                },
+                {
+                  "key": "elevenlabs.tool.params",
+                  "value": {
+                    "stringValue": "{\"appointment_id\": \"apt_1\", \"new_time\": \"Thu 14:00\"}"
+                  }
+                },
+                {
+                  "key": "elevenlabs.tool.result",
+                  "value": {
+                    "stringValue": "{\"status\": \"confirmed\"}"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.thread_id",
+                  "value": {
+                    "stringValue": "conv_demo_6d135e894b7d"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.conversation_id",
+                  "value": {
+                    "stringValue": "conv_demo_6d135e894b7d"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.agent_id",
+                  "value": {
+                    "stringValue": "agent_demo"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.ls_provider",
+                  "value": {
+                    "stringValue": "elevenlabs"
+                  }
+                },
+                {
+                  "key": "langsmith.span.kind",
+                  "value": {
+                    "stringValue": "tool"
+                  }
+                },
+                {
+                  "key": "gen_ai.prompt",
+                  "value": {
+                    "stringValue": "{\"appointment_id\": \"apt_1\", \"new_time\": \"Thu 14:00\"}"
+                  }
+                },
+                {
+                  "key": "gen_ai.completion",
+                  "value": {
+                    "stringValue": "{\"status\": \"confirmed\"}"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.tool_latency_ms",
+                  "value": {
+                    "doubleValue": 900.0
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              },
+              "parentSpanId": "a2f73c1a35c2d8d5"
+            },
+            {
+              "traceId": "6d135e894b7d28947597c6b60f0a9f8f",
+              "spanId": "acd29747b94c3e57",
+              "name": "user_turn",
+              "kind": 1,
+              "startTimeUnixNano": "1797448411000000000",
+              "endTimeUnixNano": "1797448413000000000",
+              "attributes": [
+                {
+                  "key": "elevenlabs.event.type",
+                  "value": {
+                    "stringValue": "user"
+                  }
+                },
+                {
+                  "key": "elevenlabs.turn.index",
+                  "value": {
+                    "intValue": "7"
+                  }
+                },
+                {
+                  "key": "elevenlabs.user.text",
+                  "value": {
+                    "stringValue": "No, that's all."
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.thread_id",
+                  "value": {
+                    "stringValue": "conv_demo_6d135e894b7d"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.conversation_id",
+                  "value": {
+                    "stringValue": "conv_demo_6d135e894b7d"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.agent_id",
+                  "value": {
+                    "stringValue": "agent_demo"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.ls_provider",
+                  "value": {
+                    "stringValue": "elevenlabs"
+                  }
+                },
+                {
+                  "key": "langsmith.span.kind",
+                  "value": {
+                    "stringValue": "chain"
+                  }
+                },
+                {
+                  "key": "gen_ai.prompt",
+                  "value": {
+                    "stringValue": "{\"messages\": [{\"role\": \"user\", \"content\": \"No, that's all.\"}]}"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.turn_index",
+                  "value": {
+                    "intValue": "7"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              },
+              "parentSpanId": "1f7fc6df9ad727b2"
+            },
+            {
+              "traceId": "6d135e894b7d28947597c6b60f0a9f8f",
+              "spanId": "ba8c451b91baa404",
+              "name": "agent_response",
+              "kind": 1,
+              "startTimeUnixNano": "1797448413000000000",
+              "endTimeUnixNano": "1797448417000000000",
+              "attributes": [
+                {
+                  "key": "elevenlabs.event.type",
+                  "value": {
+                    "stringValue": "agent"
+                  }
+                },
+                {
+                  "key": "elevenlabs.turn.index",
+                  "value": {
+                    "intValue": "8"
+                  }
+                },
+                {
+                  "key": "elevenlabs.agent.text",
+                  "value": {
+                    "stringValue": "Have a great day."
+                  }
+                },
+                {
+                  "key": "elevenlabs.producing_llm",
+                  "value": {
+                    "stringValue": "gemini-2.5-flash"
+                  }
+                },
+                {
+                  "key": "elevenlabs.voice_id",
+                  "value": {
+                    "stringValue": "voice_abc123"
+                  }
+                },
+                {
+                  "key": "elevenlabs.turn.agent_id",
+                  "value": {
+                    "stringValue": "agent_demo"
+                  }
+                },
+                {
+                  "key": "elevenlabs.metric.convai_ttf_audio_since_silence_ms",
+                  "value": {
+                    "doubleValue": 820.4
+                  }
+                },
+                {
+                  "key": "elevenlabs.metric.convai_llm_service_ttfb_ms",
+                  "value": {
+                    "doubleValue": 349.2
+                  }
+                },
+                {
+                  "key": "elevenlabs.metric.convai_tts_service_ttfb_ms",
+                  "value": {
+                    "doubleValue": 120.7
+                  }
+                },
+                {
+                  "key": "elevenlabs.llm_usage.gemini-2.5-flash.input",
+                  "value": {
+                    "stringValue": "{\"tokens\": 1300, \"price\": 0.00027}"
+                  }
+                },
+                {
+                  "key": "elevenlabs.llm_usage.gemini-2.5-flash.input_cache_read",
+                  "value": {
+                    "stringValue": "{\"tokens\": 600, \"price\": 2e-05}"
+                  }
+                },
+                {
+                  "key": "elevenlabs.llm_usage.gemini-2.5-flash.output_total",
+                  "value": {
+                    "stringValue": "{\"tokens\": 33, \"price\": 6e-05}"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.thread_id",
+                  "value": {
+                    "stringValue": "conv_demo_6d135e894b7d"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.conversation_id",
+                  "value": {
+                    "stringValue": "conv_demo_6d135e894b7d"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.agent_id",
+                  "value": {
+                    "stringValue": "agent_demo"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.ls_provider",
+                  "value": {
+                    "stringValue": "elevenlabs"
+                  }
+                },
+                {
+                  "key": "langsmith.span.kind",
+                  "value": {
+                    "stringValue": "llm"
+                  }
+                },
+                {
+                  "key": "gen_ai.prompt",
+                  "value": {
+                    "stringValue": "{\"messages\": [{\"role\": \"assistant\", \"content\": \"Hi, this is the scheduling assistant. How can I help today?\"}, {\"role\": \"user\", \"content\": \"I need to reschedule my follow-up appointment.\"}, {\"role\": \"assistant\", \"content\": \"Sure. Let me look up your upcoming appointments.\"}, {\"role\": \"user\", \"content\": \"Thanks.\"}, {\"role\": \"assistant\", \"content\": \"I found your appointment on Tuesday at 10 AM. Would Thursday at 2 PM work instead?\"}, {\"role\": \"user\", \"content\": \"Yes, Thursday works.\"}, {\"role\": \"assistant\", \"content\": \"Done. You're booked for Thursday at 2 PM. Anything else?\"}, {\"role\": \"user\", \"content\": \"No, that's all.\"}]}"
+                  }
+                },
+                {
+                  "key": "gen_ai.completion",
+                  "value": {
+                    "stringValue": "{\"messages\": [{\"role\": \"assistant\", \"content\": \"Have a great day.\"}]}"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "gemini-2.5-flash"
+                  }
+                },
+                {
+                  "key": "gen_ai.response.model",
+                  "value": {
+                    "stringValue": "gemini-2.5-flash"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.ls_model_name",
+                  "value": {
+                    "stringValue": "gemini-2.5-flash"
+                  }
+                },
+                {
+                  "key": "langsmith.usage_metadata",
+                  "value": {
+                    "stringValue": "{\"input_tokens\": 1900, \"output_tokens\": 33, \"total_tokens\": 1933, \"input_cost\": 0.00029, \"output_cost\": 6e-05, \"total_cost\": 0.00035, \"input_token_details\": {\"cache_read\": 600}}"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.convai_ttf_audio_since_silence_ms",
+                  "value": {
+                    "doubleValue": 820.4
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.convai_llm_service_ttfb_ms",
+                  "value": {
+                    "doubleValue": 349.2
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.convai_tts_service_ttfb_ms",
+                  "value": {
+                    "doubleValue": 120.7
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.voice_id",
+                  "value": {
+                    "stringValue": "voice_abc123"
+                  }
+                },
+                {
+                  "key": "langsmith.metadata.turn_index",
+                  "value": {
+                    "intValue": "8"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              },
+              "parentSpanId": "1f7fc6df9ad727b2"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

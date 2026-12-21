@@ -1,13 +1,15 @@
 # Shared OpenTelemetry Collector: one OTLP entry point for every vendor, fanned out to several backends.
 #
-#   ElevenLabs bridge ───┬─> otlp ─> tag source ─> vendor fix-ups ─> redact ─┬─> LangSmith
-#   LangSmith SDK apps ──┘           (transform)   (transform, custom)        ├─> file (object-storage stand-in)
-#                                                                             └─> debug (stdout)
+#   ElevenLabs webhook ──> elevenlabs_webhook ─┐
+#   LangSmith SDK apps ──> otlp ───────────────┴─> tag source ─> vendor fix-ups ─> redact ─┬─> LangSmith
+#                                                  (transform)   (transform, custom)        ├─> file (object-storage stand-in)
+#                                                                                           └─> debug (stdout)
 #
 # Each vendor gets one line in transform/tag_source, plus fix-ups if its raw spans
 # don't map well to LangSmith runs. Runs on the custom build in ./Dockerfile because
-# `elevenlabs` is our own processor (./processors/elevenlabs). To use the stock
-# contrib image instead, remove `elevenlabs` from the pipeline below.
+# `elevenlabs` is our own processor (./processors/elevenlabs) and `elevenlabs_webhook`
+# our own receiver (./receivers/elevenlabs). To use the stock contrib image instead,
+# remove both from the pipeline below.
 #
 # Add Dynatrace, Datadog, Tempo, S3, etc. as more exporters on the same pipeline.
 
@@ -18,6 +20,15 @@ receivers:
         endpoint: 0.0.0.0:4318
       grpc:
         endpoint: 0.0.0.0:4317
+
+  # ElevenLabs post-call webhooks. Checks ElevenLabs-Signature against the raw body and
+  # accepts the OTLP export with or without the webhook envelope. Without a secret it
+  # rejects every request. Put HTTPS in front of it (ngrok for a test), or set `tls:`;
+  # it takes the standard collector HTTP server settings.
+  elevenlabs_webhook:
+    endpoint: 0.0.0.0:4319
+    path: /elevenlabs/webhook
+    secret: ${env:ELEVENLABS_WEBHOOK_SECRET}
 
 processors:
   memory_limiter:
@@ -90,6 +101,6 @@ exporters:
 service:
   pipelines:
     traces:
-      receivers: [otlp]
+      receivers: [otlp, elevenlabs_webhook]
       processors: [memory_limiter, transform/tag_source, elevenlabs, transform/redact]
       exporters: [otlp_http/langsmith, file/archive, debug]

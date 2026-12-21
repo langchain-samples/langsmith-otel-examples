@@ -45,7 +45,7 @@ def test_vendor_folder_has_the_basics(vendor):
 def test_where_mapping_happens_when_sending():
     v = {x.name: x for x in VENDORS}
     _, label = prepare(v["elevenlabs"], "collector")
-    assert label == "mapped here"  # needs the whole conversation, so it can't run in the collector
+    assert label == "raw, the collector maps it"  # the Go processor, collector/processors/elevenlabs
     payload, label = prepare(v["elevenlabs"], "direct")
     assert label == "mapped here"
     assert any(attrs(sp).get("langsmith.span.kind") == "llm" for _, _, sp in iter_spans(payload))
@@ -137,6 +137,13 @@ def test_langsmith_trace_ids_tries_trace_id_then_root_span_id():
             "00000000-0000-0000-e047-8592a7048673",
         ]
     }
+
+
+def test_elevenlabs_go_processor_reference_is_current():
+    """collector/processors/elevenlabs checks its output against this file; keep it in step with mapping.py."""
+    v = {x.name: x for x in VENDORS}["elevenlabs"]
+    golden = json.loads((v.path / "fixtures" / "conversation_mapped.json").read_text())
+    assert v.map(v.fixture) == golden
 
 
 def test_expected_files_are_valid_json():

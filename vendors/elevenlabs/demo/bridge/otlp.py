@@ -1,8 +1,10 @@
-"""Post a translated ElevenLabs trace as OTLP JSON, through the collector or straight to LangSmith.
+"""Post an ElevenLabs trace as OTLP JSON, through the collector or straight to LangSmith.
 
-TRACE_VIA=collector (default): POST to the local collector, which adds LangSmith auth,
-                               the source tag, the custom processor, redaction, and fan-out.
-TRACE_VIA=direct:              POST to LangSmith's OTLP endpoint with auth headers. No collector.
+TRACE_VIA=collector (default): POST ElevenLabs' export unchanged to the local collector. Its
+                               elevenlabs processor maps it, and the collector adds LangSmith
+                               auth, the source tag, redaction, and fan-out.
+TRACE_VIA=direct:              translate with mapping.py here, then POST to LangSmith's OTLP
+                               endpoint with auth headers. No collector.
 """
 
 from __future__ import annotations
@@ -12,7 +14,7 @@ import os
 
 import httpx
 
-from mapping import transform
+from mapping import transform, unwrap
 
 DEFAULT_LANGSMITH_OTLP = "https://api.smith.langchain.com/otel/v1/traces"
 
@@ -40,9 +42,10 @@ def destination() -> tuple[str, dict[str, str]]:
 
 
 def export(elevenlabs_otlp: dict, client: httpx.Client | None = None) -> httpx.Response:
-    """Translate an ElevenLabs OTLP export and send it to the collector or LangSmith."""
+    """Send an ElevenLabs OTLP export to the collector, or translate it and send it to LangSmith."""
     url, headers = destination()
-    body = json.dumps(transform(elevenlabs_otlp))
+    otlp = transform(elevenlabs_otlp) if trace_via() == "direct" else unwrap(elevenlabs_otlp)
+    body = json.dumps(otlp)
     if client is not None:
         return client.post(url, content=body, headers=headers)
     return httpx.post(url, content=body, headers=headers, timeout=30)
