@@ -1,18 +1,93 @@
 # LangSmith OpenTelemetry examples
 
-Runnable samples for getting OpenTelemetry traces into [LangSmith](https://docs.langchain.com/langsmith/trace-with-opentelemetry) from other systems, and from LangSmith-traced apps to other backends.
+Tested examples of third-party vendors sending OpenTelemetry traces into [LangSmith](https://docs.langchain.com/langsmith/trace-with-opentelemetry). Each vendor gets a recorded trace, the fix-ups it needs (if any), and a statement of what LangSmith shows before and after, checked by a shared test harness.
 
-Each folder is self-contained: its own dependencies, lockfile, `.env.example`, Docker Compose file and tests. Copy one folder out and it still works.
+![How vendor traces reach LangSmith](docs/diagrams/architecture.svg)
 
-## Samples
+## Vendors
 
-| Sample | Shows | Sources → destinations | Needs a collector? |
-| --- | --- | --- | --- |
-| [elevenlabs-voice-agent](elevenlabs-voice-agent/) | ElevenLabs voice agent and a LangChain deep agent in one LangSmith thread; translating vendor OTel attributes into LangSmith runs; a custom collector processor; pull (no webhooks) or webhook export | ElevenLabs Agents, deep agent (LangSmith SDK) → LangSmith, file archive | Optional (`TRACE_VIA=collector` or `direct`) |
+| Vendor | How traces leave it | Raw result in LangSmith | Fix-ups needed, and where they run | Thread key | Tested live |
+| --- | --- | --- | --- | --- | --- |
+| [ElevenLabs Agents](vendors/elevenlabs/) | Post-call OTLP JSON, pulled from the API or pushed by webhook | 12 chain runs, no inputs or outputs; everything lands in metadata | Yes: `elevenlabs.*` → `gen_ai.*` / `langsmith.*`. In the bridge, because each reply needs the whole conversation | Conversation ID | No; offline with mocks |
+
+"Raw" means sent straight to LangSmith with no changes. Each vendor's `expected.json` states the raw and fixed-up results exactly, and the harness checks them.
+
+## Layout
+
+```
+vendors/<name>/      one folder per vendor
+  README.md          how to export, what you get, fix-ups, limits
+  fixtures/          recorded or synthetic OTLP JSON from the vendor
+  mapping.py         fix-ups as stdlib Python, map_otlp(payload) -> payload (if needed)
+  expected.json      what LangSmith should show, raw and fixed up
+  ...                runnable demo or integration code, with its own pyproject.toml
+collector/           shared OTel Collector: config, custom build, custom processors
+harness/             checks every vendor offline, through the collector, or against real LangSmith
+tests/               pytest over every vendor folder, plus repo-wide limits
+docs/diagrams/       Excalidraw sources and SVG exports
+docker-compose.yml   runs the shared collector on :4317 (gRPC) and :4318 (HTTP)
+CONTRIBUTING.md      the checks CI runs, to run before you push
+```
+
+## Test a vendor
+
+![Testing a vendor with the harness](docs/diagrams/harness.svg)
+
+From the repo root, with [uv](https://docs.astral.sh/uv/):
+
+```bash
+uv sync
+uv run python -m harness.check        # predict LangSmith runs for every fixture, raw and fixed up
+uv run pytest                         # the same, plus harness and consistency tests
+uv run ruff check . && uv run ruff format --check .   # lint and format, as CI does
+bash harness/collector_check.sh       # through the real collector to a mock LangSmith (Docker, no accounts)
+```
+
+The first two need no network. To check against a real LangSmith project:
+
+```bash
+cp .env.example .env                  # LANGSMITH_API_KEY, LANGSMITH_PROJECT
+uv run python -m harness.verify --project otel-verify-$(date +%Y%m%d)
+```
+
+`verify` sends each fixture straight to LangSmith with fresh IDs, reads the runs back with the SDK's `client.runs.query()`, and compares them with `expected.json`. Use a dedicated project; every run adds traces.
+
+To send fixtures somewhere without checking, use `harness.send`:
+
+```bash
+docker compose up -d --build                            # the shared collector, using .env
+uv run python -m harness.send elevenlabs                # through the collector at localhost:4318
+uv run python -m harness.send --via direct elevenlabs   # straight to LangSmith, fix-ups applied here
+uv run python -m harness.send --via direct --raw        # straight to LangSmith, unchanged
+```
+
+## The shared collector
+
+[`collector/config.yaml`](collector/config.yaml) is one OTLP entry point for every vendor:
+
+1. `transform/tag_source` adds `langsmith.metadata.source=<vendor>`, so you can filter by vendor in LangSmith.
+2. Per-vendor fix-ups that work one span at a time, as `transform` processors. ElevenLabs doesn't need one.
+3. Custom processors, such as [`processors/elevenlabs`](collector/processors/elevenlabs) (Go), which tags slow agent turns.
+4. `transform/redact` removes the phone-number and caller-identity keys these samples know about, from resource, span and span event attributes, before anything leaves. It's an example policy, not complete PII removal: transcripts and tool payloads still go through.
+
+It exports to LangSmith, a file (object-storage stand-in) and `debug`. Add other OTLP backends as more exporters. The collector holds the LangSmith key, so apps sending through it don't need one. For the same reason, `docker-compose.yml` publishes its ports on localhost only: the receiver has no auth.
+
+Fix-ups that need more than one span, like ElevenLabs' conversation history, can't run in the collector. They run in your code before export instead.
+
+Each vendor can also send straight to LangSmith (`TRACE_VIA=direct`), but that drops everything above: source tags, per-vendor fix-ups done in the collector, redaction, other backends, and keeping the LangSmith key in one place. Use the collector, and treat direct as a comparison or a fallback where you can't run one.
+
+## Add a vendor
+
+1. Create `vendors/<name>/` and start its README from [VENDOR_TEMPLATE.md](VENDOR_TEMPLATE.md).
+2. Record a real trace into `fixtures/` (preferred), or write a synthetic one from the vendor's docs. Synthetic data only: no customer names, real transcripts or credentials.
+3. Write `expected.json` for the raw result: `uv run python -m harness.check <name>` prints what LangSmith would show.
+4. If the raw result needs work, write `mapping.py` and the `mapped` section of `expected.json`. Put per-span fix-ups in the collector too, and say in `mapping.runs_in` where they run.
+5. Add a `transform/tag_source` line for the vendor in `collector/config.yaml`, and add any vendor keys that carry phone numbers or identity to `transform/redact`.
+6. Draw `docs/diagrams/<name>-dataflow` (see [docs/diagrams](docs/diagrams/README.md)) and embed it in the vendor README.
+7. Add a `<Name> vendor` job to [`.github/workflows/ci.yml`](.github/workflows/ci.yml) if the vendor has its own tests, and a `/vendors/<name>/` line to [`.github/CODEOWNERS`](.github/CODEOWNERS).
+8. Run the checks in [CONTRIBUTING.md](CONTRIBUTING.md), then add a row to the table above.
 
 ## Related samples in other repos
-
-These predate this repo and live on their own:
 
 - [langsmith-otel-redact](https://github.com/langchain-samples/langsmith-otel-redact): redact sensitive trace data with OTel
 - [distributed-otel](https://github.com/langchain-samples/distributed-otel): distributed tracing with OTel
@@ -20,17 +95,3 @@ These predate this repo and live on their own:
 - [bedrock-otel-tracing-guide](https://github.com/langchain-samples/bedrock-otel-tracing-guide): AWS Bedrock models and agents
 - [strands-otel-tracing-example](https://github.com/langchain-samples/strands-otel-tracing-example): Strands agents
 - [voice-agent-tracing](https://github.com/langchain-samples/voice-agent-tracing): Pipecat voice agent
-
-## Running samples
-
-- **One collector sample at a time.** Collector samples bind the standard OTLP ports, `4317` (gRPC) and `4318` (HTTP). Stop one (`docker compose down`) before starting another.
-- Run commands from inside the sample's folder.
-- Samples include an offline test that uses mocks instead of real accounts, so you can check a sample works before adding keys.
-
-## Adding a sample
-
-1. Create a folder named for what it shows: a source (`elevenlabs-voice-agent`) or a pattern (`collector-fanout`).
-2. Keep it self-contained. Don't import from another sample. If two or more samples need the same code, discuss moving it to `shared/`.
-3. Start the README from [SAMPLE_TEMPLATE.md](SAMPLE_TEMPLATE.md).
-4. Use synthetic data only. No customer names, real transcripts or credentials.
-5. Add a row to the table above and an owner in [CODEOWNERS](.github/CODEOWNERS).

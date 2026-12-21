@@ -1,0 +1,95 @@
+# Shared OpenTelemetry Collector: one OTLP entry point for every vendor, fanned out to several backends.
+#
+#   ElevenLabs bridge ───┬─> otlp ─> tag source ─> vendor fix-ups ─> redact ─┬─> LangSmith
+#   LangSmith SDK apps ──┘           (transform)   (transform, custom)        ├─> file (object-storage stand-in)
+#                                                                             └─> debug (stdout)
+#
+# Each vendor gets one line in transform/tag_source, plus fix-ups if its raw spans
+# don't map well to LangSmith runs. Runs on the custom build in ./Dockerfile because
+# `elevenlabs` is our own processor (./processors/elevenlabs). To use the stock
+# contrib image instead, remove `elevenlabs` from the pipeline below.
+#
+# Add Dynatrace, Datadog, Tempo, S3, etc. as more exporters on the same pipeline.
+
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+      grpc:
+        endpoint: 0.0.0.0:4317
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 80
+    spike_limit_percentage: 25
+
+  # Tag each vendor's spans so you can filter on source in LangSmith (langsmith.metadata.*
+  # keys become run metadata; other backends see an ordinary span attribute). One line per
+  # vendor. Match on what the vendor controls, such as service.name for ElevenLabs or the
+  # instrumentation scope for SDK-based agents (their service.name is whatever your app sets).
+  # Spans from the LangSmith SDK already carry their own metadata. A source your app set
+  # itself is kept.
+  transform/tag_source:
+    error_mode: ignore
+    trace_statements:
+      - set(span.attributes["langsmith.metadata.source"], "elevenlabs") where span.attributes["langsmith.metadata.source"] == nil and resource.attributes["service.name"] == "elevenlabs-convai"
+
+  # Custom processor (./processors/elevenlabs): marks ElevenLabs agent turns
+  # slower than the threshold with metadata and a LangSmith tag.
+  elevenlabs:
+    slow_turn_threshold_ms: 1200
+    slow_turn_tag: slow-turn
+
+  # Example policy hook: drop phone numbers and caller identity before anything leaves the
+  # collector, from resource, span and span event attributes. It covers the keys these
+  # samples know about (ElevenLabs telephony and caller-ID variables), not every place PII
+  # can appear: transcripts and tool payloads
+  # still go through. Extend with your own PII/PHI rules.
+  transform/redact:
+    error_mode: ignore
+    trace_statements:
+      - context: resource
+        statements:
+          - delete_matching_keys(resource.attributes, "^(elevenlabs\\.telephony\\..*|langsmith\\.metadata\\.telephony_.*|elevenlabs\\.dynamic_variable\\.system__(caller_id|called_number)|langsmith\\.metadata\\.dynamic_variable_system__(caller_id|called_number))$")
+      - context: span
+        statements:
+          - delete_matching_keys(span.attributes, "^(elevenlabs\\.telephony\\..*|langsmith\\.metadata\\.telephony_.*|elevenlabs\\.dynamic_variable\\.system__(caller_id|called_number)|langsmith\\.metadata\\.dynamic_variable_system__(caller_id|called_number))$")
+      - context: spanevent
+        statements:
+          - delete_matching_keys(spanevent.attributes, "^(elevenlabs\\.telephony\\..*|langsmith\\.metadata\\.telephony_.*|elevenlabs\\.dynamic_variable\\.system__(caller_id|called_number)|langsmith\\.metadata\\.dynamic_variable_system__(caller_id|called_number))$")
+
+exporters:
+  otlp_http/langsmith:
+    traces_endpoint: ${env:LANGSMITH_OTLP_TRACES_ENDPOINT}
+    encoding: proto
+    headers:
+      x-api-key: ${env:LANGSMITH_API_KEY}
+      Langsmith-Project: ${env:LANGSMITH_PROJECT}
+      # Workspace for org-scoped keys. LangSmith treats an empty value as no header.
+      X-Tenant-Id: ${env:LANGSMITH_WORKSPACE_ID}
+    retry_on_failure:
+      enabled: true
+    sending_queue:
+      enabled: true
+      batch:
+        flush_timeout: 2s
+
+  # Stand-in for object storage: newline-delimited OTLP JSON on disk.
+  # Swap for `awss3`, `googlecloudstorage`, or `azureblob` exporters in production.
+  file/archive:
+    path: /data/traces.jsonl
+    rotation:
+      max_megabytes: 50
+      max_backups: 5
+
+  debug:
+    verbosity: basic
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, transform/tag_source, elevenlabs, transform/redact]
+      exporters: [otlp_http/langsmith, file/archive, debug]

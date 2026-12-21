@@ -1,0 +1,30 @@
+# The shared collector every vendor can send through. Run from the repo root:
+#   cp .env.example .env && docker compose up -d --build
+services:
+  otel-collector:
+    # Custom build with the example vendor processors (see collector/Dockerfile).
+    # Stock alternative: image: otel/opentelemetry-collector-contrib:0.167.0, plus
+    # command: ["--config=/etc/otelcol/config.yaml"], and drop `elevenlabs` from the pipeline.
+    build: ./collector
+    image: otelcol-langsmith-examples:dev
+    # Values come from your shell, then .env, then these defaults.
+    environment:
+      LANGSMITH_API_KEY: ${LANGSMITH_API_KEY:?set LANGSMITH_API_KEY in .env}
+      LANGSMITH_PROJECT: ${LANGSMITH_PROJECT:-langsmith-otel-examples}
+      LANGSMITH_OTLP_TRACES_ENDPOINT: ${LANGSMITH_OTLP_TRACES_ENDPOINT:-https://api.smith.langchain.com/otel/v1/traces}
+      LANGSMITH_WORKSPACE_ID: ${LANGSMITH_WORKSPACE_ID:-}
+    user: "0:0" # lets the file exporter write to ./collector/data on Linux hosts
+    volumes:
+      - ./collector/config.yaml:/etc/otelcol/config.yaml:ro
+      # The offline checks set COLLECTOR_DATA_DIR and the ports below so they don't touch
+      # a collector you already run.
+      - ${COLLECTOR_DATA_DIR:-./collector/data}:/data
+    # Localhost only: the collector accepts OTLP without auth and sends it with your key.
+    # To take traces from other hosts, bind to an interface you control and add an
+    # authenticator to the otlp receiver.
+    ports:
+      - "127.0.0.1:${OTLP_GRPC_PORT:-4317}:4317" # OTLP gRPC
+      - "127.0.0.1:${OTLP_HTTP_PORT:-4318}:4318" # OTLP HTTP
+    extra_hosts:
+      - "host.docker.internal:host-gateway" # used by the offline tests
+    restart: unless-stopped

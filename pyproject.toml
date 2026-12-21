@@ -1,0 +1,29 @@
+[project]
+name = "langsmith-otel-examples"
+version = "0.1.0"
+description = "Shared harness for testing third-party OpenTelemetry data in LangSmith."
+requires-python = ">=3.11"
+# The harness itself is stdlib only; the SDK is for harness/verify.py.
+dependencies = ["langsmith>=0.17"]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["vendors/*/fixtures/*.json"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]  # ruff's classic defaults plus import sorting
+ignore = ["E731"]
+
+[tool.ruff.lint.isort]
+# Vendor folders run with their own directory on sys.path.
+known-first-party = ["harness", "demo", "mapping", "langsmith_tracing", "record"]
