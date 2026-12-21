@@ -2,6 +2,8 @@
 
 Tested examples of third-party vendors sending OpenTelemetry traces into [LangSmith](https://docs.langchain.com/langsmith/trace-with-opentelemetry). Each vendor gets a recorded trace, the fix-ups it needs (if any), and a statement of what LangSmith shows before and after, checked by a shared test harness.
 
+![How vendor traces reach LangSmith](docs/diagrams/architecture.svg)
+
 ## Vendors
 
 | Vendor | How traces leave it | Raw result in LangSmith | Fix-ups needed, and where they run | Thread key | Tested live |
@@ -23,10 +25,13 @@ vendors/<name>/      one folder per vendor
 collector/           shared OTel Collector: config, custom build, custom processors
 harness/             checks every vendor offline, through the collector, or against real LangSmith
 tests/               pytest over every vendor folder
+docs/diagrams/       Excalidraw sources and SVG exports
 docker-compose.yml   runs the shared collector on :4317 (gRPC) and :4318 (HTTP)
 ```
 
 ## Test a vendor
+
+![Testing a vendor with the harness](docs/diagrams/harness.svg)
 
 From the repo root, with [uv](https://docs.astral.sh/uv/):
 
