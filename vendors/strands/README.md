@@ -6,6 +6,8 @@ Part of [langsmith-otel-examples](../../README.md).
 
 > **Status:** prototype. The fixture is a real trace from `strands-agents` 1.70.0, recorded offline with a scripted model. A run against a real model, and a read-back from a real LangSmith project, have not been tested yet.
 
+![Strands Agents to LangSmith data flow](../../docs/diagrams/strands-dataflow.svg)
+
 ## What you get in LangSmith
 
 | | Strands defaults | With the semconv opt-in | Fix-up (with or without the opt-in) |
