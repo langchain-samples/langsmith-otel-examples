@@ -174,12 +174,29 @@ def vendors(names: list[str] | None = None) -> list[Vendor]:
 # ---- prediction ---------------------------------------------------------------
 
 RUN_TYPES = {"tool", "chain", "llm", "retriever", "embedding", "prompt", "parser"}
-INPUT_KEYS = ("gen_ai.input.messages", "input.value", "traceloop.entity.input", "gen_ai.prompt",
-              "gen_ai.tool.call.arguments", "gen_ai.system_instructions")
-OUTPUT_KEYS = ("gen_ai.output.messages", "output.value", "traceloop.entity.output", "gen_ai.completion",
-               "gen_ai.tool.call.result")
-USAGE_KEYS = ("langsmith.usage_metadata", "gen_ai.usage.input_tokens", "gen_ai.usage.output_tokens",
-              "gen_ai.usage.prompt_tokens", "gen_ai.usage.completion_tokens", "llm.token_count.prompt")
+INPUT_KEYS = (
+    "gen_ai.input.messages",
+    "input.value",
+    "traceloop.entity.input",
+    "gen_ai.prompt",
+    "gen_ai.tool.call.arguments",
+    "gen_ai.system_instructions",
+)
+OUTPUT_KEYS = (
+    "gen_ai.output.messages",
+    "output.value",
+    "traceloop.entity.output",
+    "gen_ai.completion",
+    "gen_ai.tool.call.result",
+)
+USAGE_KEYS = (
+    "langsmith.usage_metadata",
+    "gen_ai.usage.input_tokens",
+    "gen_ai.usage.output_tokens",
+    "gen_ai.usage.prompt_tokens",
+    "gen_ai.usage.completion_tokens",
+    "llm.token_count.prompt",
+)
 
 
 def _filled(a: dict, key: str) -> bool:
@@ -188,7 +205,7 @@ def _filled(a: dict, key: str) -> bool:
 
 
 def _indexed(a: dict, prefix: str) -> bool:
-    return any(k.startswith(prefix + ".") and k[len(prefix) + 1:].split(".")[0].isdigit() for k in a)
+    return any(k.startswith(prefix + ".") and k[len(prefix) + 1 :].split(".")[0].isdigit() for k in a)
 
 
 def run_type(a: dict) -> str:
@@ -205,8 +222,12 @@ def run_type(a: dict) -> str:
     elif "openinference.span.kind" in a or "traceloop.span.kind" in a:
         k = str(a.get("openinference.span.kind") or a.get("traceloop.span.kind")).lower()
         kind = {"tool": "tool", "llm": "llm", "retriever": "retriever", "embedding": "embedding"}.get(k, "chain")
-    if (a.get("gen_ai.tool.name") is not None or str(a.get("gen_ai.operation.name", "")).lower() == "execute_tool"
-            or "gen_ai.tool.call.arguments" in a or "gen_ai.tool.call.result" in a):
+    if (
+        a.get("gen_ai.tool.name") is not None
+        or str(a.get("gen_ai.operation.name", "")).lower() == "execute_tool"
+        or "gen_ai.tool.call.arguments" in a
+        or "gen_ai.tool.call.result" in a
+    ):
         kind = "tool"
     return kind
 
@@ -238,16 +259,19 @@ def _event_io(sp: dict) -> tuple[bool, bool]:
 
 
 def _is_tool_call(a: dict) -> bool:
-    return (str(a.get("gen_ai.operation.name", "")).lower() == "execute_tool"
-            or any(k in a for k in ("tool_arguments", "tool_response", "gen_ai.tool.call.arguments",
-                                    "gen_ai.tool.call.result")))
+    return str(a.get("gen_ai.operation.name", "")).lower() == "execute_tool" or any(
+        k in a for k in ("tool_arguments", "tool_response", "gen_ai.tool.call.arguments", "gen_ai.tool.call.result")
+    )
 
 
 def run_name(name: str, a: dict) -> str:
     """LangSmith replaces the span name with the first of these that is set."""
-    for key, applies in (("langsmith.trace.name", True), ("traceloop.entity.name", True),
-                         ("tool.name", str(a.get("openinference.span.kind", "")) == "TOOL"),
-                         ("gen_ai.tool.name", _is_tool_call(a))):
+    for key, applies in (
+        ("langsmith.trace.name", True),
+        ("traceloop.entity.name", True),
+        ("tool.name", str(a.get("openinference.span.kind", "")) == "TOOL"),
+        ("gen_ai.tool.name", _is_tool_call(a)),
+    ):
         if applies and isinstance(a.get(key), str) and a[key]:
             return a[key]
     return name
@@ -260,16 +284,22 @@ def predict_runs(otlp: dict) -> list[dict]:
         a = attrs(sp)
         event_inputs, event_outputs = _event_io(sp)
         usage = any(_filled(a, k) for k in USAGE_KEYS)
-        runs.append({
-            "name": run_name(sp["name"], a),
-            "run_type": run_type(a),
-            "inputs": event_inputs or any(_filled(a, k) for k in INPUT_KEYS) or _indexed(a, "gen_ai.prompt"),
-            # Token usage is stored under outputs.usage_metadata, so it creates outputs too.
-            "outputs": (event_outputs or usage or any(_filled(a, k) for k in OUTPUT_KEYS)
-                        or _indexed(a, "gen_ai.completion")),
-            "usage": usage,
-            "thread_id": next((a[k] for k in THREAD_KEYS if a.get(k)), None),
-        })
+        runs.append(
+            {
+                "name": run_name(sp["name"], a),
+                "run_type": run_type(a),
+                "inputs": event_inputs or any(_filled(a, k) for k in INPUT_KEYS) or _indexed(a, "gen_ai.prompt"),
+                # Token usage is stored under outputs.usage_metadata, so it creates outputs too.
+                "outputs": (
+                    event_outputs
+                    or usage
+                    or any(_filled(a, k) for k in OUTPUT_KEYS)
+                    or _indexed(a, "gen_ai.completion")
+                ),
+                "usage": usage,
+                "thread_id": next((a[k] for k in THREAD_KEYS if a.get(k)), None),
+            }
+        )
     return runs
 
 

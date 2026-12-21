@@ -35,14 +35,25 @@ USAGE_CATEGORIES = (  # longest first so "input_cache_read" wins over "input"
     "input",
 )
 ROOT_METADATA_KEYS = {
-    "agent_id", "agent_name", "conversation_id", "conversation_product", "status",
-    "session.duration_ms", "source", "user_id", "environment", "cost", "cost_fiat",
-    "authorization_method", "termination_reason",
+    "agent_id",
+    "agent_name",
+    "conversation_id",
+    "conversation_product",
+    "status",
+    "session.duration_ms",
+    "source",
+    "user_id",
+    "environment",
+    "cost",
+    "cost_fiat",
+    "authorization_method",
+    "termination_reason",
 }
 ROOT_METADATA_PREFIXES = ("analysis.", "dynamic_variable.", "telephony.", "batch.", "visited_agents.")
 
 
 # ---- OTLP JSON attribute helpers -------------------------------------------
+
 
 def _decode(value: dict) -> Any:
     if "stringValue" in value:
@@ -101,6 +112,7 @@ class _Writer:
 
 # ---- usage ------------------------------------------------------------------
 
+
 def _usage(attrs: dict[str, Any]) -> tuple[dict[str, Any], str | None]:
     """Fold `elevenlabs.llm_usage.{model}.{category}` = {"tokens", "price"} into usage_metadata.
 
@@ -112,7 +124,7 @@ def _usage(attrs: dict[str, Any]) -> tuple[dict[str, Any], str | None]:
     for key, raw in attrs.items():
         if not key.startswith(USAGE_PREFIX):
             continue
-        rest = key[len(USAGE_PREFIX):]
+        rest = key[len(USAGE_PREFIX) :]
         category = next((c for c in USAGE_CATEGORIES if rest.endswith("." + c)), None)
         if category is None:
             continue
@@ -138,7 +150,11 @@ def _usage(attrs: dict[str, Any]) -> tuple[dict[str, Any], str | None]:
         "output_cost": round(price("output_total"), 8),
         "total_cost": round(price("input", "input_cache_read", "input_cache_write", "output_total"), 8),
     }
-    details = {k: v for k, v in {"cache_read": tok("input_cache_read"), "cache_creation": tok("input_cache_write")}.items() if v}
+    details = {
+        k: v
+        for k, v in {"cache_read": tok("input_cache_read"), "cache_creation": tok("input_cache_write")}.items()
+        if v
+    }
     if details:
         usage["input_token_details"] = details
     if tok("output_total_reasoning_portion"):
@@ -147,6 +163,7 @@ def _usage(attrs: dict[str, Any]) -> tuple[dict[str, Any], str | None]:
 
 
 # ---- main -------------------------------------------------------------------
+
 
 def _messages(transcript: list[dict]) -> list[dict]:
     return [{"role": t["role"], "content": t["text"]} for t in transcript if t["text"]]
@@ -182,11 +199,13 @@ def transform(otlp: dict) -> dict:
         for sp in turn_spans:
             a = parsed[id(sp)]
             is_user = sp["name"] == "elevenlabs.recv.user_transcript"
-            transcript.append({
-                "span": id(sp),
-                "role": "user" if is_user else "assistant",
-                "text": a.get("elevenlabs.user.text" if is_user else "elevenlabs.agent.text") or "",
-            })
+            transcript.append(
+                {
+                    "span": id(sp),
+                    "role": "user" if is_user else "assistant",
+                    "text": a.get("elevenlabs.user.text" if is_user else "elevenlabs.agent.text") or "",
+                }
+            )
 
         for sp in spans:
             a = parsed[id(sp)]
@@ -207,17 +226,21 @@ def transform(otlp: dict) -> dict:
                     "call_successful": a.get("elevenlabs.analysis.call_successful"),
                     "summary": a.get("elevenlabs.analysis.transcript_summary"),
                     "evaluation": {
-                        k.split(".")[-1]: _maybe_json(v) for k, v in a.items()
+                        k.split(".")[-1]: _maybe_json(v)
+                        for k, v in a.items()
                         if k.startswith("elevenlabs.analysis.evaluation_criteria_results.")
-                    } or None,
+                    }
+                    or None,
                     "data_collection": {
-                        k.split(".")[-1]: _maybe_json(v) for k, v in a.items()
+                        k.split(".")[-1]: _maybe_json(v)
+                        for k, v in a.items()
                         if k.startswith("elevenlabs.analysis.data_collection_results.")
-                    } or None,
+                    }
+                    or None,
                 }
                 w.set("gen_ai.completion", json.dumps({k: v for k, v in outputs.items() if v is not None}))
                 for key, value in a.items():
-                    short = key[len(PREFIX):] if key.startswith(PREFIX) else None
+                    short = key[len(PREFIX) :] if key.startswith(PREFIX) else None
                     if short and (short in ROOT_METADATA_KEYS or short.startswith(ROOT_METADATA_PREFIXES)):
                         # "source" is the collector's vendor tag; keep ElevenLabs' own value apart.
                         name = "elevenlabs_source" if short == "source" else short.replace(".", "_")
@@ -226,7 +249,10 @@ def transform(otlp: dict) -> dict:
             elif sp["name"] == "elevenlabs.recv.user_transcript":
                 w.set("langsmith.span.kind", "chain")
                 sp["name"] = "user_turn"
-                w.set("gen_ai.prompt", json.dumps({"messages": [{"role": "user", "content": a.get("elevenlabs.user.text", "")}]}))
+                w.set(
+                    "gen_ai.prompt",
+                    json.dumps({"messages": [{"role": "user", "content": a.get("elevenlabs.user.text", "")}]}),
+                )
                 w.meta("turn_index", a.get("elevenlabs.turn.index"))
                 w.meta("interrupted", a.get("elevenlabs.interrupted"))
 
@@ -247,17 +273,27 @@ def transform(otlp: dict) -> dict:
                     w.set("langsmith.usage_metadata", json.dumps(usage))
                 for key, value in a.items():
                     if key.startswith("elevenlabs.metric."):
-                        w.meta(key[len("elevenlabs.metric."):], value)
-                for key in ("voice_id", "interrupted", "ignored_as_backchannel", "platform_event",
-                            "reasoning_content", "rag.retrieval_query", "rag.latency_ms",
-                            "turn.workflow_node_id", "turn.branch_id", "turn.version_id", "turn.index"):
+                        w.meta(key[len("elevenlabs.metric.") :], value)
+                for key in (
+                    "voice_id",
+                    "interrupted",
+                    "ignored_as_backchannel",
+                    "platform_event",
+                    "reasoning_content",
+                    "rag.retrieval_query",
+                    "rag.latency_ms",
+                    "turn.workflow_node_id",
+                    "turn.branch_id",
+                    "turn.version_id",
+                    "turn.index",
+                ):
                     w.meta(key.replace(".", "_"), a.get(PREFIX + key))
                 if a.get("elevenlabs.interrupted"):
                     w.set("langsmith.span.tags", "interrupted")
 
             elif sp["name"].startswith("elevenlabs.tool."):
                 w.set("langsmith.span.kind", "tool")
-                name = a.get("elevenlabs.tool.name") or sp["name"][len("elevenlabs.tool."):]
+                name = a.get("elevenlabs.tool.name") or sp["name"][len("elevenlabs.tool.") :]
                 sp["name"] = name
                 params, result = a.get("elevenlabs.tool.params"), a.get("elevenlabs.tool.result")
                 if params is not None:
