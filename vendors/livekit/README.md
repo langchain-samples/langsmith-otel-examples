@@ -40,6 +40,7 @@ Copy `langsmith_tracing.py` next to your agent and call it at the top of the ent
 ```python
 from langsmith_tracing import setup_langsmith_tracing
 
+
 @server.rtc_session()
 async def entrypoint(ctx: JobContext) -> None:
     provider = setup_langsmith_tracing(thread_id=ctx.room.name, service_name="my-voice-agent")

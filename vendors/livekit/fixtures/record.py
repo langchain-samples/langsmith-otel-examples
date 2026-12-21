@@ -8,6 +8,7 @@ and exports the spans LiveKit emits as OTLP JSON. Re-record after upgrading live
 The argument is the thread ID, set with set_tracer_provider(metadata=...) as in
 langsmith_tracing.py. The fixture is raw LiveKit output: no LangSmith fix-ups applied.
 """
+
 import asyncio
 import base64
 import json
@@ -25,6 +26,7 @@ from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanE
 
 ORDERS = {"1042": "shipped Tuesday, arriving Friday"}
 
+
 class ScriptedStream(llm.LLMStream):
     def __init__(self, owner, *, step, **kw):
         self._step = step
@@ -32,21 +34,40 @@ class ScriptedStream(llm.LLMStream):
 
     async def _run(self):
         s = self._step
-        calls = [llm.FunctionToolCall(name=n, arguments=json.dumps(a), call_id=f"call_{n}") for n, a in s.get("tools", [])]
-        self._event_ch.send_nowait(llm.ChatChunk(id="chunk", delta=llm.ChoiceDelta(role="assistant", content=s.get("text"), tool_calls=calls)))
-        self._event_ch.send_nowait(llm.ChatChunk(id="chunk", usage=llm.CompletionUsage(
-            prompt_tokens=s["in"], completion_tokens=s["out"], total_tokens=s["in"] + s["out"])))
+        calls = [
+            llm.FunctionToolCall(name=n, arguments=json.dumps(a), call_id=f"call_{n}") for n, a in s.get("tools", [])
+        ]
+        self._event_ch.send_nowait(
+            llm.ChatChunk(id="chunk", delta=llm.ChoiceDelta(role="assistant", content=s.get("text"), tool_calls=calls))
+        )
+        self._event_ch.send_nowait(
+            llm.ChatChunk(
+                id="chunk",
+                usage=llm.CompletionUsage(
+                    prompt_tokens=s["in"], completion_tokens=s["out"], total_tokens=s["in"] + s["out"]
+                ),
+            )
+        )
+
 
 class ScriptedLLM(llm.LLM):
     def __init__(self, script):
         super().__init__()
         self._script = list(script)
+
     @property
-    def model(self): return "gpt-4.1-mini"
+    def model(self):
+        return "gpt-4.1-mini"
+
     @property
-    def provider(self): return "openai"
+    def provider(self):
+        return "openai"
+
     def chat(self, *, chat_ctx, tools=None, conn_options=DEFAULT_API_CONNECT_OPTIONS, **kw):
-        return ScriptedStream(self, step=self._script.pop(0), chat_ctx=chat_ctx, tools=tools or [], conn_options=conn_options)
+        return ScriptedStream(
+            self, step=self._script.pop(0), chat_ctx=chat_ctx, tools=tools or [], conn_options=conn_options
+        )
+
 
 class SupportAgent(Agent):
     def __init__(self):
@@ -56,6 +77,7 @@ class SupportAgent(Agent):
     async def lookup_order(self, context: RunContext, order_id: str) -> str:
         """Look up the shipping status of an order."""
         return ORDERS.get(order_id, "not found")
+
 
 async def main(thread_id: str | None):
     exporter = InMemorySpanExporter()
@@ -81,6 +103,7 @@ async def main(thread_id: str | None):
                     if k in sp:
                         sp[k] = base64.b64decode(sp[k]).hex()
     return out
+
 
 if __name__ == "__main__":
     print(json.dumps(asyncio.run(main(sys.argv[1] if len(sys.argv) > 1 else None)), indent=2))

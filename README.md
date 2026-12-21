@@ -24,9 +24,10 @@ vendors/<name>/      one folder per vendor
   ...                runnable demo or integration code, with its own pyproject.toml
 collector/           shared OTel Collector: config, custom build, custom processors
 harness/             checks every vendor offline, through the collector, or against real LangSmith
-tests/               pytest over every vendor folder
+tests/               pytest over every vendor folder, plus repo-wide limits
 docs/diagrams/       Excalidraw sources and SVG exports
-docker-compose.yml   runs the shared collector on :4317 (gRPC) and :4318 (HTTP)
+docker-compose.yml   runs the shared collector on :4317 (gRPC), :4318 (HTTP) and :4319 (ElevenLabs webhooks)
+CONTRIBUTING.md      the checks CI runs, to run before you push
 ```
 
 ## Test a vendor
@@ -39,6 +40,7 @@ From the repo root, with [uv](https://docs.astral.sh/uv/):
 uv sync
 uv run python -m harness.check        # predict LangSmith runs for every fixture, raw and fixed up
 uv run pytest                         # the same, plus harness and consistency tests
+uv run ruff check . && uv run ruff format --check .   # lint and format, as CI does
 bash harness/collector_check.sh       # through the real collector to a mock LangSmith (Docker, no accounts)
 ```
 
@@ -81,8 +83,10 @@ Each vendor can also send straight to LangSmith (`TRACE_VIA=direct`), but that d
 2. Record a real trace into `fixtures/` (preferred), or write a synthetic one from the vendor's docs. Synthetic data only: no customer names, real transcripts or credentials.
 3. Write `expected.json` for the raw result: `uv run python -m harness.check <name>` prints what LangSmith would show.
 4. If the raw result needs work, write `mapping.py` as the reference and the `mapped` section of `expected.json`. Do the same fix-ups in the collector (transform rules, or a custom processor if they need more than one span), and set `mapping.runs_in` to `collector`.
-5. Add a `transform/tag_source` line for the vendor in `collector/config.yaml`.
-6. Run `uv run pytest` and `bash harness/collector_check.sh`, then add a row to the table above.
+5. Add a `transform/tag_source` line for the vendor in `collector/config.yaml`, and add any vendor keys that carry phone numbers or identity to `transform/redact`.
+6. Draw `docs/diagrams/<name>-dataflow` (see [docs/diagrams](docs/diagrams/README.md)) and embed it in the vendor README.
+7. Add a `<Name> vendor` job to [`.github/workflows/ci.yml`](.github/workflows/ci.yml) if the vendor has its own tests, and a `/vendors/<name>/` line to [`.github/CODEOWNERS`](.github/CODEOWNERS).
+8. Run the checks in [CONTRIBUTING.md](CONTRIBUTING.md), then add a row to the table above.
 
 ## Related samples in other repos
 

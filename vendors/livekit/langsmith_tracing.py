@@ -65,10 +65,18 @@ class LangSmithFixups(SpanExporter):
         if scope != "livekit-agents":
             return span
         return ReadableSpan(
-            name=span.name, context=span.context, parent=span.parent, resource=span.resource,
-            attributes=fixup_attributes(span.name, dict(span.attributes or {})), events=span.events,
-            links=span.links, kind=span.kind, status=span.status, start_time=span.start_time,
-            end_time=span.end_time, instrumentation_scope=span.instrumentation_scope,
+            name=span.name,
+            context=span.context,
+            parent=span.parent,
+            resource=span.resource,
+            attributes=fixup_attributes(span.name, dict(span.attributes or {})),
+            events=span.events,
+            links=span.links,
+            kind=span.kind,
+            status=span.status,
+            start_time=span.start_time,
+            end_time=span.end_time,
+            instrumentation_scope=span.instrumentation_scope,
         )
 
     def shutdown(self) -> None:

@@ -4,6 +4,8 @@
 
 Part of [langsmith-otel-examples](../../README.md).
 
+<Delete this line: the repo-level steps (tag_source, redaction, diagram, CI job, CODEOWNERS) are under "Add a vendor" in the root README.>
+
 > **Status:** prototype | maintained. <Say what the fixture is (recorded from version X, or synthetic) and what hasn't been tested live.>
 
 <Embed a data-flow diagram: ![<Vendor> to LangSmith data flow](../../docs/diagrams/<vendor>-dataflow.svg). See docs/diagrams/README.md.>
