@@ -4,6 +4,7 @@ import (
 	"errors"
 	"time"
 
+	"go.opentelemetry.io/collector/config/confighttp"
 	"go.opentelemetry.io/collector/config/configopaque"
 )
 
@@ -14,9 +15,10 @@ import (
 //	  path: /elevenlabs/webhook
 //	  secret: ${env:ELEVENLABS_WEBHOOK_SECRET}
 type Config struct {
-	// Endpoint is the address to listen on. Terminate TLS in front of it
-	// (ngrok, a load balancer or an ingress); ElevenLabs only calls HTTPS URLs.
-	Endpoint string `mapstructure:"endpoint"`
+	// The standard collector HTTP server settings: endpoint, tls,
+	// max_request_body_size, auth and so on. ElevenLabs only calls HTTPS URLs,
+	// so set tls or terminate TLS in front (ngrok, a load balancer, an ingress).
+	confighttp.ServerConfig `mapstructure:",squash"`
 	// Path is the URL path ElevenLabs posts to.
 	Path string `mapstructure:"path"`
 	// Secret is the webhook's HMAC secret from ElevenLabs. When it's empty, the
@@ -27,7 +29,7 @@ type Config struct {
 }
 
 func (c *Config) Validate() error {
-	if c.Endpoint == "" {
+	if c.NetAddr.Endpoint == "" {
 		return errors.New("endpoint must not be empty")
 	}
 	if c.Path == "" || c.Path[0] != '/' {

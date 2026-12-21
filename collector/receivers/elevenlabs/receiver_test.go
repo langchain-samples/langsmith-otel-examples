@@ -13,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"go.opentelemetry.io/collector/component/componenttest"
 	"go.opentelemetry.io/collector/config/configopaque"
 	"go.opentelemetry.io/collector/consumer/consumertest"
 	"go.opentelemetry.io/collector/pdata/ptrace"
@@ -52,7 +53,7 @@ func newReceiver(key string) (*webhookReceiver, *consumertest.TracesSink) {
 	sink := &consumertest.TracesSink{}
 	cfg := createDefaultConfig().(*Config)
 	cfg.Secret = configopaque.String(key)
-	return &webhookReceiver{cfg: cfg, logger: zap.NewNop(), next: sink}, sink
+	return &webhookReceiver{cfg: cfg, settings: componenttest.NewNopTelemetrySettings(), logger: zap.NewNop(), next: sink}, sink
 }
 
 func TestAcceptsSignedExportsInEveryShape(t *testing.T) {
@@ -133,22 +134,28 @@ func TestIgnoresOtherEventsAndRejectsNonOTLP(t *testing.T) {
 
 func TestServesOnConfiguredEndpoint(t *testing.T) {
 	r, sink := newReceiver(secret)
-	r.cfg.Endpoint = "127.0.0.1:0"
-	if err := r.Start(context.Background(), nil); err != nil {
+	r.cfg.NetAddr.Endpoint = "127.0.0.1:0"
+	r.cfg.MaxRequestBodySize = int64(len(fixture))
+	if err := r.Start(context.Background(), componenttest.NewNopHost()); err != nil {
 		t.Fatal(err)
 	}
 	defer r.Shutdown(context.Background())
-	url := "http://" + r.addr + r.cfg.Path
-	req, _ := http.NewRequest(http.MethodPost, url, bytes.NewReader(fixture))
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("ElevenLabs-Signature", sign(fixture, secret, time.Now().Unix()))
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		t.Fatal(err)
+	send := func(body []byte) int {
+		req, _ := http.NewRequest(http.MethodPost, "http://"+r.addr+r.cfg.Path, bytes.NewReader(body))
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("ElevenLabs-Signature", sign(body, secret, time.Now().Unix()))
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		return resp.StatusCode
 	}
-	resp.Body.Close()
-	if resp.StatusCode != http.StatusOK || sink.SpanCount() != 12 {
-		t.Fatalf("status %d, %d spans", resp.StatusCode, sink.SpanCount())
+	if code := send(fixture); code != http.StatusOK || sink.SpanCount() != 12 {
+		t.Fatalf("status %d, %d spans", code, sink.SpanCount())
+	}
+	if code := send(append(fixture, ' ')); code != http.StatusRequestEntityTooLarge {
+		t.Fatalf("over max_request_body_size: status %d, want 413", code)
 	}
 }
 
