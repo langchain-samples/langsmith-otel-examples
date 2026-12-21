@@ -45,10 +45,17 @@ def test_vendor_folder_has_the_basics(vendor):
 
 def test_strands_ops_agree_everywhere():
     """mapping.py and the collector's transform/strands keep the same operations."""
-    from_py = set(re.findall(r'"(\w+)"', re.search(r"KEEP_OPS = \{(.*?)\}",
-                  (REPO_ROOT / "vendors" / "strands" / "mapping.py").read_text()).group(1)))
-    rule = next(line for line in (REPO_ROOT / "collector" / "config.yaml").read_text().splitlines()
-                if '"strands.telemetry.tracer"' in line and "IsMatch" in line)
+    from_py = set(
+        re.findall(
+            r'"(\w+)"',
+            re.search(r"KEEP_OPS = \{(.*?)\}", (REPO_ROOT / "vendors" / "strands" / "mapping.py").read_text()).group(1),
+        )
+    )
+    rule = next(
+        line
+        for line in (REPO_ROOT / "collector" / "config.yaml").read_text().splitlines()
+        if '"strands.telemetry.tracer"' in line and "IsMatch" in line
+    )
     from_config = set(re.search(r'"\^\(([^)]*)\)\$"', rule).group(1).split("|"))
     assert from_py == from_config == {"chat", "execute_tool"}
 

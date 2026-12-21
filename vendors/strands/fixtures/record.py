@@ -11,6 +11,7 @@ langsmith_tracing.py. The opt-in puts messages in span attributes instead of spa
 which is the setting this sample recommends (see README.md). Without it, Strands writes
 messages as span events. The fixture is raw Strands output: no LangSmith fix-ups applied.
 """
+
 import base64
 import json
 import sys
@@ -63,8 +64,16 @@ class ScriptedModel(Model):
             yield {"contentBlockDelta": {"delta": {"toolUse": {"input": json.dumps(args)}}}}
             yield {"contentBlockStop": {}}
         yield {"messageStop": {"stopReason": "tool_use" if step.get("tools") else "end_turn"}}
-        yield {"metadata": {"usage": {"inputTokens": step["in"], "outputTokens": step["out"],
-                                      "totalTokens": step["in"] + step["out"]}, "metrics": {"latencyMs": 420}}}
+        yield {
+            "metadata": {
+                "usage": {
+                    "inputTokens": step["in"],
+                    "outputTokens": step["out"],
+                    "totalTokens": step["in"] + step["out"],
+                },
+                "metrics": {"latencyMs": 420},
+            }
+        }
 
 
 def main(thread_id: str | None, wrap=lambda exporter: exporter) -> dict:
