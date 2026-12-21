@@ -1,6 +1,6 @@
 # ElevenLabs voice agent + deep agent → one LangSmith, through an OTel Collector
 
-A voice agent built on [ElevenLabs Agents](https://elevenlabs.io/docs/eleven-agents/overview) hands harder questions to a [LangChain deep agent](https://docs.langchain.com/oss/python/deepagents/overview). Both send OpenTelemetry traces to one [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/), which maps ElevenLabs' attributes to LangSmith's and forwards everything to LangSmith and anywhere else you need. ElevenLabs posts each finished call to the collector itself, so nothing else runs in the path. In LangSmith, the phone call and the deep agent work it triggered show up in the **same thread**. Use the collector. One setting, `TRACE_VIA`, also lets the apps send straight to LangSmith, so you can show what the collector adds (see [With or without a collector](#with-or-without-a-collector)).
+A voice agent built on [ElevenLabs Agents](https://elevenlabs.io/docs/eleven-agents/overview) hands harder questions to a [LangChain deep agent](https://docs.langchain.com/oss/python/deepagents/overview). Both send OpenTelemetry traces to one [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/), which maps ElevenLabs' attributes to LangSmith's and forwards everything to LangSmith and anywhere else you need. ElevenLabs posts each finished call to the collector itself, so nothing else runs in the path. In LangSmith, the phone call and the deep agent work it triggered show up in the **same thread**.
 
 ![ElevenLabs to LangSmith data flow](../../docs/diagrams/elevenlabs-dataflow.svg)
 
@@ -23,20 +23,17 @@ Without the translation step, LangSmith still accepts ElevenLabs traces, but eve
 | **Push to the collector** (recommended) | Post-call webhook → the collector's `elevenlabs_webhook` receiver | Yes, the collector | Nothing to run but the collector, which checks the signature. One complete trace per call, seconds after analysis finishes. See [Push mode](#push-mode-webhook-to-the-collector). |
 | **Pull** | `demo/bridge/sync.py` polls `GET /v1/convai/conversations/{id}?format=opentelemetry` and forwards each trace to the collector unchanged | No, outbound HTTPS only | For local runs without a tunnel, and for backfill. |
 | **Push, straight to LangSmith** | Post-call webhook to LangSmith's `/otel/v1/traces` with custom headers | Yes (LangSmith's) | Nothing to run at all, but nothing maps the trace: every run is a generic chain with no inputs, outputs, tokens or thread. |
-| **Live** | Monitoring WebSocket with `events_format=opentelemetry` | No | Enterprise or feature flag. Lower fidelity: no latency metrics or durations, tool results only on request. Not implemented here. |
 
-All modes share one trace ID per conversation, so you can mix them (for example, live monitoring plus pull for the durable record).
-
-Push to the collector is the target setup. Pull is the easiest way to try it locally, because push needs a tunnel so ElevenLabs can reach your collector. Both deliver the same OTLP export, and the collector maps it either way. Sending straight to LangSmith is the "nothing in between" option. It works today, but until LangSmith reads `elevenlabs.*` attributes itself, you get the bare runs described above.
+All modes share one trace ID per conversation, so you can mix them. ElevenLabs also has a live monitoring WebSocket (`events_format=opentelemetry`, Enterprise), with lower fidelity; it isn't implemented here.
 
 ## With or without a collector
 
-Use the collector. Set `TRACE_VIA` in `.env`, or per command (a shell value overrides `.env`):
+Set `TRACE_VIA` in `.env`, or per command (a shell value overrides `.env`):
 
 - **`TRACE_VIA=collector`** (default, recommended): ElevenLabs traces (pushed by ElevenLabs, or forwarded unchanged by the pull bridge) and the deep agent's traces go to the shared collector (see Quickstart step 1). The collector maps the ElevenLabs traces, adds LangSmith auth, tags and redaction, then fans out.
 - **`TRACE_VIA=direct`**: no collector and no Docker. The bridge runs [`mapping.py`](mapping.py) itself and posts OTLP JSON straight to LangSmith's `/otel/v1/traces`, and the deep agent uses normal LangSmith SDK tracing.
 
-Direct puts translation code in your own path: something has to fetch or receive every call, map it, and post it. That's the architecture to avoid. It's here to show what translation LangSmith needs, not as a deployment option. It also drops the collector's tags and redaction, other backends, keeping the LangSmith key in one place, and one place for batching, retry, sampling and filtering rules. If you only trace the deep agent, LangSmith SDK tracing straight to LangSmith is the normal setup.
+Direct puts translation code in your own path, the architecture to avoid. It's here to show what translation LangSmith needs, not as a deployment option.
 
 | | `collector` | `direct` |
 | --- | --- | --- |
@@ -137,7 +134,7 @@ Only port 4319 should be reachable from outside. The OTLP ports (4317, 4318) acc
 The [shared collector](../../collector/config.yaml) has one traces pipeline for every vendor. The parts that matter here:
 
 - **Receivers:** OTLP over HTTP (`:4318`) and gRPC (`:4317`), and `elevenlabs_webhook` (`:4319`) for signed ElevenLabs post-call webhooks.
-- **`transform/tag_source`:** sets `langsmith.metadata.source=elevenlabs` on every span whose resource has `service.name=elevenlabs-convai`. A live ElevenLabs export (December 2026) uses that name and the `elevenlabs.convai` scope the Go processor matches, the same as the synthetic fixture (`fixtures/make_sample.py`). LangSmith shows it as run metadata, so you can filter on `source = elevenlabs`. The deep agent's spans already carry `source=deep-agent` from the LangSmith SDK, and a source your app set is kept. ElevenLabs' own conversation source (for example `post_call_webhook`) lands in `elevenlabs_source` so it doesn't collide.
+- **`transform/tag_source`:** sets `langsmith.metadata.source=elevenlabs` on spans with `service.name=elevenlabs-convai`, so you can filter on `source = elevenlabs`. The deep agent keeps its own `source=deep-agent`. ElevenLabs' own conversation source lands in `elevenlabs_source`.
 - **`transform/livekit`:** only touches LiveKit spans; ElevenLabs spans pass through.
 - **`elevenlabs`:** the custom processor described below.
 - **`transform/redact`:** an example policy that deletes `elevenlabs.telephony.*` (phone numbers) before anything leaves the collector. Add your own PII rules here.
@@ -145,15 +142,13 @@ The [shared collector](../../collector/config.yaml) has one traces pipeline for 
 
 To fan out further, add exporters (for example `awss3`, `googlecloudstorage`, Dynatrace or Datadog OTLP endpoints) and list them in the pipeline. To send different sources to different places, add a `routing` connector keyed on `service.name` (`elevenlabs-convai` vs `care-navigator-deep-agent`).
 
-**Self-hosted LangSmith:** set `LANGSMITH_OTLP_TRACES_ENDPOINT=https://<your-host>/api/v1/otel/v1/traces`. If you use an org-scoped key, set `LANGSMITH_WORKSPACE_ID` in the root `.env`; the collector sends it as `X-Tenant-Id`.
-
-**Agents instead of projects:** LangSmith can route traces to an Agent with `Langsmith-Agent-Id` and `Langsmith-Agent-Environment` headers. Use those instead of `Langsmith-Project`, never both.
+For self-hosted LangSmith and org-scoped keys, see [the shared collector](../../README.md#the-shared-collector).
 
 ### The custom processor
 
 [`collector/processors/elevenlabs`](../../collector/processors/elevenlabs) is a Go processor that does what the built-in processors can't. It does two things.
 
-**Maps ElevenLabs traces to LangSmith's conventions** ([`mapping.go`](../../collector/processors/elevenlabs/mapping.go)): run types, the transcript as the conversation's input, analysis as its output, each reply's conversation so far as input, model, token usage and cost, tool parameters and results, and `thread_id` = conversation ID. It's a port of [`mapping.py`](mapping.py); its tests check both produce [`fixtures/conversation_mapped.json`](fixtures/conversation_mapped.json). Traces that were already mapped pass through unchanged.
+**Maps ElevenLabs traces to LangSmith's conventions** ([`mapping.go`](../../collector/processors/elevenlabs/mapping.go)): run types, the transcript as the conversation's input, analysis as its output, each reply's conversation so far as input, model, token usage and cost, tool parameters and results, and `thread_id` = conversation ID. It's a port of [`mapping.py`](mapping.py); its tests check both produce [`fixtures/conversation_mapped.json`](fixtures/conversation_mapped.json). Traces that were already mapped pass through unchanged. It needs a whole call per batch, which ElevenLabs sends per request: keep it ahead of any `batch` processor, and put `groupbytrace` in front if a sender splits traces.
 
 **Flags slow turns.** It finds ElevenLabs agent turns, reads `elevenlabs.metric.convai_ttf_audio_since_silence_ms` (time from the caller going silent to the agent's first audio), and adds:
 
@@ -170,25 +165,7 @@ processors:
 
 In LangSmith, filter the project by the `slow-turn` tag to see every slow reply in context, or build a monitoring chart on `latency_bucket`. The sample conversation has one slow turn (the one waiting on a tool call).
 
-The collector is built with the [OpenTelemetry Collector Builder](https://opentelemetry.io/docs/collector/extend/ocb/) (ocb). `docker compose up --build` builds it from [`collector/Dockerfile`](../../collector/Dockerfile) and [`collector/builder-config.yaml`](../../collector/builder-config.yaml), which list only the components the repo uses plus the local processors. The first build takes about a minute.
-
-To write your own processor, copy the folder and change three files:
-
-| File | What it holds |
-| --- | --- |
-| `config.go` | The settings users put in `config.yaml`, with validation |
-| `factory.go` | The name used in `config.yaml` (`component.MustNewType("elevenlabs")`), default settings, and which signals it handles |
-| `processor.go` | `processTraces`: receives each batch as `ptrace.Traces`, changes it, and returns it |
-
-Then add the module to `builder-config.yaml` with a `path:`, add the processor to `config.yaml` and the pipeline, and rebuild with `docker compose up -d --build` from the repo root. Run the processor's unit tests with `cd collector/processors/elevenlabs && go test ./...` (Go 1.26+).
-
-To use the stock image instead, follow the comment in the root `docker-compose.yml` and remove `elevenlabs` from the pipeline. Everything else in the config works on `otel/opentelemetry-collector-contrib`.
-
-## Why the mapping is a custom processor
-
-The collector's transform processor works one span at a time. Giving each agent reply its conversation history as input means reading every transcript span in the call. A custom processor sees the whole batch, and ElevenLabs sends a whole call per request, so it can. Keep the `elevenlabs` processor ahead of any `batch` processor, which could split a call across batches. If a sender splits traces, put the contrib `groupbytrace` processor in front of it.
-
-[`mapping.py`](mapping.py) stays as the readable reference for what LangSmith needs. The harness and `TRACE_VIA=direct` use it.
+To write your own, see [Write a custom processor or receiver](../../README.md#write-a-custom-processor-or-receiver).
 
 ## Project layout
 
@@ -199,7 +176,6 @@ fixtures/           synthetic ElevenLabs OTLP export, its generator, and the map
 demo/
   bridge/
     sync.py         pull mode: poll the ElevenLabs API, export
-    webhook.py      example receiver that verifies the post-call webhook signature, then exports
     otlp.py         post the export to the collector unchanged, or map it and post to LangSmith with TRACE_VIA=direct
   deep_agent/
     agent.py        care navigator deep agent; LangSmith SDK in OTel mode → collector (normal tracing when direct)
@@ -215,7 +191,7 @@ The collector and its custom processor live at the repo root in [`collector/`](.
 ## Tests
 
 ```bash
-uv run pytest                                              # mapping + webhook signature
+uv run pytest                                              # mapping and bridge
 bash tests/smoke_offline.sh                                # mock ElevenLabs + LangSmith, real collector and deep agent
 bash tests/smoke_offline.sh direct                         # same, without the collector
 (cd ../../collector/processors/elevenlabs && go test ./...) # custom processor, including the mapping

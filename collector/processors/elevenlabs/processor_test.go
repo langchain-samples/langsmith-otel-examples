@@ -31,7 +31,7 @@ func TestFlagsSlowTurns(t *testing.T) {
 	span(ss, "user_turn", 9999, "")              // not an agent span
 	span(ss, agentSpanName, -1, "")              // no metric
 	str := ss.Spans().AppendEmpty()              // latency sent as a string
-	str.SetName(rawAgentSpan)
+	str.SetName(agentSpanName)
 	str.Attributes().PutStr(latencyAttr, "1500")
 
 	other := td.ResourceSpans().AppendEmpty().ScopeSpans().AppendEmpty()

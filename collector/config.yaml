@@ -23,7 +23,8 @@ receivers:
 
   # ElevenLabs post-call webhooks. Checks ElevenLabs-Signature against the raw body and
   # accepts the OTLP export with or without the webhook envelope. Without a secret it
-  # rejects every request. Put HTTPS in front of it (ngrok for a test).
+  # rejects every request. Put HTTPS in front of it (ngrok for a test), or set `tls:`;
+  # it takes the standard collector HTTP server settings.
   elevenlabs_webhook:
     endpoint: 0.0.0.0:4319
     path: /elevenlabs/webhook
