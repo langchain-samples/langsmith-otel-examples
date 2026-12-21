@@ -6,6 +6,8 @@ Part of [langsmith-otel-examples](../../README.md).
 
 > **Status:** prototype. The fixture is a real trace from `livekit-agents` 1.9.4, recorded offline with a scripted model. A run against a live LiveKit room has not been tested yet.
 
+![LiveKit Agents to LangSmith data flow](../../docs/diagrams/livekit-dataflow.svg)
+
 ## What you get in LangSmith
 
 | | Raw (no fix-ups) | With fix-ups |
