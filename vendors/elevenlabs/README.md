@@ -1,12 +1,12 @@
 # ElevenLabs voice agent + deep agent → one LangSmith, through an OTel Collector
 
-A voice agent built on [ElevenLabs Agents](https://elevenlabs.io/docs/eleven-agents/overview) hands harder questions to a [LangChain deep agent](https://docs.langchain.com/oss/python/deepagents/overview). Both send OpenTelemetry traces through one [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/), which forwards them to LangSmith and anywhere else you need. In LangSmith, the phone call and the deep agent work it triggered show up in the **same thread**. One setting, `TRACE_VIA`, switches between sending through the collector and sending straight to LangSmith, so you can show both.
+A voice agent built on [ElevenLabs Agents](https://elevenlabs.io/docs/eleven-agents/overview) hands harder questions to a [LangChain deep agent](https://docs.langchain.com/oss/python/deepagents/overview). Both send OpenTelemetry traces through one [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/), which forwards them to LangSmith and anywhere else you need. In LangSmith, the phone call and the deep agent work it triggered show up in the **same thread**. Use the collector. One setting, `TRACE_VIA`, also lets the apps send straight to LangSmith, so you can show what the collector adds (see [With or without a collector](#with-or-without-a-collector)).
 
 ![ElevenLabs to LangSmith data flow](../../docs/diagrams/elevenlabs-dataflow.svg)
 
 Part of [langsmith-otel-examples](../../README.md). The collector is the repo's [shared collector](../../collector/), and [`mapping.py`](mapping.py) and [`expected.json`](expected.json) plug this vendor into the repo's [test harness](../../harness/).
 
-> **Status:** prototype. The synthetic clinic data is not real; don't put real health information into the demo agent.
+> **Status:** prototype, tested live against self-hosted LangSmith 0.18 in December 2026, through the collector and direct. The synthetic clinic data is not real; don't put real health information into the demo agent.
 
 ## What you get in LangSmith
 
@@ -20,23 +20,27 @@ Without the translation step, LangSmith still accepts ElevenLabs traces, but eve
 
 | Mode | How | Needs a public endpoint? | Notes |
 | --- | --- | --- | --- |
-| **Pull** (default here) | `demo/bridge/sync.py` polls `GET /v1/convai/conversations/{id}?format=opentelemetry` | No, outbound HTTPS only | Arrives after post-call analysis finishes. Also handles backfill. |
+| **Pull** (recommended) | `demo/bridge/sync.py` polls `GET /v1/convai/conversations/{id}?format=opentelemetry` | No, outbound HTTPS only | Arrives after post-call analysis finishes. Also handles backfill. |
 | **Push** | ElevenLabs post-call webhook → `demo/bridge/webhook.py` → collector | Yes | Arrives seconds after the call. Signature verified. |
-| **Push, direct** | Post-call webhook straight to LangSmith's `/otel/v1/traces` with custom headers | Yes (for LangSmith) | No code to run, but runs have empty inputs and outputs. |
+| **Push, direct** | Post-call webhook straight to LangSmith's `/otel/v1/traces` with custom headers | Yes (for LangSmith) | No code to run, but the mapping never runs: every run is a generic chain with no inputs, outputs, tokens or thread. |
 | **Live** | Monitoring WebSocket with `events_format=opentelemetry` | No | Enterprise or feature flag. Lower fidelity: no latency metrics or durations, tool results only on request. Not implemented here. |
 
 All modes share one trace ID per conversation, so you can mix them (for example, live monitoring plus pull for the durable record).
 
+Pull is the easiest way to run this locally: push needs a tunnel so ElevenLabs can reach your webhook. Whichever you use, send ElevenLabs traces to the bridge, never straight to LangSmith or the collector. ElevenLabs' **Send directly to collector** option and a post-call webhook aimed at LangSmith both skip `mapping.py`, and you get the bare runs described above.
+
 ## With or without a collector
 
-Set `TRACE_VIA` in `.env`, or per command (a shell value overrides `.env`):
+Use the collector. Set `TRACE_VIA` in `.env`, or per command (a shell value overrides `.env`):
 
-- **`TRACE_VIA=collector`** (default): the bridge and the deep agent send OTLP to the shared collector (see Quickstart step 1). The collector adds LangSmith auth, tags and processing, then fans out.
+- **`TRACE_VIA=collector`** (default, recommended): the bridge and the deep agent send OTLP to the shared collector (see Quickstart step 1). The collector adds LangSmith auth, tags and processing, then fans out.
 - **`TRACE_VIA=direct`**: no collector and no Docker. The bridge posts OTLP JSON straight to LangSmith's `/otel/v1/traces`, and the deep agent uses normal LangSmith SDK tracing.
+
+Direct doesn't save you from running anything for the voice side. The mapping runs in the bridge, not the collector, so you run the bridge either way, and direct only drops the collector. With it go the collector's tags and redaction, other backends, keeping the LangSmith key in one place, and one place for batching, retry, sampling and filtering rules. Direct fits two cases: there's nowhere to run a long-lived service (run the bridge as a scheduled function or a serverless webhook handler instead), or you only trace the deep agent, where LangSmith SDK tracing straight to LangSmith is the normal setup.
 
 | | `collector` | `direct` |
 | --- | --- | --- |
-| Setup | start the shared collector | nothing extra |
+| What you run | the bridge and the shared collector | the bridge |
 | LangSmith API key held by | the collector only | each app |
 | Voice traces with inputs, outputs, usage, cost | yes (bridge translates) | yes (bridge translates) |
 | Voice call and deep agent in one thread | yes | yes |
@@ -132,7 +136,7 @@ The receiver accepts the payload with or without the envelope, verifies `ElevenL
 The [shared collector](../../collector/config.yaml) has one traces pipeline for every vendor. The parts that matter here:
 
 - **Receiver:** OTLP over HTTP (`:4318`) and gRPC (`:4317`).
-- **`transform/tag_source`:** sets `langsmith.metadata.source=elevenlabs` on every span whose resource has `service.name=elevenlabs-convai`. That name, and the `elevenlabs.convai` scope the Go processor matches, come from the synthetic fixture (`fixtures/make_sample.py`), not a captured ElevenLabs export. Check a real export and adjust both if they differ. LangSmith shows it as run metadata, so you can filter on `source = elevenlabs`. The deep agent's spans already carry `source=deep-agent` from the LangSmith SDK, and a source your app set is kept. ElevenLabs' own conversation source (for example `post_call_webhook`) lands in `elevenlabs_source` so it doesn't collide.
+- **`transform/tag_source`:** sets `langsmith.metadata.source=elevenlabs` on every span whose resource has `service.name=elevenlabs-convai`. A live ElevenLabs export (December 2026) uses that name and the `elevenlabs.convai` scope the Go processor matches, the same as the synthetic fixture (`fixtures/make_sample.py`). LangSmith shows it as run metadata, so you can filter on `source = elevenlabs`. The deep agent's spans already carry `source=deep-agent` from the LangSmith SDK, and a source your app set is kept. ElevenLabs' own conversation source (for example `post_call_webhook`) lands in `elevenlabs_source` so it doesn't collide.
 - **`transform/livekit`:** only touches LiveKit spans; ElevenLabs spans pass through.
 - **`elevenlabs`:** the custom processor described below.
 - **`transform/redact`:** an example policy that deletes `elevenlabs.telephony.*` (phone numbers) before anything leaves the collector. Add your own PII rules here.

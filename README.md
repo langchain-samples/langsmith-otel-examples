@@ -74,6 +74,8 @@ It exports to LangSmith, a file (object-storage stand-in) and `debug`. Add other
 
 Fix-ups that need more than one span, like ElevenLabs' conversation history, can't run in the collector. They run in your code before export instead.
 
+Each vendor can also send straight to LangSmith (`TRACE_VIA=direct`), but that drops everything above: source tags, per-vendor fix-ups done in the collector, redaction, other backends, and keeping the LangSmith key in one place. Use the collector, and treat direct as a comparison or a fallback where you can't run one.
+
 ## Add a vendor
 
 1. Create `vendors/<name>/` and start its README from [VENDOR_TEMPLATE.md](VENDOR_TEMPLATE.md).

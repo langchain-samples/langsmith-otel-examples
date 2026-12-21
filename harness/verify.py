@@ -25,8 +25,22 @@ SELECTS = ["ID", "NAME", "RUN_TYPE", "INPUTS", "OUTPUTS", "METADATA", "TOTAL_TOK
 
 
 def otel_trace_to_langsmith(trace_id_hex: str) -> str:
-    """LangSmith uses the 16 bytes of the OTel trace ID as the run's trace UUID."""
+    """The OTel trace ID as a UUID, one form LangSmith uses for a run's trace ID."""
     return str(uuid.UUID(hex=trace_id_hex))
+
+
+def langsmith_trace_ids(otlp: dict) -> dict[str, list[str]]:
+    """Map each OTel trace ID to the trace IDs LangSmith may have given its runs.
+
+    Depending on the LangSmith version, runs from an OTel trace get the trace ID as a UUID,
+    or the root run's ID: the root span ID, zero-padded (self-hosted 0.18 does this). Try both.
+    """
+    out: dict[str, list[str]] = {}
+    for _, _, sp in iter_spans(otlp):
+        ids = out.setdefault(sp["traceId"], [otel_trace_to_langsmith(sp["traceId"])])
+        if not sp.get("parentSpanId"):
+            ids.append(str(uuid.UUID(int=int(sp["spanId"], 16))))
+    return out
 
 
 def _get(run, field):
@@ -49,7 +63,8 @@ def summarize_run(run) -> dict:
     }
 
 
-async def read_runs(client, project: str, trace_ids: list[str], expected_count: int, timeout: float) -> list[dict]:
+async def read_runs(client, project: str, trace_ids: dict[str, list[str]], expected_count: int,
+                    timeout: float) -> list[dict]:
     project_id = None
     deadline = time.monotonic() + timeout
     runs: list[dict] = []
@@ -57,10 +72,13 @@ async def read_runs(client, project: str, trace_ids: list[str], expected_count: 
         try:
             project_id = project_id or str(client.read_project(project_name=project).id)
             runs = []
-            for tid in trace_ids:
-                async for run in client.runs.query(project_ids=[project_id], trace_id=otel_trace_to_langsmith(tid),
-                                                   selects=SELECTS):
-                    runs.append(summarize_run(run))
+            for candidates in trace_ids.values():
+                for tid in candidates:
+                    found = [summarize_run(run) async for run in client.runs.query(
+                        project_ids=[project_id], trace_id=tid, selects=SELECTS)]
+                    if found:
+                        runs.extend(found)
+                        break
             if len(runs) >= expected_count:
                 return runs
         except Exception as exc:  # project not created yet, or ingestion still running
@@ -90,7 +108,7 @@ def main() -> int:
     stages = ["raw", "mapped"] if args.stage == "both" else [args.stage]
     for vendor in vendors(args.vendor or None):
         for stage in stages:
-            ids = send(vendor, "direct", raw=(stage == "raw"), project=project)
+            ids = langsmith_trace_ids(send(vendor, "direct", raw=(stage == "raw"), project=project))
             n_spans = sum(1 for _ in iter_spans(vendor.fixture))
             runs = asyncio.run(read_runs(client, project, ids, n_spans, args.timeout))
             errors = compare(vendor.spec[stage], runs) if runs else [f"no runs found in {project!r} within {args.timeout}s"]

@@ -9,7 +9,7 @@ import pytest
 
 from harness.core import REPO_ROOT, attrs, compare, iter_spans, predict_runs, refresh_ids, run_type, vendors
 from harness.send import prepare
-from harness.verify import otel_trace_to_langsmith, summarize_run
+from harness.verify import langsmith_trace_ids, otel_trace_to_langsmith, summarize_run
 
 VENDORS = vendors()
 
@@ -133,6 +133,15 @@ def test_summarize_run_reads_langsmith_runs():
     assert summarize_run(run) == {"name": "llm_request", "run_type": "llm", "inputs": True, "outputs": False,
                                   "usage": True, "thread_id": "room-1"}
     assert otel_trace_to_langsmith("85ac6791935fa391ecf8ff83bb2be7da") == "85ac6791-935f-a391-ecf8-ff83bb2be7da"
+
+
+def test_langsmith_trace_ids_tries_trace_id_then_root_span_id():
+    otlp = {"resourceSpans": [{"scopeSpans": [{"spans": [
+        {"traceId": "c731729b9e25264fcd45b68812580202", "spanId": "e0478592a7048673"},
+        {"traceId": "c731729b9e25264fcd45b68812580202", "spanId": "1111111111111111", "parentSpanId": "e0478592a7048673"},
+    ]}]}]}
+    assert langsmith_trace_ids(otlp) == {"c731729b9e25264fcd45b68812580202": [
+        "c731729b-9e25-264f-cd45-b68812580202", "00000000-0000-0000-e047-8592a7048673"]}
 
 
 def test_expected_files_are_valid_json():

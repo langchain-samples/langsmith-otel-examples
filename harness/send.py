@@ -72,14 +72,14 @@ def post(url: str, headers: dict[str, str], payload: dict) -> int:
         return resp.status
 
 
-def send(vendor: Vendor, via: str, raw: bool = False, project: str | None = None) -> list[str]:
-    """Send one vendor's fixture; return its (new) trace IDs."""
+def send(vendor: Vendor, via: str, raw: bool = False, project: str | None = None) -> dict:
+    """Send one vendor's fixture; return the payload sent (with its new IDs)."""
     payload, label = prepare(vendor, via, raw)
     url, headers = destination(via, project)
     status = post(url, headers, payload)
     ids = trace_ids(payload)
     print(f"{vendor.name}: HTTP {status} -> {url} ({label}), trace {', '.join(ids)}")
-    return ids
+    return payload
 
 
 def main() -> int:
