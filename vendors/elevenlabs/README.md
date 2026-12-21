@@ -74,7 +74,7 @@ For a full call without a collector, run `demo.voice.chat` and `demo.bridge.sync
 ## Prerequisites
 
 - Python 3.11+ and [uv](https://docs.astral.sh/uv/)
-- Docker, for the collector (not needed with `TRACE_VIA=direct`). Go is only needed to run the processor's unit tests.
+- Docker, for the collector (not needed with `TRACE_VIA=direct`). Go is only needed to run the processor's and receiver's unit tests.
 - A LangSmith account and API key ([cloud](https://smith.langchain.com) or self-hosted)
 - An ElevenLabs account (below)
 - An API key for the deep agent's model provider (Anthropic by default; any `init_chat_model` string works)
@@ -218,6 +218,7 @@ uv run pytest                                              # mapping + webhook s
 bash tests/smoke_offline.sh                                # mock ElevenLabs + LangSmith, real collector and deep agent
 bash tests/smoke_offline.sh direct                         # same, without the collector
 (cd ../../collector/processors/elevenlabs && go test ./...) # custom processor, including the mapping
+(cd ../../collector/receivers/elevenlabs && go test ./...)  # webhook receiver: signature, formats
 (cd ../.. && uv run python -m harness.check elevenlabs)    # fixture vs expected.json
 ```
 
