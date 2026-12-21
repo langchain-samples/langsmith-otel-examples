@@ -2,8 +2,6 @@
 
 A voice agent built on [ElevenLabs Agents](https://elevenlabs.io/docs/eleven-agents/overview) hands harder questions to a [LangChain deep agent](https://docs.langchain.com/oss/python/deepagents/overview). Both send OpenTelemetry traces to one [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/), which maps ElevenLabs' attributes to LangSmith's and forwards everything to LangSmith and anywhere else you need. ElevenLabs posts each finished call to the collector itself, so nothing else runs in the path. In LangSmith, the phone call and the deep agent work it triggered show up in the **same thread**. Use the collector. One setting, `TRACE_VIA`, also lets the apps send straight to LangSmith, so you can show what the collector adds (see [With or without a collector](#with-or-without-a-collector)).
 
-![ElevenLabs to LangSmith data flow](../../docs/diagrams/elevenlabs-dataflow.svg)
-
 Part of [langsmith-otel-examples](../../README.md). The collector is the repo's [shared collector](../../collector/), and [`mapping.py`](mapping.py) and [`expected.json`](expected.json) plug this vendor into the repo's [test harness](../../harness/).
 
 > **Status:** prototype, tested live against self-hosted LangSmith 0.18 in December 2026, through the collector and direct. The synthetic clinic data is not real; don't put real health information into the demo agent.
