@@ -1,7 +1,7 @@
 """Offline check: what each vendor's fixture becomes in LangSmith, raw and mapped.
 
   python -m harness.check                       # every vendor, both stages
-  python -m harness.check livekit               # one vendor
+  python -m harness.check elevenlabs            # one vendor
   python -m harness.check --archive collector/data/traces.jsonl
       # check what the shared collector actually exported (after harness/collector_check.sh)
 

@@ -2,7 +2,7 @@
 compare them with expected.json. The offline check predicts; this one asks LangSmith.
 
   python -m harness.verify                          # every vendor, raw and mapped
-  python -m harness.verify livekit --stage mapped
+  python -m harness.verify elevenlabs --stage mapped
   python -m harness.verify --project otel-verify-$(date +%Y%m%d)
 
 Needs LANGSMITH_API_KEY (and LANGSMITH_WORKSPACE_ID for org-scoped keys) in the environment

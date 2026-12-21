@@ -3,9 +3,9 @@
   python -m harness.collector_probe send http://localhost:4318/v1/traces
   python -m harness.collector_probe check collector/data/traces.jsonl
 
-The spans carry PII keys in resource, span and span event attributes, LiveKit STT and TTS
-spans (a model name but no inference operation), and a source the app set itself. They
-are tagged source=probe, so the per-vendor checks in harness.check ignore them.
+The spans carry PII keys in resource, span and span event attributes, and a source the app
+set itself. They are tagged source=probe, so the per-vendor checks in harness.check ignore
+them.
 """
 
 from __future__ import annotations
@@ -21,16 +21,12 @@ from harness.core import attrs, iter_spans, read_archive
 
 SOURCE = "probe"
 PII = {
-    "lk.pii.participant_identity": "sip_+15551230000",
-    "lk.pii.sip.phoneNumber": "+15551230000",
-    "lk.sip.trunkPhoneNumber": "+15559870000",
-    "lk.pii.room_name": "call-+15551230000",
     "elevenlabs.dynamic_variable.system__caller_id": "+15551230000",
     "langsmith.metadata.dynamic_variable_system__caller_id": "+15551230000",
     "elevenlabs.telephony.from_number": "+15551230000",
 }
-# Kept: LiveKit's turn text feeds input.value/output.value.
-KEEP = {"lk.pii.user_input": "where is my order"}
+# Kept: ordinary conversation attributes aren't on the redaction list.
+KEEP = {"input.value": "where is my order"}
 
 
 def _kv(d: dict) -> list[dict]:
@@ -48,15 +44,13 @@ def payload() -> dict:
         }
 
     return {"resourceSpans": [{
-        "resource": {"attributes": _kv({"service.name": "probe-agent", "lk.pii.participant_identity": "sip_+1555"})},
+        "resource": {"attributes": _kv({"service.name": "probe-agent", "elevenlabs.telephony.from_number": "+1555"})},
         "scopeSpans": [{
-            "scope": {"name": "livekit-agents"},
+            "scope": {"name": "probe"},
             "spans": [
                 span(1, "agent_turn", {**PII, **KEEP},
-                     [{"name": "participant_linked", "timeUnixNano": str(now), "attributes": _kv(PII)}]),
-                span(2, "user_turn", {"gen_ai.request.model": "deepgram/nova-3"}),
-                span(3, "tts_request", {"gen_ai.request.model": "cartesia/sonic-3"}),
-                span(4, "llm_request", {"gen_ai.request.model": "gpt-4.1-mini", "gen_ai.operation.name": "chat"}),
+                     [{"name": "caller_linked", "timeUnixNano": str(now), "attributes": _kv(PII)}]),
+                span(2, "llm_request", {"gen_ai.request.model": "gpt-4.1-mini", "gen_ai.operation.name": "chat"}),
             ],
         }],
     }]}
@@ -77,15 +71,12 @@ def check(archive: Path) -> list[str]:
             errors.append(f"{key} not redacted")
     spans = {sp["name"]: attrs(sp) for _, _, sp in iter_spans(read_archive(archive))
              if attrs(sp).get("langsmith.metadata.source") == SOURCE}
-    if len(spans) != 4:
-        return errors + [f"expected 4 probe spans with source={SOURCE!r} kept, got {len(spans)}"]
-    for name in ("user_turn", "tts_request"):
-        if spans[name].get("langsmith.span.kind") != "chain":
-            errors.append(f"{name}: STT/TTS span not marked as a chain")
+    if len(spans) != 2:
+        return errors + [f"expected 2 probe spans with source={SOURCE!r} kept, got {len(spans)}"]
     if "langsmith.span.kind" in spans["llm_request"]:
         errors.append("llm_request: model call should stay an LLM run")
-    if spans["agent_turn"].get("input.value") != KEEP["lk.pii.user_input"]:
-        errors.append("agent_turn: input.value not copied from lk.pii.user_input")
+    if spans["agent_turn"].get("input.value") != KEEP["input.value"]:
+        errors.append("agent_turn: input.value should pass through untouched")
     return errors
 
 
@@ -100,7 +91,7 @@ def main() -> int:
     for e in errors:
         print(f"FAIL: {e}")
     if not errors:
-        print("probe: PII removed from resource, span and event attributes; STT/TTS spans are chains; app source kept")
+        print("probe: PII removed from resource, span and event attributes; other attributes and app source kept")
     return 1 if errors else 0
 
 
