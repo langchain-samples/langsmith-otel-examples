@@ -1,8 +1,8 @@
 """Send a vendor fixture to LangSmith, directly or through the shared collector.
 
-  python -m harness.send livekit                    # through the collector at localhost:4318
-  python -m harness.send livekit --via direct       # straight to LangSmith (needs LANGSMITH_API_KEY)
-  python -m harness.send livekit --raw              # skip the vendor mapping, to see the raw result
+  python -m harness.send elevenlabs                 # through the collector at localhost:4318
+  python -m harness.send elevenlabs --via direct    # straight to LangSmith (needs LANGSMITH_API_KEY)
+  python -m harness.send elevenlabs --raw           # skip the vendor mapping, to see the raw result
 
 By default the vendor's mapping is applied where it would run in production: in your
 code ('bridge') before sending, or in the collector ('collector'). Sending direct applies

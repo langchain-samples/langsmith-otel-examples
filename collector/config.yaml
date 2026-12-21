@@ -1,9 +1,8 @@
 # Shared OpenTelemetry Collector: one OTLP entry point for every vendor, fanned out to several backends.
 #
 #   ElevenLabs webhook ──> elevenlabs_webhook ─┐
-#   LiveKit agent ───────┐                     │
-#   Strands agent ───────┼─> otlp ─────────────┴─> tag source ─> vendor fix-ups ─> redact ─┬─> LangSmith
-#   LangSmith SDK apps ──┘                         (transform)   (transform, custom)        ├─> file (object-storage stand-in)
+#   LangSmith SDK apps ──> otlp ───────────────┴─> tag source ─> vendor fix-ups ─> redact ─┬─> LangSmith
+#                                                  (transform)   (transform, custom)        ├─> file (object-storage stand-in)
 #                                                                                           └─> debug (stdout)
 #
 # Each vendor gets one line in transform/tag_source, plus fix-ups if its raw spans
@@ -38,38 +37,14 @@ processors:
 
   # Tag each vendor's spans so you can filter on source in LangSmith (langsmith.metadata.*
   # keys become run metadata; other backends see an ordinary span attribute). One line per
-  # vendor. Match on what the vendor controls: ElevenLabs sets service.name, LiveKit and
-  # Strands set the instrumentation scope (service.name is whatever your app's Resource says).
+  # vendor. Match on what the vendor controls, such as service.name for ElevenLabs or the
+  # instrumentation scope for SDK-based agents (their service.name is whatever your app sets).
   # Spans from the LangSmith SDK already carry their own metadata. A source your app set
   # itself is kept.
   transform/tag_source:
     error_mode: ignore
     trace_statements:
       - set(span.attributes["langsmith.metadata.source"], "elevenlabs") where span.attributes["langsmith.metadata.source"] == nil and resource.attributes["service.name"] == "elevenlabs-convai"
-      - set(span.attributes["langsmith.metadata.source"], "livekit") where span.attributes["langsmith.metadata.source"] == nil and instrumentation_scope.name == "livekit-agents"
-      - set(span.attributes["langsmith.metadata.source"], "strands") where span.attributes["langsmith.metadata.source"] == nil and instrumentation_scope.name == "strands.telemetry.tracer"
-
-  # LiveKit fix-ups (same rules as vendors/livekit/mapping.py). LiveKit puts the model name on
-  # spans that aren't model calls (llm_node, llm_request_run, user_turn for STT, tts_node, ...),
-  # so LangSmith would show three LLM runs per model call and speech steps as LLM runs. Real
-  # inference spans also set gen_ai.operation.name to chat, generate_content or text_completion;
-  # mark every other span with a model as a chain. And give each agent turn the user's words
-  # and the reply as inputs and outputs, so the turn reads like a chat message in LangSmith.
-  transform/livekit:
-    error_mode: ignore
-    trace_statements:
-      - set(span.attributes["langsmith.span.kind"], "chain") where instrumentation_scope.name == "livekit-agents" and span.attributes["gen_ai.request.model"] != nil and (span.attributes["gen_ai.operation.name"] == nil or not IsMatch(span.attributes["gen_ai.operation.name"], "^(chat|generate_content|text_completion)$"))
-      - set(span.attributes["input.value"], span.attributes["lk.pii.user_input"]) where instrumentation_scope.name == "livekit-agents" and span.name == "agent_turn" and span.attributes["lk.pii.user_input"] != nil
-      - set(span.attributes["output.value"], span.attributes["lk.pii.response.text"]) where instrumentation_scope.name == "livekit-agents" and span.name == "agent_turn" and span.attributes["lk.pii.response.text"] != nil
-
-  # Strands fix-up (same rule as vendors/strands/mapping.py). invoke_agent names the model, so
-  # LangSmith would show each agent call as an extra LLM run. Only chat spans are model calls
-  # and execute_tool spans tool calls; mark every other Strands operation as a chain. Works
-  # with or without the semconv opt-in in vendors/strands/README.md.
-  transform/strands:
-    error_mode: ignore
-    trace_statements:
-      - set(span.attributes["langsmith.span.kind"], "chain") where instrumentation_scope.name == "strands.telemetry.tracer" and span.attributes["gen_ai.operation.name"] != nil and not IsMatch(span.attributes["gen_ai.operation.name"], "^(chat|execute_tool)$")
 
   # Custom processor (./processors/elevenlabs): marks ElevenLabs agent turns
   # slower than the threshold with metadata and a LangSmith tag.
@@ -79,21 +54,21 @@ processors:
 
   # Example policy hook: drop phone numbers and caller identity before anything leaves the
   # collector, from resource, span and span event attributes. It covers the keys these
-  # samples know about (ElevenLabs telephony and caller-ID variables, LiveKit SIP and
-  # participant identity), not every place PII can appear: transcripts and tool payloads
+  # samples know about (ElevenLabs telephony and caller-ID variables), not every place PII
+  # can appear: transcripts and tool payloads
   # still go through. Extend with your own PII/PHI rules.
   transform/redact:
     error_mode: ignore
     trace_statements:
       - context: resource
         statements:
-          - delete_matching_keys(resource.attributes, "^(elevenlabs\\.telephony\\..*|langsmith\\.metadata\\.telephony_.*|elevenlabs\\.dynamic_variable\\.system__(caller_id|called_number)|langsmith\\.metadata\\.dynamic_variable_system__(caller_id|called_number)|lk\\.pii\\.(sip\\..*|participant_identity|room_name)|lk\\.sip\\..*)$")
+          - delete_matching_keys(resource.attributes, "^(elevenlabs\\.telephony\\..*|langsmith\\.metadata\\.telephony_.*|elevenlabs\\.dynamic_variable\\.system__(caller_id|called_number)|langsmith\\.metadata\\.dynamic_variable_system__(caller_id|called_number))$")
       - context: span
         statements:
-          - delete_matching_keys(span.attributes, "^(elevenlabs\\.telephony\\..*|langsmith\\.metadata\\.telephony_.*|elevenlabs\\.dynamic_variable\\.system__(caller_id|called_number)|langsmith\\.metadata\\.dynamic_variable_system__(caller_id|called_number)|lk\\.pii\\.(sip\\..*|participant_identity|room_name)|lk\\.sip\\..*)$")
+          - delete_matching_keys(span.attributes, "^(elevenlabs\\.telephony\\..*|langsmith\\.metadata\\.telephony_.*|elevenlabs\\.dynamic_variable\\.system__(caller_id|called_number)|langsmith\\.metadata\\.dynamic_variable_system__(caller_id|called_number))$")
       - context: spanevent
         statements:
-          - delete_matching_keys(spanevent.attributes, "^(elevenlabs\\.telephony\\..*|langsmith\\.metadata\\.telephony_.*|elevenlabs\\.dynamic_variable\\.system__(caller_id|called_number)|langsmith\\.metadata\\.dynamic_variable_system__(caller_id|called_number)|lk\\.pii\\.(sip\\..*|participant_identity|room_name)|lk\\.sip\\..*)$")
+          - delete_matching_keys(spanevent.attributes, "^(elevenlabs\\.telephony\\..*|langsmith\\.metadata\\.telephony_.*|elevenlabs\\.dynamic_variable\\.system__(caller_id|called_number)|langsmith\\.metadata\\.dynamic_variable_system__(caller_id|called_number))$")
 
 exporters:
   otlp_http/langsmith:
@@ -126,5 +101,5 @@ service:
   pipelines:
     traces:
       receivers: [otlp, elevenlabs_webhook]
-      processors: [memory_limiter, transform/tag_source, transform/livekit, transform/strands, elevenlabs, transform/redact]
+      processors: [memory_limiter, transform/tag_source, elevenlabs, transform/redact]
       exporters: [otlp_http/langsmith, file/archive, debug]
