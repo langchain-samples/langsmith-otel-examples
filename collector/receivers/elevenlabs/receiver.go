@@ -9,44 +9,46 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net"
 	"net/http"
 	"strconv"
 	"strings"
 	"time"
 
 	"go.opentelemetry.io/collector/component"
+	"go.opentelemetry.io/collector/component/componentstatus"
 	"go.opentelemetry.io/collector/consumer"
 	"go.opentelemetry.io/collector/pdata/ptrace"
 	"go.uber.org/zap"
 )
 
-const maxBody = 32 << 20 // a long call with tool payloads is well under this
-
 type webhookReceiver struct {
-	cfg    *Config
-	logger *zap.Logger
-	next   consumer.Traces
-	server *http.Server
-	addr   string           // the address it listens on, once started
-	now    func() time.Time // for tests
+	cfg      *Config
+	settings component.TelemetrySettings
+	logger   *zap.Logger
+	next     consumer.Traces
+	server   *http.Server
+	addr     string           // the address it listens on, once started
+	now      func() time.Time // for tests
 }
 
-func (r *webhookReceiver) Start(_ context.Context, _ component.Host) error {
+func (r *webhookReceiver) Start(ctx context.Context, host component.Host) error {
 	if r.cfg.Secret == "" {
 		r.logger.Warn("no ElevenLabs webhook secret set; every request will be rejected")
 	}
-	ln, err := net.Listen("tcp", r.cfg.Endpoint)
+	mux := http.NewServeMux()
+	mux.HandleFunc(r.cfg.Path, r.handle)
+	server, err := r.cfg.ToServer(ctx, host.GetExtensions(), r.settings, mux)
 	if err != nil {
 		return err
 	}
-	r.addr = ln.Addr().String()
-	mux := http.NewServeMux()
-	mux.HandleFunc(r.cfg.Path, r.handle)
-	r.server = &http.Server{Handler: mux, ReadHeaderTimeout: 10 * time.Second}
+	ln, err := r.cfg.ToListener(ctx)
+	if err != nil {
+		return err
+	}
+	r.server, r.addr = server, ln.Addr().String()
 	go func() {
-		if err := r.server.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
-			r.logger.Error("webhook server stopped", zap.Error(err))
+		if err := server.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			componentstatus.ReportStatus(host, componentstatus.NewFatalErrorEvent(err))
 		}
 	}()
 	return nil
@@ -64,14 +66,17 @@ func (r *webhookReceiver) handle(w http.ResponseWriter, req *http.Request) {
 		http.Error(w, "POST only", http.StatusMethodNotAllowed)
 		return
 	}
-	body, err := io.ReadAll(io.LimitReader(req.Body, maxBody+1))
-	if err != nil || len(body) > maxBody {
-		http.Error(w, "unreadable or too large body", http.StatusRequestEntityTooLarge)
+	body, err := io.ReadAll(req.Body) // the server caps it at max_request_body_size
+	if tooLarge := (*http.MaxBytesError)(nil); errors.As(err, &tooLarge) {
+		http.Error(w, "body too large", http.StatusRequestEntityTooLarge)
+		return
+	} else if err != nil {
+		http.Error(w, "unreadable body", http.StatusBadRequest)
 		return
 	}
 	if err := r.verify(body, req.Header.Get("ElevenLabs-Signature")); err != nil {
 		r.logger.Warn("rejected ElevenLabs webhook", zap.Error(err))
-		http.Error(w, err.Error(), http.StatusUnauthorized) // 4xx: ElevenLabs doesn't retry
+		http.Error(w, "unauthorized", http.StatusUnauthorized) // the reason is in the log; 4xx: no retry
 		return
 	}
 	td, skip, err := decode(body, req.Header.Get("Content-Type"))

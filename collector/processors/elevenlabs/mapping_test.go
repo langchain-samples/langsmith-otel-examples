@@ -94,7 +94,7 @@ func TestMappingMatchesPythonReference(t *testing.T) {
 }
 
 func TestMappingSkipsMappedAndOtherSpans(t *testing.T) {
-	td := load(t, goldenPath) // already mapped, as if sent through the bridge
+	td := load(t, goldenPath) // already mapped, as if re-sent
 	before := view(td)
 	if n := mapConversations(td); n != 0 {
 		t.Fatalf("mapped %d conversations, want 0", n)

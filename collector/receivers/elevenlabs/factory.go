@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"go.opentelemetry.io/collector/component"
+	"go.opentelemetry.io/collector/config/confighttp"
 	"go.opentelemetry.io/collector/consumer"
 	"go.opentelemetry.io/collector/receiver"
 )
@@ -27,7 +28,12 @@ func NewFactory() receiver.Factory {
 }
 
 func createDefaultConfig() component.Config {
-	return &Config{Endpoint: "0.0.0.0:4319", Path: "/elevenlabs/webhook", Tolerance: 30 * time.Minute}
+	server := confighttp.NewDefaultServerConfig()
+	server.NetAddr.Endpoint = "0.0.0.0:4319"
+	server.MaxRequestBodySize = 32 << 20 // a long call with tool payloads is well under this
+	// The signature covers the bytes as posted, so don't decompress them first.
+	server.CompressionAlgorithms = []string{""}
+	return &Config{ServerConfig: server, Path: "/elevenlabs/webhook", Tolerance: 30 * time.Minute}
 }
 
 func createTracesReceiver(
@@ -36,5 +42,5 @@ func createTracesReceiver(
 	cfg component.Config,
 	next consumer.Traces,
 ) (receiver.Traces, error) {
-	return &webhookReceiver{cfg: cfg.(*Config), logger: set.Logger, next: next}, nil
+	return &webhookReceiver{cfg: cfg.(*Config), settings: set.TelemetrySettings, logger: set.Logger, next: next}, nil
 }
