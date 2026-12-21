@@ -62,9 +62,14 @@ jobs:
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
           go-version-file: collector/processors/elevenlabs/go.mod
-          cache-dependency-path: collector/processors/elevenlabs/go.sum
+          cache-dependency-path: |
+            collector/processors/elevenlabs/go.sum
+            collector/receivers/elevenlabs/go.sum
       - name: Processor unit tests
         working-directory: collector/processors/elevenlabs
+        run: go test ./...
+      - name: Webhook receiver unit tests
+        working-directory: collector/receivers/elevenlabs
         run: go test ./...
       - name: Fixtures through the collector to a mock LangSmith
         run: bash harness/collector_check.sh
