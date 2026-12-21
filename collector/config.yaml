@@ -1,8 +1,7 @@
 # Shared OpenTelemetry Collector: one OTLP entry point for every vendor, fanned out to several backends.
 #
 #   ElevenLabs bridge ───┐
-#   LiveKit agent ───────┤
-#   Strands agent ───────┼─> otlp ─> tag source ─> vendor fix-ups ─> redact ─┬─> LangSmith
+#   LiveKit agent ───────┼─> otlp ─> tag source ─> vendor fix-ups ─> redact ─┬─> LangSmith
 #   LangSmith SDK apps ──┘           (transform)   (transform, custom)        ├─> file (object-storage stand-in)
 #                                                                             └─> debug (stdout)
 #
@@ -29,8 +28,8 @@ processors:
 
   # Tag each vendor's spans so you can filter on source in LangSmith (langsmith.metadata.*
   # keys become run metadata; other backends see an ordinary span attribute). One line per
-  # vendor. Match on what the vendor controls: ElevenLabs sets service.name, LiveKit and
-  # Strands set the instrumentation scope (service.name is whatever your app's Resource says).
+  # vendor. Match on what the vendor controls: ElevenLabs sets service.name, LiveKit sets
+  # the instrumentation scope (service.name is whatever your app's Resource says).
   # Spans from the LangSmith SDK already carry their own metadata. A source your app set
   # itself is kept.
   transform/tag_source:
@@ -38,7 +37,6 @@ processors:
     trace_statements:
       - set(span.attributes["langsmith.metadata.source"], "elevenlabs") where span.attributes["langsmith.metadata.source"] == nil and resource.attributes["service.name"] == "elevenlabs-convai"
       - set(span.attributes["langsmith.metadata.source"], "livekit") where span.attributes["langsmith.metadata.source"] == nil and instrumentation_scope.name == "livekit-agents"
-      - set(span.attributes["langsmith.metadata.source"], "strands") where span.attributes["langsmith.metadata.source"] == nil and instrumentation_scope.name == "strands.telemetry.tracer"
 
   # LiveKit fix-ups (same rules as vendors/livekit/mapping.py). LiveKit puts the model name on
   # spans that aren't model calls (llm_node, llm_request_run, user_turn for STT, tts_node, ...),
@@ -52,15 +50,6 @@ processors:
       - set(span.attributes["langsmith.span.kind"], "chain") where instrumentation_scope.name == "livekit-agents" and span.attributes["gen_ai.request.model"] != nil and (span.attributes["gen_ai.operation.name"] == nil or not IsMatch(span.attributes["gen_ai.operation.name"], "^(chat|generate_content|text_completion)$"))
       - set(span.attributes["input.value"], span.attributes["lk.pii.user_input"]) where instrumentation_scope.name == "livekit-agents" and span.name == "agent_turn" and span.attributes["lk.pii.user_input"] != nil
       - set(span.attributes["output.value"], span.attributes["lk.pii.response.text"]) where instrumentation_scope.name == "livekit-agents" and span.name == "agent_turn" and span.attributes["lk.pii.response.text"] != nil
-
-  # Strands fix-up (same rule as vendors/strands/mapping.py). invoke_agent names the model, so
-  # LangSmith would show each agent call as an extra LLM run. Only chat spans are model calls
-  # and execute_tool spans tool calls; mark every other Strands operation as a chain. Works
-  # with or without the semconv opt-in in vendors/strands/README.md.
-  transform/strands:
-    error_mode: ignore
-    trace_statements:
-      - set(span.attributes["langsmith.span.kind"], "chain") where instrumentation_scope.name == "strands.telemetry.tracer" and span.attributes["gen_ai.operation.name"] != nil and not IsMatch(span.attributes["gen_ai.operation.name"], "^(chat|execute_tool)$")
 
   # Custom processor (./processors/elevenlabs): marks ElevenLabs agent turns
   # slower than the threshold with metadata and a LangSmith tag.
@@ -117,5 +106,5 @@ service:
   pipelines:
     traces:
       receivers: [otlp]
-      processors: [memory_limiter, transform/tag_source, transform/livekit, transform/strands, elevenlabs, transform/redact]
+      processors: [memory_limiter, transform/tag_source, transform/livekit, elevenlabs, transform/redact]
       exporters: [otlp_http/langsmith, file/archive, debug]
