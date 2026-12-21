@@ -4,6 +4,8 @@
 # processor, redaction) against each vendor's expected.json. Needs Docker; no accounts.
 # Run from the repo root:
 #   bash harness/collector_check.sh
+# Set SKIP_COLLECTOR_BUILD=1 to reuse an otelcol-langsmith-examples:dev image you
+# already built (CI builds it with a layer cache first).
 #
 # Uses its own compose project, ports and data folder, so a collector you already run
 # (ports 4317/4318, collector/data/traces.jsonl) is left alone.
@@ -16,6 +18,8 @@ export MOCK_LOG=/tmp/harness_mock_langsmith.$$.log
 export COLLECTOR_DATA_DIR=./collector/data/harness-check
 export OTEL_COLLECTOR_URL="http://localhost:$OTLP_HTTP_PORT"
 COMPOSE=(docker compose -p harness-check)
+BUILD=(--build)
+[ "${SKIP_COLLECTOR_BUILD:-}" = 1 ] && BUILD=()
 archive="$COLLECTOR_DATA_DIR/traces.jsonl"
 
 fail() { echo "FAIL: $1"; exit 1; }
@@ -37,7 +41,7 @@ trap cleanup EXIT
 
 LANGSMITH_API_KEY=mock-key LANGSMITH_PROJECT=harness-check \
 LANGSMITH_OTLP_TRACES_ENDPOINT="http://host.docker.internal:$MOCK_PORT/otel/v1/traces" \
-  "${COMPOSE[@]}" up -d --build
+  "${COMPOSE[@]}" up -d ${BUILD[@]+"${BUILD[@]}"}
 for _ in $(seq 30); do
   curl -s -o /dev/null -X POST -H 'Content-Type: application/json' -d '{}' "$OTEL_COLLECTOR_URL/v1/traces" && break
   sleep 1
