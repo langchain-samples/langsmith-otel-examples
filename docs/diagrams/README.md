@@ -7,6 +7,7 @@ Each diagram has two files: the [Excalidraw](https://excalidraw.com) source (`.e
 | [architecture](architecture.svg) | [README](../../README.md): how every vendor reaches LangSmith, with or without the shared collector |
 | [harness](harness.svg) | [README](../../README.md): the three levels of checks |
 | [elevenlabs-dataflow](elevenlabs-dataflow.svg) | [vendors/elevenlabs](../../vendors/elevenlabs/README.md) |
+| [strands-dataflow](strands-dataflow.svg) | [vendors/strands](../../vendors/strands/README.md) |
 
 ## Edit one
 

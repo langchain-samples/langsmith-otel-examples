@@ -1,8 +1,8 @@
 # Shared OpenTelemetry Collector: one OTLP entry point for every vendor, fanned out to several backends.
 #
 #   ElevenLabs webhook ──> elevenlabs_webhook ─┐
-#   LangSmith SDK apps ──> otlp ───────────────┴─> tag source ─> vendor fix-ups ─> redact ─┬─> LangSmith
-#                                                  (transform)   (transform, custom)        ├─> file (object-storage stand-in)
+#   Strands agent ───────┬─> otlp ─────────────┴─> tag source ─> vendor fix-ups ─> redact ─┬─> LangSmith
+#   LangSmith SDK apps ──┘                         (transform)   (transform, custom)        ├─> file (object-storage stand-in)
 #                                                                                           └─> debug (stdout)
 #
 # Each vendor gets one line in transform/tag_source, plus fix-ups if its raw spans
@@ -37,14 +37,24 @@ processors:
 
   # Tag each vendor's spans so you can filter on source in LangSmith (langsmith.metadata.*
   # keys become run metadata; other backends see an ordinary span attribute). One line per
-  # vendor. Match on what the vendor controls, such as service.name for ElevenLabs or the
-  # instrumentation scope for SDK-based agents (their service.name is whatever your app sets).
+  # vendor. Match on what the vendor controls: ElevenLabs sets service.name, Strands sets
+  # the instrumentation scope (service.name is whatever your app's Resource says).
   # Spans from the LangSmith SDK already carry their own metadata. A source your app set
   # itself is kept.
   transform/tag_source:
     error_mode: ignore
     trace_statements:
       - set(span.attributes["langsmith.metadata.source"], "elevenlabs") where span.attributes["langsmith.metadata.source"] == nil and resource.attributes["service.name"] == "elevenlabs-convai"
+      - set(span.attributes["langsmith.metadata.source"], "strands") where span.attributes["langsmith.metadata.source"] == nil and instrumentation_scope.name == "strands.telemetry.tracer"
+
+  # Strands fix-up (same rule as vendors/strands/mapping.py). invoke_agent names the model, so
+  # LangSmith would show each agent call as an extra LLM run. Only chat spans are model calls
+  # and execute_tool spans tool calls; mark every other Strands operation as a chain. Works
+  # with or without the semconv opt-in in vendors/strands/README.md.
+  transform/strands:
+    error_mode: ignore
+    trace_statements:
+      - set(span.attributes["langsmith.span.kind"], "chain") where instrumentation_scope.name == "strands.telemetry.tracer" and span.attributes["gen_ai.operation.name"] != nil and not IsMatch(span.attributes["gen_ai.operation.name"], "^(chat|execute_tool)$")
 
   # Custom processor (./processors/elevenlabs): marks ElevenLabs agent turns
   # slower than the threshold with metadata and a LangSmith tag.
@@ -101,5 +111,5 @@ service:
   pipelines:
     traces:
       receivers: [otlp, elevenlabs_webhook]
-      processors: [memory_limiter, transform/tag_source, elevenlabs, transform/redact]
+      processors: [memory_limiter, transform/tag_source, transform/strands, elevenlabs, transform/redact]
       exporters: [otlp_http/langsmith, file/archive, debug]
