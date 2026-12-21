@@ -109,3 +109,7 @@ Then add the module to `builder-config.yaml` with a `path:`, add it to `config.y
 - [bedrock-otel-tracing-guide](https://github.com/langchain-samples/bedrock-otel-tracing-guide): AWS Bedrock models and agents
 - [strands-otel-tracing-example](https://github.com/langchain-samples/strands-otel-tracing-example): Strands agents
 - [voice-agent-tracing](https://github.com/langchain-samples/voice-agent-tracing): Pipecat voice agent
+
+## License
+
+[MIT](LICENSE)
