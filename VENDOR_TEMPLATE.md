@@ -6,8 +6,6 @@ Part of [langsmith-otel-examples](../../README.md).
 
 > **Status:** prototype | maintained. <Say what the fixture is (recorded from version X, or synthetic) and what hasn't been tested live.>
 
-<Embed a data-flow diagram: ![<Vendor> to LangSmith data flow](../../docs/diagrams/<vendor>-dataflow.svg). See docs/diagrams/README.md.>
-
 ## What you get in LangSmith
 
 | | Raw (no fix-ups) | With fix-ups |
