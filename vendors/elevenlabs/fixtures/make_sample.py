@@ -81,32 +81,42 @@ for i, (t, role, text) in enumerate(turns):
     agent_id = os.urandom(8).hex()
     spans.append(span("elevenlabs.recv.agent_response", START + t, START + end, attrs, ROOT, agent_id))
     if i == 2:
-        spans.append(span(
-            "elevenlabs.tool.lookup_appointments", START + t, START + t + 1.42,
-            [
-                s("elevenlabs.event.type", "client_tool_call"),
-                s("elevenlabs.tool.name", "lookup_appointments"),
-                s("elevenlabs.tool.latency_ms", 1420.0),
-                s("elevenlabs.tool.params", json.dumps({"patient_ref": "demo-001"})),
-                s("elevenlabs.tool.result", json.dumps({"appointments": [{"id": "apt_1", "when": "Tue 10:00"}]})),
-            ],
-            agent_id,
-        ))
+        spans.append(
+            span(
+                "elevenlabs.tool.lookup_appointments",
+                START + t,
+                START + t + 1.42,
+                [
+                    s("elevenlabs.event.type", "client_tool_call"),
+                    s("elevenlabs.tool.name", "lookup_appointments"),
+                    s("elevenlabs.tool.latency_ms", 1420.0),
+                    s("elevenlabs.tool.params", json.dumps({"patient_ref": "demo-001"})),
+                    s("elevenlabs.tool.result", json.dumps({"appointments": [{"id": "apt_1", "when": "Tue 10:00"}]})),
+                ],
+                agent_id,
+            )
+        )
     if i == 6:
-        spans.append(span(
-            "elevenlabs.tool.reschedule_appointment", START + t, START + t + 0.9,
-            [
-                s("elevenlabs.event.type", "client_tool_call"),
-                s("elevenlabs.tool.name", "reschedule_appointment"),
-                s("elevenlabs.tool.latency_ms", 900.0),
-                s("elevenlabs.tool.params", json.dumps({"appointment_id": "apt_1", "new_time": "Thu 14:00"})),
-                s("elevenlabs.tool.result", json.dumps({"status": "confirmed"})),
-            ],
-            agent_id,
-        ))
+        spans.append(
+            span(
+                "elevenlabs.tool.reschedule_appointment",
+                START + t,
+                START + t + 0.9,
+                [
+                    s("elevenlabs.event.type", "client_tool_call"),
+                    s("elevenlabs.tool.name", "reschedule_appointment"),
+                    s("elevenlabs.tool.latency_ms", 900.0),
+                    s("elevenlabs.tool.params", json.dumps({"appointment_id": "apt_1", "new_time": "Thu 14:00"})),
+                    s("elevenlabs.tool.result", json.dumps({"status": "confirmed"})),
+                ],
+                agent_id,
+            )
+        )
 
 root = span(
-    "elevenlabs.conversation", START, START + DURATION,
+    "elevenlabs.conversation",
+    START,
+    START + DURATION,
     [
         s("elevenlabs.agent_id", "agent_demo"),
         s("elevenlabs.agent_name", "Scheduling Assistant (demo)"),
@@ -119,9 +129,14 @@ root = span(
         s("elevenlabs.cost", 412),
         s("elevenlabs.termination_reason", "end_call tool was called"),
         s("elevenlabs.analysis.call_successful", "success"),
-        s("elevenlabs.analysis.transcript_summary", "Caller rescheduled a follow-up from Tuesday 10 AM to Thursday 2 PM."),
-        s("elevenlabs.analysis.evaluation_criteria_results.resolved",
-          json.dumps({"criteria_id": "resolved", "result": "success", "rationale": "Appointment moved."})),
+        s(
+            "elevenlabs.analysis.transcript_summary",
+            "Caller rescheduled a follow-up from Tuesday 10 AM to Thursday 2 PM.",
+        ),
+        s(
+            "elevenlabs.analysis.evaluation_criteria_results.resolved",
+            json.dumps({"criteria_id": "resolved", "result": "success", "rationale": "Appointment moved."}),
+        ),
         s("elevenlabs.dynamic_variable.clinic", "Demo Clinic"),
         s("elevenlabs.telephony.direction", "inbound"),
     ],
@@ -129,14 +144,18 @@ root = span(
 )
 
 payload = {
-    "resourceSpans": [{
-        "resource": {"attributes": [
-            s("service.name", "elevenlabs-convai"),
-            s("elevenlabs.conversation_id", "conv_demo_%s" % TRACE_ID[:12]),
-            s("elevenlabs.agent_id", "agent_demo"),
-        ]},
-        "scopeSpans": [{"scope": {"name": "elevenlabs.convai", "version": "1.0.0"}, "spans": [root, *spans]}],
-    }]
+    "resourceSpans": [
+        {
+            "resource": {
+                "attributes": [
+                    s("service.name", "elevenlabs-convai"),
+                    s("elevenlabs.conversation_id", "conv_demo_%s" % TRACE_ID[:12]),
+                    s("elevenlabs.agent_id", "agent_demo"),
+                ]
+            },
+            "scopeSpans": [{"scope": {"name": "elevenlabs.convai", "version": "1.0.0"}, "spans": [root, *spans]}],
+        }
+    ]
 }
 
 if __name__ == "__main__":

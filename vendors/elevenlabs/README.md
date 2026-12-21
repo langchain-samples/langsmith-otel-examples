@@ -227,4 +227,5 @@ bash tests/smoke_offline.sh direct                         # same, without the c
 - ElevenLabs truncates tool parameters, tool results, and reasoning at 4 KB per attribute, so long values may not parse as JSON.
 - File URLs in exported spans are signed and expire after about 15 minutes.
 - `demo/bridge/sync.py` records sent conversation IDs in `.bridge_state.json`. Use a database or the webhook in production.
-- Transcripts can contain personal or health information. Decide what to redact in the collector before pointing it at shared backends.
+- `transform/redact` only deletes known keys (telephony, caller ID). Anything said on the call, and tool parameters and results, still reach LangSmith as text. Redacting those needs pattern replacement (OTTL `replace_pattern`) or a PII detector in a custom processor, placed after the `elevenlabs` processor. Decide this before sending real patient calls.
+- The receiver accepts any correctly signed request up to 30 minutes old, so a captured request can be replayed in that window. The body can't change, and LangSmith updates the same runs, but other exporters get duplicates. To block replays, remember seen signatures for 30 minutes and reject repeats (shared storage such as Redis if you run several collectors).

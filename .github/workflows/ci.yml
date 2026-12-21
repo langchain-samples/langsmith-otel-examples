@@ -20,6 +20,9 @@ jobs:
           version: "0.13.15"
       - run: uv sync --locked
       - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - name: shellcheck
+        run: shellcheck $(git ls-files '*.sh')
       - run: uv run python -m harness.check
       - run: uv run pytest
 
@@ -65,9 +68,21 @@ jobs:
           cache-dependency-path: |
             collector/processors/elevenlabs/go.sum
             collector/receivers/elevenlabs/go.sum
+      - name: Processor gofmt and vet
+        working-directory: collector/processors/elevenlabs
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then echo "run gofmt -w on: $unformatted"; exit 1; fi
+          go vet ./...
       - name: Processor unit tests
         working-directory: collector/processors/elevenlabs
         run: go test ./...
+      - name: Webhook receiver gofmt and vet
+        working-directory: collector/receivers/elevenlabs
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then echo "run gofmt -w on: $unformatted"; exit 1; fi
+          go vet ./...
       - name: Webhook receiver unit tests
         working-directory: collector/receivers/elevenlabs
         run: go test ./...
