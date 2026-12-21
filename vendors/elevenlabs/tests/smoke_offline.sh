@@ -11,7 +11,8 @@ COMPOSE=(docker compose -f "$REPO_ROOT/docker-compose.yml" -p smoke)
 
 MODE="${1:-collector}"
 export TRACE_VIA="$MODE"
-export MOCK_CONVERSATION_ID="conv_smoke_$(date +%s)"
+MOCK_CONVERSATION_ID="conv_smoke_$(date +%s)"
+export MOCK_CONVERSATION_ID
 export MOCK_LOG=/tmp/mock_langsmith.log
 export LANGSMITH_PROJECT=smoke-project
 # Own ports and data folder, so a collector you already run is left alone.
@@ -38,7 +39,7 @@ if [ "$MODE" = collector ]; then
   LANGSMITH_OTLP_TRACES_ENDPOINT=http://host.docker.internal:9999/otel/v1/traces \
     "${COMPOSE[@]}" up -d --build
   # Apps talk only to the collector; they never get the LangSmith key or URL.
-  APP_ENV=(env -u LANGSMITH_API_KEY -u LANGSMITH_ENDPOINT OTEL_COLLECTOR_URL=http://localhost:$OTLP_HTTP_PORT)
+  APP_ENV=(env -u LANGSMITH_API_KEY -u LANGSMITH_ENDPOINT "OTEL_COLLECTOR_URL=http://localhost:$OTLP_HTTP_PORT")
 elif [ "$MODE" = direct ]; then
   # Pin every LangSmith URL to the mock so nothing reaches a real workspace.
   APP_ENV=(env LANGSMITH_API_KEY=smoke-key LANGSMITH_ENDPOINT=http://localhost:9999
