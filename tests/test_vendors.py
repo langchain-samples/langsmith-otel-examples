@@ -2,6 +2,7 @@
 
 import copy
 import json
+import re
 import time
 
 import pytest
@@ -42,8 +43,42 @@ def test_vendor_folder_has_the_basics(vendor):
     assert f'"langsmith.metadata.source"], "{vendor.spec["source_tag"]}")' in config
 
 
+def test_livekit_inference_ops_agree_everywhere():
+    """mapping.py, langsmith_tracing.py, and the collector's transform/livekit use one rule."""
+    livekit = REPO_ROOT / "vendors" / "livekit"
+    from_py = lambda path: set(re.findall(r'"(\w+)"', re.search(r"INFERENCE_OPS = \{(.*?)\}", path.read_text()).group(1)))
+    config = (REPO_ROOT / "collector" / "config.yaml").read_text()
+    from_config = set(re.search(r'"gen_ai\.operation\.name"\], "\^\(([^)]*)\)\$"\)', config).group(1).split("|"))
+    assert from_py(livekit / "mapping.py") == from_py(livekit / "langsmith_tracing.py") == from_config
+
+
+def test_livekit_voice_spans_are_not_llm_runs():
+    """Voice sessions add spans the text-only fixture lacks; STT and TTS name a model too."""
+    def span(name, **a):
+        return {"name": name, "attributes": [{"key": k, "value": {"stringValue": v}}
+                                             for k, v in a.items()]}
+    model, op = "gen_ai.request.model", "gen_ai.operation.name"
+    spans = [
+        span("user_turn", **{model: "deepgram/nova-3"}),
+        span("tts_node", **{model: "cartesia/sonic-3"}),
+        span("tts_request", **{model: "cartesia/sonic-3"}),
+        span("realtime_inference", **{model: "gpt-realtime", op: "generate_content"}),
+        span("llm_request", **{model: "gpt-4.1-mini", op: "chat"}),
+    ]
+    otlp = {"resourceSpans": [{"scopeSpans": [{"scope": {"name": "livekit-agents"}, "spans": spans}]}]}
+    livekit = next(v for v in VENDORS if v.name == "livekit")
+    types = {r["name"]: r["run_type"] for r in predict_runs(livekit.map(otlp))}
+    assert types == {"user_turn": "chain", "tts_node": "chain", "tts_request": "chain",
+                     "realtime_inference": "llm", "llm_request": "llm"}
+
+
 def test_where_mapping_happens_when_sending():
     v = {x.name: x for x in VENDORS}
+    _, label = prepare(v["livekit"], "collector")
+    assert label == "raw, the collector maps it"
+    payload, label = prepare(v["livekit"], "direct")
+    assert label == "mapped here"
+    assert any(attrs(sp).get("langsmith.span.kind") == "chain" for _, _, sp in iter_spans(payload))
     _, label = prepare(v["elevenlabs"], "collector")
     assert label == "raw, the collector maps it"  # the Go processor, collector/processors/elevenlabs
     payload, label = prepare(v["elevenlabs"], "direct")

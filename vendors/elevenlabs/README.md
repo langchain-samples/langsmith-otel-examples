@@ -138,6 +138,7 @@ The [shared collector](../../collector/config.yaml) has one traces pipeline for 
 
 - **Receivers:** OTLP over HTTP (`:4318`) and gRPC (`:4317`), and `elevenlabs_webhook` (`:4319`) for signed ElevenLabs post-call webhooks.
 - **`transform/tag_source`:** sets `langsmith.metadata.source=elevenlabs` on every span whose resource has `service.name=elevenlabs-convai`. A live ElevenLabs export (December 2026) uses that name and the `elevenlabs.convai` scope the Go processor matches, the same as the synthetic fixture (`fixtures/make_sample.py`). LangSmith shows it as run metadata, so you can filter on `source = elevenlabs`. The deep agent's spans already carry `source=deep-agent` from the LangSmith SDK, and a source your app set is kept. ElevenLabs' own conversation source (for example `post_call_webhook`) lands in `elevenlabs_source` so it doesn't collide.
+- **`transform/livekit`:** only touches LiveKit spans; ElevenLabs spans pass through.
 - **`elevenlabs`:** the custom processor described below.
 - **`transform/redact`:** an example policy that deletes `elevenlabs.telephony.*` (phone numbers) before anything leaves the collector. Add your own PII rules here.
 - **Exporters:** LangSmith (`otlp_http/langsmith`, with auth headers added here so apps never hold the LangSmith key), a rotating JSON file as an object-storage stand-in, and `debug`.
