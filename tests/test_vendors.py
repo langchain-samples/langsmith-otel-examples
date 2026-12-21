@@ -90,7 +90,7 @@ def test_where_mapping_happens_when_sending():
     assert label == "mapped here"
     assert any(attrs(sp).get("langsmith.span.kind") == "chain" for _, _, sp in iter_spans(payload))
     _, label = prepare(v["elevenlabs"], "collector")
-    assert label == "mapped here"  # needs the whole conversation, so it can't run in the collector
+    assert label == "raw, the collector maps it"  # the Go processor, collector/processors/elevenlabs
     _, label = prepare(v["livekit"], "direct", raw=True)
     assert label == "raw"
 
@@ -142,6 +142,13 @@ def test_langsmith_trace_ids_tries_trace_id_then_root_span_id():
     ]}]}]}
     assert langsmith_trace_ids(otlp) == {"c731729b9e25264fcd45b68812580202": [
         "c731729b-9e25-264f-cd45-b68812580202", "00000000-0000-0000-e047-8592a7048673"]}
+
+
+def test_elevenlabs_go_processor_reference_is_current():
+    """collector/processors/elevenlabs checks its output against this file; keep it in step with mapping.py."""
+    v = {x.name: x for x in VENDORS}["elevenlabs"]
+    golden = json.loads((v.path / "fixtures" / "conversation_mapped.json").read_text())
+    assert v.map(v.fixture) == golden
 
 
 def test_expected_files_are_valid_json():

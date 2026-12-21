@@ -14,7 +14,8 @@ Mapping:
   elevenlabs.tool.{name}          -> tool; inputs = params, outputs = result
 
 Every span gets thread_id = conversation_id so calls group in the Threads view.
-Works on a single, complete post-call trace (webhook or GET ?format=opentelemetry).
+Works on a single, complete post-call trace (webhook or GET ?format=opentelemetry). This is the
+reference for what LangSmith needs; collector/processors/elevenlabs does the same in the collector.
 Stdlib only, so harness/ can load it without the demo's dependencies:
   python mapping.py < fixtures/conversation_otlp.json
 """
@@ -152,17 +153,23 @@ def _messages(transcript: list[dict]) -> list[dict]:
     return [{"role": t["role"], "content": t["text"]} for t in transcript if t["text"]]
 
 
-def transform(otlp: dict) -> dict:
-    """Return a copy of an ElevenLabs OTLP JSON export with LangSmith attributes added.
-
-    Accepts the bare export (`{"resourceSpans": [...]}`), the webhook envelope
-    (`{"type": ..., "data": {"otlp_traces": {...}}}`), or a GET conversation body.
-    """
+def unwrap(otlp: dict) -> dict:
+    """The bare OTLP export (`{"resourceSpans": [...]}`) from itself, the webhook envelope
+    (`{"type": ..., "data": {"otlp_traces": {...}}}`), or a GET conversation body."""
     if "data" in otlp and isinstance(otlp["data"], dict):
         otlp = otlp["data"].get("otlp_traces", otlp["data"])
     elif "otlp_traces" in otlp:
         otlp = otlp["otlp_traces"]
-    out = copy.deepcopy({"resourceSpans": otlp.get("resourceSpans", [])})
+    return {"resourceSpans": otlp.get("resourceSpans", [])}
+
+
+def transform(otlp: dict) -> dict:
+    """Return a copy of an ElevenLabs OTLP JSON export with LangSmith attributes added.
+
+    Accepts anything `unwrap` does. collector/processors/elevenlabs does the same in the
+    collector; fixtures/conversation_mapped.json keeps the two in step.
+    """
+    out = copy.deepcopy(unwrap(otlp))
 
     for rs in out["resourceSpans"]:
         resource = {a["key"]: _decode(a.get("value", {})) for a in rs.get("resource", {}).get("attributes", [])}

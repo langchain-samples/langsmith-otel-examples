@@ -8,7 +8,7 @@ Tested examples of third-party vendors sending OpenTelemetry traces into [LangSm
 
 | Vendor | How traces leave it | Raw result in LangSmith | Fix-ups needed, and where they run | Thread key | Tested live |
 | --- | --- | --- | --- | --- | --- |
-| [ElevenLabs Agents](vendors/elevenlabs/) | Post-call OTLP JSON, pulled from the API or pushed by webhook | 12 chain runs, no inputs or outputs; everything lands in metadata | Yes: `elevenlabs.*` → `gen_ai.*` / `langsmith.*`. In the bridge, because each reply needs the whole conversation | Conversation ID | No; offline with mocks |
+| [ElevenLabs Agents](vendors/elevenlabs/) | Post-call OTLP JSON, pulled from the API or pushed by webhook | 12 chain runs, no inputs or outputs; everything lands in metadata | Yes: `elevenlabs.*` → `gen_ai.*` / `langsmith.*`. In a custom collector processor, because each reply needs the whole conversation | Conversation ID | No; offline with mocks |
 | [LiveKit Agents](vendors/livekit/) | OTel SDK tracer provider in the agent process, OTLP/HTTP | Usable: LLM runs with messages and usage, tool runs, threads. But 10 LLM runs for 3 model calls | Small: mark non-inference model spans as chains, copy turn text. In the collector (OTTL), or an exporter wrapper when sending direct | Room name, via `set_tracer_provider` metadata | No; fixture recorded from `livekit-agents` 1.9.4 |
 | [Strands Agents](vendors/strands/) | OTel SDK tracer provider in the agent process, OTLP/HTTP | Usable: messages (read from span events), tool runs, threads. But 8 LLM runs for 3 model calls, and agent runs repeat the model calls' token usage | Mark non-model operations as chains; Strands' semconv opt-in keeps usage on model runs only. In the collector (OTTL), or LangSmith's own Strands exporter when sending direct | Conversation ID, via `Agent(trace_attributes=...)` | No; fixture recorded from `strands-agents` 1.70.0 |
 
@@ -67,12 +67,12 @@ uv run python -m harness.send --via direct --raw        # straight to LangSmith,
 
 1. `transform/tag_source` adds `langsmith.metadata.source=<vendor>`, so you can filter by vendor in LangSmith.
 2. Per-vendor fix-ups that work one span at a time, such as `transform/livekit` and `transform/strands`.
-3. Custom processors, such as [`processors/elevenlabs`](collector/processors/elevenlabs) (Go), which tags slow agent turns.
+3. Custom processors, such as [`processors/elevenlabs`](collector/processors/elevenlabs) (Go), which maps ElevenLabs conversations to LangSmith fields and tags slow agent turns.
 4. `transform/redact` removes the phone-number and caller-identity keys these samples know about, from resource, span and span event attributes, before anything leaves. It's an example policy, not complete PII removal: transcripts and tool payloads still go through.
 
 It exports to LangSmith, a file (object-storage stand-in) and `debug`. Add other OTLP backends as more exporters. The collector holds the LangSmith key, so apps sending through it don't need one. For the same reason, `docker-compose.yml` publishes its ports on localhost only: the receiver has no auth.
 
-Fix-ups that need more than one span, like ElevenLabs' conversation history, can't run in the collector. They run in your code before export instead.
+Fix-ups that need more than one span, like ElevenLabs' conversation history, can't use the transform processor. Write a custom processor for them, as `processors/elevenlabs` does, rather than code in the app's path. The target for every vendor is nothing between it and LangSmith, or a collector and its processors.
 
 Each vendor can also send straight to LangSmith (`TRACE_VIA=direct`), but that drops everything above: source tags, per-vendor fix-ups done in the collector, redaction, other backends, and keeping the LangSmith key in one place. Use the collector, and treat direct as a comparison or a fallback where you can't run one.
 
@@ -81,7 +81,7 @@ Each vendor can also send straight to LangSmith (`TRACE_VIA=direct`), but that d
 1. Create `vendors/<name>/` and start its README from [VENDOR_TEMPLATE.md](VENDOR_TEMPLATE.md).
 2. Record a real trace into `fixtures/` (preferred), or write a synthetic one from the vendor's docs. Synthetic data only: no customer names, real transcripts or credentials.
 3. Write `expected.json` for the raw result: `uv run python -m harness.check <name>` prints what LangSmith would show.
-4. If the raw result needs work, write `mapping.py` and the `mapped` section of `expected.json`. Put per-span fix-ups in the collector too, and say in `mapping.runs_in` where they run.
+4. If the raw result needs work, write `mapping.py` as the reference and the `mapped` section of `expected.json`. Do the same fix-ups in the collector (transform rules, or a custom processor if they need more than one span), and set `mapping.runs_in` to `collector`.
 5. Add a `transform/tag_source` line for the vendor in `collector/config.yaml`.
 6. Run `uv run pytest` and `bash harness/collector_check.sh`, then add a row to the table above.
 
