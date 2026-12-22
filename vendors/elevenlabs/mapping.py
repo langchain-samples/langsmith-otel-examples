@@ -58,7 +58,7 @@ ROOT_METADATA_PREFIXES = ("analysis.", "dynamic_variable.", "telephony.", "batch
 
 # ---- Distributed-tracing IDs -------------------------------------------------
 # The mapping sets every span's traceId to sha256(conversation_id)[:32] rather than
-# relying on ElevenLabs' own value. Tool spans are leaves, so we rewrite their
+# relying on ElevenLabs' own value. Tool spans are leaves, so the mapping rewrites their
 # spanId to a deterministic value the live deep agent can parent under before the
 # ElevenLabs export arrives.
 

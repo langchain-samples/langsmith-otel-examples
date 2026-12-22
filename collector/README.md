@@ -2,7 +2,7 @@
 
 `docker compose up` runs the collector on your machine, with its ports on localhost only. This page covers running it as a shared service: what to build, what to configure, what to expose, and how to run and watch it.
 
-You deploy one container image, built from this folder, plus [`config.yaml`](config.yaml) and five environment variables. The image is a small custom build (see [`builder-config.yaml`](builder-config.yaml)), because the ElevenLabs receiver and processor are our own code. Everything else is standard [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/) configuration.
+You deploy one container image, built from this folder, plus [`config.yaml`](config.yaml) and five environment variables. The image is a small custom build (see [`builder-config.yaml`](builder-config.yaml)), because the ElevenLabs receiver and processor are custom code in this repo. Everything else is standard [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/) configuration.
 
 ## Ports
 
@@ -26,17 +26,17 @@ docker buildx build --platform linux/amd64 \
 
 `--platform linux/amd64,linux/arm64` builds both, but compiles the other architecture under emulation, which is several times slower.
 
-Rebuild when `builder-config.yaml`, a receiver or a processor changes. A `config.yaml` change needs no rebuild: mount the file and restart the collector, which doesn't reload config on its own.
+Rebuild when `builder-config.yaml`, a receiver or a processor changes. A `config.yaml` change needs no rebuild: mount the file and restart the collector, which does not reload config on its own.
 
 To upgrade the collector, move `OCB_VERSION` in the [`Dockerfile`](Dockerfile) and every `gomod` version in `builder-config.yaml` to one release together, and bump `go.opentelemetry.io/collector/*` in the custom components' `go.mod` files to match.
 
 ## Configure
 
-The image ships no config: mount [`config.yaml`](config.yaml) at `/etc/otelcol/config.yaml`, or the collector won't start. These variables fill it in:
+The image ships no config: mount [`config.yaml`](config.yaml) at `/etc/otelcol/config.yaml`, or the collector will not start. These variables fill it in:
 
 | Variable | Required | Notes |
 | --- | --- | --- |
-| `LANGSMITH_API_KEY` | Yes | Secret. Only the collector holds it; apps sending through it don't need one |
+| `LANGSMITH_API_KEY` | Yes | Secret. Only the collector holds it; apps sending through it do not need one |
 | `LANGSMITH_OTLP_TRACES_ENDPOINT` | Yes | `https://api.smith.langchain.com/otel/v1/traces` (US), `https://eu.api.smith.langchain.com/otel/v1/traces` (EU), or `https://<your-host>/api/v1/otel/v1/traces` (self-hosted). `config.yaml` has no default |
 | `LANGSMITH_PROJECT` | Yes | Project the traces land in |
 | `LANGSMITH_WORKSPACE_ID` | Org-scoped keys only | Sent as `X-Tenant-Id`. Leave empty otherwise |
@@ -48,7 +48,7 @@ Keep the two secrets in your platform's secret store (a Kubernetes Secret, Azure
 
 `config.yaml` is written for the examples. Before you send real traffic through it:
 
-- **Replace `file/archive`.** It writes to `/data/traces.jsonl` as a stand-in for object storage. Swap it for the [`azureblob`](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/azureblobexporter), [`awss3`](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/awss3exporter) or [`googlecloudstorage`](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/googlecloudstorageexporter) exporter (add it to `builder-config.yaml` and rebuild), or remove it from the pipeline.
+- **Replace `file/archive`.** It writes to `/data/traces.jsonl` as a stand-in for object storage. Swap it for an object-storage exporter, or remove it from the pipeline. The contrib options are [`azureblob`](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/azureblobexporter), [`awss3`](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/awss3exporter) and [`googlecloudstorage`](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/googlecloudstorageexporter). Add the one you choose to `builder-config.yaml` and rebuild.
 - **Remove `debug`, or keep it at `verbosity: basic`.** At `basic` it logs one line per batch. `detailed` logs every attribute, including anything sensitive.
 - **Extend `transform/redact`.** It removes only the phone-number and caller-identity keys these samples know about. Transcripts and tool payloads still go through. Add your own PII and PHI rules before data leaves your network.
 - **Add auth to the OTLP receiver** if anything outside a trusted network can reach 4317 or 4318. The collector sends whatever it receives to LangSmith with your key. Add the [`bearertokenauth`](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/extension/bearertokenauthextension) extension to `builder-config.yaml`, then:
@@ -78,7 +78,7 @@ Keep the two secrets in your platform's secret store (a Kubernetes Secret, Azure
 
 - **4317 and 4318:** private only. In Kubernetes, a `ClusterIP` Service; agents in the cluster send to `http://otel-collector:4318`. Elsewhere, a private load balancer or VNet/VPC address.
 - **4319:** behind an HTTPS ingress or load balancer that terminates TLS and forwards only `/elevenlabs/webhook`. The receiver can also terminate TLS itself with a `tls:` block; it takes the standard collector HTTP server settings. Point the ElevenLabs workspace webhook at `https://<your-host>/elevenlabs/webhook` and choose **Send directly to an OpenTelemetry collector**.
-- **13133:** don't expose it outside the cluster or host.
+- **13133:** do not expose it outside the cluster or host.
 
 ## Run it
 
@@ -163,20 +163,20 @@ spec:
     - {name: webhook, port: 4319}
 ```
 
-The image is distroless and runs as root by default so the file exporter can write to `/data`. Once you've replaced that exporter, add `securityContext: {runAsNonRoot: true, runAsUser: 65532}`. Restart the Deployment after you change the ConfigMap.
+The image is distroless and runs as root by default so the file exporter can write to `/data`. Once you have replaced that exporter, add `securityContext: {runAsNonRoot: true, runAsUser: 65532}`. Restart the Deployment after you change the ConfigMap.
 
 ## Scale
 
 - **Replicas need no trace-aware routing.** Every processor here works on one request at a time: an ElevenLabs webhook carries a whole conversation in one request, and the `transform` rules work one span at a time. Any load balancer works. If you later add tail sampling, or a processor that needs spans from more than one request, route by trace ID with the [`loadbalancing`](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/loadbalancingexporter) exporter.
 - **gRPC connections are long-lived**, so a plain Kubernetes Service sends each client to one replica. Prefer OTLP HTTP (4318), or use a gRPC-aware load balancer.
-- **Set a memory limit.** `memory_limiter` works from a percentage of the container's memory limit, and refuses data instead of crashing when it's reached. Set `GOMEMLIMIT` to about 80% of the limit.
-- The requests above are a starting point, not a measurement. Watch memory and the queue metrics below under real traffic and adjust.
+- **Set a memory limit.** `memory_limiter` works from a percentage of the container's memory limit, and refuses data instead of crashing when it is reached. Set `GOMEMLIMIT` to about 80% of the limit.
+- Tune the Deployment's CPU and memory requests under real traffic, using memory use and the queue metrics in [Watch it](#watch-it).
 
 ## Watch it
 
 - **Health:** `GET :13133/` for probes.
 - **Collector metrics:** the collector reports its own metrics, configured under `service::telemetry` (see [internal telemetry](https://opentelemetry.io/docs/collector/internal-telemetry/)). The ones that matter here:
-  - `otelcol_exporter_send_failed_spans`: spans LangSmith or another backend didn't accept after retries.
+  - `otelcol_exporter_send_failed_spans`: spans LangSmith or another backend did not accept after retries.
   - `otelcol_exporter_queue_size` against `otelcol_exporter_queue_capacity`: a full queue drops spans.
   - `otelcol_receiver_refused_spans`: spans refused at the door, usually by `memory_limiter`.
 - **Logs:** the collector logs to stdout. Exporter errors from LangSmith (a bad key or a wrong endpoint) show up there first.
