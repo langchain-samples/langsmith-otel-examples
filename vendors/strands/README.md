@@ -42,7 +42,13 @@ The variable is process-wide: other OpenTelemetry GenAI instrumentation in the s
 
    Where it runs depends on `TRACE_VIA`:
    - **`collector`** (default): `transform/strands` in the [shared collector](../../collector/config.yaml). The collector also tags spans `source=strands` and holds the LangSmith key.
-   - **`direct`**: LangSmith's own Strands exporter, `LangSmithSpanExporter` from `langsmith[strands-agents]` ([docs](https://docs.langchain.com/langsmith/trace-with-strands-agents)). With the opt-in it gives the same runs as the collector, and a test checks that. Two differences to know: its operation table is narrower, so without the opt-in some multi-agent spans (`invoke_swarm`) stay LLM runs that the collector would mark as chains; and it rewrites every span the provider exports, not only Strands', for example labelling another instrumentor's OpenAI calls with `ls_provider=amazon_bedrock` when they carry `gen_ai.system`. Keep other instrumentation on a separate provider, or send through the collector.
+   - **`direct`** (comparison only): LangSmith's own Strands exporter, `LangSmithSpanExporter` from `langsmith[strands-agents]` ([docs](https://docs.langchain.com/langsmith/trace-with-strands-agents)), rewrites spans inside the agent process. With the opt-in it gives the same runs as the collector, and a test checks that.
+
+   Direct mode puts translation code in your app's path. Use it only to compare with the collector. What it does differently:
+   - It rewrites every span the provider exports, not only Strands' spans. Keep other instrumentation on a separate provider.
+   - It sets `ls_provider=amazon_bedrock` on every LLM run that carries `gen_ai.system`, whatever the model. Without the opt-in, Strands sets `gen_ai.system` on its own model spans, so an OpenAI model shows as Bedrock. With the opt-in, Strands writes `gen_ai.provider.name` instead and the label is not set. Other instrumentors' spans that carry `gen_ai.system` are still labelled.
+   - Its operation table is narrower. Without the opt-in, some multi-agent spans (`invoke_swarm`) stay LLM runs that the collector would mark as chains.
+   - Nothing passes through the collector, so there are no source tags, no redaction and no other backends.
 
 [`mapping.py`](mapping.py) is the same rule in stdlib Python over OTLP JSON. The [harness](../../harness/) uses it to predict LangSmith's runs, and a test checks that it agrees with the collector.
 

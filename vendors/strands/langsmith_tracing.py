@@ -9,7 +9,7 @@ TRACE_VIA=collector (default): OTLP to OTEL_COLLECTOR_URL. The collector holds t
                                collector/config.yaml).
 TRACE_VIA=direct:              OTLP straight to LangSmith through LangSmith's own Strands
                                exporter (`langsmith[strands-agents]`), which sets run types
-                               in process. Endpoint: LANGSMITH_OTLP_TRACES_ENDPOINT, else
+                               in process. Comparison only. Endpoint: LANGSMITH_OTLP_TRACES_ENDPOINT, else
                                LANGSMITH_ENDPOINT + /otel/v1/traces, else the US cloud.
 TRACE_VIA=raw:                 OTLP straight to LangSmith with no fix-up, to compare with
                                the other two. Same endpoint and headers as direct.
