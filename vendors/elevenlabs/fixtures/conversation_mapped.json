@@ -663,7 +663,7 @@
             },
             {
               "traceId": "6d135e894b7d28947597c6b60f0a9f8f",
-              "spanId": "51d5026351aeb1e5",
+              "spanId": "f998634eddc8fe1e",
               "name": "lookup_appointments",
               "kind": 1,
               "startTimeUnixNano": "1797448380000000000",
@@ -1267,7 +1267,7 @@
             },
             {
               "traceId": "6d135e894b7d28947597c6b60f0a9f8f",
-              "spanId": "0e838d13ffd7ed2d",
+              "spanId": "dcc92df1a2ba363f",
               "name": "reschedule_appointment",
               "kind": 1,
               "startTimeUnixNano": "1797448405000000000",

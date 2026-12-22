@@ -4,9 +4,10 @@ from pathlib import Path
 import pytest
 
 from demo.bridge.otlp import destination
-from mapping import _usage, transform
+from mapping import _usage, span_id_for_tool_call, transform
 
 SAMPLE = json.loads((Path(__file__).parent.parent / "fixtures" / "conversation_otlp.json").read_text())
+CONV_ID = "conv_demo_6d135e894b7d"
 
 
 def _spans(otlp):
@@ -64,6 +65,39 @@ def test_usage_handles_dotted_model_ids():
     usage, model = _usage(attrs)
     assert model == "gpt-4.1-mini"
     assert usage["input_tokens"] == 15 and usage["output_tokens"] == 3
+
+
+def test_tool_span_ids_are_deterministic():
+    spans = _spans(transform(SAMPLE))
+    tools = [sp for sp in spans if _attrs(sp).get("langsmith.span.kind") == "tool"]
+    by_name = {sp["name"]: sp["spanId"] for sp in tools}
+    assert by_name["lookup_appointments"] == span_id_for_tool_call(CONV_ID, "lookup_appointments", 0)
+    assert by_name["reschedule_appointment"] == span_id_for_tool_call(CONV_ID, "reschedule_appointment", 0)
+
+
+def test_span_id_for_tool_call_rejects_bad_inputs():
+    with pytest.raises(ValueError):
+        span_id_for_tool_call(CONV_ID, "", 0)
+    with pytest.raises(ValueError):
+        span_id_for_tool_call(CONV_ID, "a:b", 0)
+    with pytest.raises(ValueError):
+        span_id_for_tool_call(CONV_ID, "tool", -1)
+
+
+def test_repeated_tool_calls_increment_span_id_index():
+    sample = json.loads(json.dumps(SAMPLE))
+    scope_spans = sample["resourceSpans"][0]["scopeSpans"][0]["spans"]
+    original = next(sp for sp in scope_spans if sp["name"] == "elevenlabs.tool.lookup_appointments")
+    dup = json.loads(json.dumps(original))
+    dup["spanId"] = "deadbeefdeadbeef"
+    dup["startTimeUnixNano"] = str(int(original["startTimeUnixNano"]) + 1)
+    scope_spans.append(dup)
+    tools = [sp for sp in _spans(transform(sample)) if sp["name"] == "lookup_appointments"]
+    tools.sort(key=lambda sp: int(sp["startTimeUnixNano"]))
+    assert [sp["spanId"] for sp in tools] == [
+        span_id_for_tool_call(CONV_ID, "lookup_appointments", 0),
+        span_id_for_tool_call(CONV_ID, "lookup_appointments", 1),
+    ]
 
 
 def test_destination_collector_default(monkeypatch):

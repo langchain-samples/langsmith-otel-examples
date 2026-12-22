@@ -1,10 +1,9 @@
 """Care navigator: a LangChain deep agent the voice agent hands harder questions to.
 
-With TRACE_VIA=collector (default), the LangSmith SDK runs in OTel mode, so spans
-leave the process as OTLP and pass through the collector like the ElevenLabs
-traces. With TRACE_VIA=direct, it uses normal LangSmith tracing. Each run is
-tagged with the ElevenLabs conversation ID as `thread_id`, which puts the voice
-call and the deep agent work in the same LangSmith thread.
+Both TRACE_VIA=collector and TRACE_VIA=direct run the LangSmith SDK in OTel mode
+so spans leave as OTLP. With a conversation ID and parent tool name, the root span
+nests under ElevenLabs' ask_care_navigator tool span via a deterministic remote
+SpanContext (distributed tracing). thread_id still groups everything in Threads.
 
 Try it on its own:
   uv run python -m demo.deep_agent.agent "Does Gold PPO cover physical therapy, and when can I book?"
@@ -15,6 +14,8 @@ from __future__ import annotations
 import os
 import sys
 import uuid
+from contextlib import contextmanager
+from typing import Iterator
 
 from dotenv import load_dotenv
 
@@ -24,16 +25,19 @@ load_dotenv()
 def configure_tracing() -> None:
     """Point LangSmith tracing at the collector (OTLP) or straight at LangSmith."""
     os.environ.setdefault("LANGSMITH_TRACING", "true")
+    os.environ.setdefault("LANGSMITH_TRACING_MODE", "otel")
+    os.environ.setdefault("OTEL_SERVICE_NAME", "care-navigator-deep-agent")
     if os.environ.get("TRACE_VIA", "collector").strip().lower() == "direct":
-        # Normal LangSmith SDK tracing. Derive the API URL from the OTLP endpoint so
-        # self-hosted works with one setting: https://host/api/v1/otel/v1/traces -> https://host/api/v1
+        # OTel mode posts to LangSmith's OTLP endpoint. Derive the API URL for the
+        # SDK, and leave OTEL_EXPORTER_OTLP_HEADERS unset so langsmith[otel] adds
+        # x-api-key and Langsmith-Project itself.
         otlp = os.environ.get("LANGSMITH_OTLP_TRACES_ENDPOINT", "")
         if otlp.endswith("/otel/v1/traces"):
             os.environ.setdefault("LANGSMITH_ENDPOINT", otlp.removesuffix("/otel/v1/traces"))
+        if otlp:
+            os.environ.setdefault("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT", otlp)
         return
-    os.environ.setdefault("LANGSMITH_TRACING_MODE", "otel")
     os.environ.setdefault("OTEL_EXPORTER_OTLP_ENDPOINT", os.environ.get("OTEL_COLLECTOR_URL", "http://localhost:4318"))
-    os.environ.setdefault("OTEL_SERVICE_NAME", "care-navigator-deep-agent")
     # The collector adds LangSmith auth, so the app never needs to know the destination.
     os.environ.setdefault("OTEL_EXPORTER_OTLP_HEADERS", "x-source=deep-agent")
 
@@ -43,6 +47,7 @@ configure_tracing()
 from deepagents import create_deep_agent  # noqa: E402
 
 from demo.deep_agent.clinic_data import COVERAGE, POLICIES, SLOTS  # noqa: E402
+from mapping import span_id_for_tool_call, trace_id_for_conversation  # noqa: E402
 
 SYSTEM_PROMPT = """You are a care navigator for a multi-specialty clinic. A voice assistant
 forwards you questions from callers. Use your tools to look up policies, insurance coverage,
@@ -88,26 +93,62 @@ def build_agent(model=None):
 _agent = None
 
 
-def ask(question: str, conversation_id: str | None = None, agent=None) -> str:
-    """Answer one question. `conversation_id` links this run to the ElevenLabs call."""
+@contextmanager
+def _elevenlabs_tool_parent(conversation_id: str, tool_name: str, tool_call_index: int) -> Iterator[None]:
+    """Attach a remote SpanContext matching the post-call ElevenLabs tool span."""
+    from opentelemetry import context, trace
+    from opentelemetry.trace import NonRecordingSpan, SpanContext, TraceFlags
+
+    parent = SpanContext(
+        trace_id=int(trace_id_for_conversation(conversation_id), 16),
+        span_id=int(span_id_for_tool_call(conversation_id, tool_name, tool_call_index), 16),
+        is_remote=True,
+        trace_flags=TraceFlags(TraceFlags.SAMPLED),
+    )
+    token = context.attach(trace.set_span_in_context(NonRecordingSpan(parent)))
+    try:
+        yield
+    finally:
+        context.detach(token)
+
+
+def ask(
+    question: str,
+    conversation_id: str | None = None,
+    agent=None,
+    parent_tool: str | None = None,
+    tool_call_index: int = 0,
+) -> str:
+    """Answer one question. `conversation_id` links this run to the ElevenLabs call.
+
+    When `parent_tool` is set, the care_navigator root span nests under that
+    ElevenLabs tool span (same traceId / parentSpanId the post-call mapping emits).
+    """
     global _agent
     if agent is None:
         _agent = _agent or build_agent()
         agent = _agent
     thread_id = conversation_id or f"local-{uuid.uuid4()}"
-    result = agent.invoke(
-        {"messages": [{"role": "user", "content": question}]},
-        config={
-            "run_name": "care_navigator",
-            "tags": ["deep-agent", "care-navigator"],
-            "metadata": {
-                "thread_id": thread_id,
-                "elevenlabs_conversation_id": conversation_id,
-                "source": "deep-agent",
+
+    def _invoke() -> str:
+        result = agent.invoke(
+            {"messages": [{"role": "user", "content": question}]},
+            config={
+                "run_name": "care_navigator",
+                "tags": ["deep-agent", "care-navigator"],
+                "metadata": {
+                    "thread_id": thread_id,
+                    "elevenlabs_conversation_id": conversation_id,
+                    "source": "deep-agent",
+                },
             },
-        },
-    )
-    return result["messages"][-1].text
+        )
+        return result["messages"][-1].text
+
+    if conversation_id and parent_tool:
+        with _elevenlabs_tool_parent(conversation_id, parent_tool, tool_call_index):
+            return _invoke()
+    return _invoke()
 
 
 def flush_traces() -> None:

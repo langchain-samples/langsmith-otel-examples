@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import threading
@@ -27,7 +28,9 @@ def sample() -> dict:
         for a in data["resourceSpans"][0]["resource"]["attributes"]
         if a["key"] == "elevenlabs.conversation_id"
     )
-    return json.loads(raw.replace(old, CONV_ID))
+    old_trace = next(sp["traceId"] for ss in data["resourceSpans"][0]["scopeSpans"] for sp in ss["spans"])
+    new_trace = hashlib.sha256(CONV_ID.encode()).hexdigest()[:32]
+    return json.loads(raw.replace(old, CONV_ID).replace(old_trace, new_trace))
 
 
 class ElevenLabs(BaseHTTPRequestHandler):
@@ -61,20 +64,23 @@ class LangSmith(BaseHTTPRequestHandler):
     def do_POST(self):  # noqa: N802
         n = int(self.headers.get("Content-Length", 0))
         body = self.rfile.read(n)
+        trace_id = hashlib.sha256(CONV_ID.encode()).hexdigest()[:32]
+        # First fixture tool after mapping; smoke_deep_agent parents under this.
+        # Same formula as mapping.span_id_for_tool_call (avoid importing mapping here).
+        parent_span = hashlib.sha256(f"{CONV_ID}:tool:lookup_appointments:0".encode()).hexdigest()[:16]
+        # JSON OTLP uses hex strings; protobuf OTLP uses raw bytes.
+        entry = {
+            "path": self.path,
+            "content_type": self.headers.get("Content-Type"),
+            "project": self.headers.get("Langsmith-Project"),
+            "has_api_key": bool(self.headers.get("x-api-key")),
+            "bytes": n,
+            "has_conversation_id": CONV_ID.encode() in body,  # what links runs into one thread
+            "has_trace_id": trace_id.encode() in body or bytes.fromhex(trace_id) in body,
+            "has_parent_span_id": parent_span.encode() in body or bytes.fromhex(parent_span) in body,
+        }
         with LOG.open("a") as f:
-            f.write(
-                json.dumps(
-                    {
-                        "path": self.path,
-                        "content_type": self.headers.get("Content-Type"),
-                        "project": self.headers.get("Langsmith-Project"),
-                        "has_api_key": bool(self.headers.get("x-api-key")),
-                        "bytes": n,
-                        "has_conversation_id": CONV_ID.encode() in body,  # what links runs into one thread
-                    }
-                )
-                + "\n"
-            )
+            f.write(json.dumps(entry) + "\n")
         self.send_response(200)
         self.send_header("Content-Type", "application/x-protobuf")
         self.send_header("Content-Length", "0")
