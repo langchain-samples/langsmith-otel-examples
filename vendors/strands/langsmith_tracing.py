@@ -11,6 +11,8 @@ TRACE_VIA=direct:              OTLP straight to LangSmith through LangSmith's ow
                                exporter (`langsmith[strands-agents]`), which sets run types
                                in process. Endpoint: LANGSMITH_OTLP_TRACES_ENDPOINT, else
                                LANGSMITH_ENDPOINT + /otel/v1/traces, else the US cloud.
+TRACE_VIA=raw:                 OTLP straight to LangSmith with no fix-up, to compare with
+                               the other two. Same endpoint and headers as direct.
 """
 
 from __future__ import annotations
@@ -70,18 +72,20 @@ def setup_langsmith_tracing(*, service_name: str = "strands-agent", via: str | N
     if via == "collector":
         endpoint = os.environ.get("OTEL_COLLECTOR_URL", "http://localhost:4318").rstrip("/") + "/v1/traces"
         exporter = OTLPSpanExporter(endpoint=endpoint)
-    elif via == "direct":
-        from langsmith.integrations.strands_agents import LangSmithSpanExporter
-
+    elif via in ("direct", "raw"):
         headers = {
             "x-api-key": os.environ["LANGSMITH_API_KEY"],
             "Langsmith-Project": os.environ.get("LANGSMITH_PROJECT", "langsmith-otel-examples"),
         }
         if os.environ.get("LANGSMITH_WORKSPACE_ID"):
             headers["X-Tenant-Id"] = os.environ["LANGSMITH_WORKSPACE_ID"]
-        exporter = LangSmithSpanExporter(OTLPSpanExporter(endpoint=langsmith_otlp_endpoint(), headers=headers))
+        exporter = OTLPSpanExporter(endpoint=langsmith_otlp_endpoint(), headers=headers)
+        if via == "direct":
+            from langsmith.integrations.strands_agents import LangSmithSpanExporter
+
+            exporter = LangSmithSpanExporter(exporter)
     else:
-        raise ValueError(f"TRACE_VIA must be 'collector' or 'direct', not {via!r}")
+        raise ValueError(f"TRACE_VIA must be 'collector', 'direct' or 'raw', not {via!r}")
 
     existing = trace.get_tracer_provider()
     if isinstance(existing, TracerProvider):

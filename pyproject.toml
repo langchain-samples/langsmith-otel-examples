@@ -26,4 +26,4 @@ ignore = ["E731"]
 
 [tool.ruff.lint.isort]
 # Vendor folders run with their own directory on sys.path.
-known-first-party = ["harness", "demo", "mapping", "langsmith_tracing", "record"]
+known-first-party = ["harness", "demo", "mapping", "langsmith_tracing", "record", "live_check"]

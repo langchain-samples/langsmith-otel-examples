@@ -62,17 +62,28 @@ agent("...")
 provider.force_flush()  # before a short-lived process exits
 ```
 
-[`example_agent.py`](example_agent.py) is a complete agent with a `lookup_order` tool. It uses Strands' default model, Claude on Amazon Bedrock:
+[`example_agent.py`](example_agent.py) is a complete agent with a `lookup_order` tool, the same conversation as the fixture. By default it uses Strands' default model, Claude on Amazon Bedrock. With `MODEL_PROVIDER=openai` it uses Strands' OpenAI model against any OpenAI-compatible endpoint (`OPENAI_BASE_URL`, `OPENAI_API_KEY`, `OPENAI_MODEL`), such as the LangSmith LLM Gateway:
 
 ```bash
 cd vendors/strands
-cp .env.example .env   # AWS_REGION and AWS credentials; LangSmith settings for direct
+cp .env.example .env   # model settings; LangSmith settings for direct and raw
 uv sync
-docker compose -f ../../docker-compose.yml up -d --build   # skip with TRACE_VIA=direct
-uv run python example_agent.py
+docker compose -f ../../docker-compose.yml up -d --build   # skip with TRACE_VIA=direct or raw
+uv run python example_agent.py                             # prints the thread ID
 ```
 
-With the collector, put your LangSmith key in the repo root `.env` (see [`../../.env.example`](../../.env.example)).
+With the collector, put your LangSmith key in the repo root `.env` (see [`../../.env.example`](../../.env.example)). `TRACE_VIA=raw` sends straight to LangSmith with no fix-up, to see the "With the semconv opt-in" column of the table above.
+
+### Check a live session
+
+[`live_check.py`](live_check.py) reads a session's runs back from LangSmith with `client.runs.query()`, compares them with the `raw` or `mapped` section of `expected.json`, and can make the trace with the tool call public:
+
+```bash
+TRACE_VIA=raw LANGSMITH_PROJECT=langsmith-otel-strands-raw uv run python example_agent.py chat-test-0001
+uv run python live_check.py --project langsmith-otel-strands-raw --stage raw --thread chat-test-0001 --share
+```
+
+For the collector, the project is the collector's `LANGSMITH_PROJECT` and the stage is `mapped`. A real model can take another path than the scripted fixture (a second tool call, say), so read a count mismatch before treating it as a bug.
 
 ## Personal data
 
@@ -97,13 +108,15 @@ cd ../.. && uv run python -m harness.check strands && uv run pytest
 
 ```
 langsmith_tracing.py   semconv opt-in, OTLP exporter on a new or existing tracer provider; LangSmith's exporter for direct mode
-example_agent.py       minimal Strands agent wired to LangSmith (Claude on Bedrock)
+example_agent.py       minimal Strands agent wired to LangSmith (Bedrock, or any OpenAI-compatible endpoint)
+live_check.py          reads a live session back from LangSmith, compares with expected.json, shares a trace
 mapping.py             the fix-up as stdlib Python over OTLP JSON (used by the harness)
 expected.json          what LangSmith should show, raw and with the fix-up
 fixtures/
   support_chat.json    real strands-agents 1.70.0 trace: 2 agent calls, 3 model calls, 1 tool call
   record.py            regenerates support_chat.json offline
 tests/test_tracing.py  records a live session and checks collector and direct results
+tests/test_example_agent.py  the OpenAI-compatible model setup and live_check.py, offline
 ```
 
 ## Limits to know
