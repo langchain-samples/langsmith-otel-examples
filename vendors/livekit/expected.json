@@ -1,0 +1,30 @@
+{
+  "fixture": "fixtures/support_call.json",
+  "mapping": {"file": "mapping.py", "runs_in": "collector"},
+  "source_tag": "livekit",
+  "raw": {
+    "note": "Already useful: llm_request runs have messages, tools and usage; the tool call is a tool run named after the tool (LangSmith uses gen_ai.tool.name); threads work via set_tracer_provider metadata. But each model call shows up as three nested LLM runs, plus one for agent startup.",
+    "run_types": {"chain": 11, "llm": 10, "tool": 1},
+    "thread_id": "room-demo-0001",
+    "runs": [
+      {"name": "llm_request", "count": 3, "run_type": "llm", "inputs": true, "outputs": true, "usage": true},
+      {"name": "llm_node", "count": 3, "run_type": "llm", "inputs": false, "outputs": false},
+      {"name": "llm_request_run", "count": 3, "run_type": "llm", "inputs": false, "outputs": false},
+      {"name": "lookup_order", "count": 1, "run_type": "tool", "inputs": true, "outputs": true},
+      {"name": "agent_turn", "count": 2, "run_type": "chain", "inputs": false, "outputs": false}
+    ]
+  },
+  "mapped": {
+    "note": "One LLM run per model call; each agent turn shows what the user said and the reply.",
+    "run_types": {"chain": 18, "llm": 3, "tool": 1},
+    "thread_id": "room-demo-0001",
+    "runs": [
+      {"name": "llm_request", "count": 3, "run_type": "llm", "inputs": true, "outputs": true, "usage": true},
+      {"name": "llm_node", "count": 3, "run_type": "chain"},
+      {"name": "llm_request_run", "count": 3, "run_type": "chain"},
+      {"name": "start_agent_activity", "count": 1, "run_type": "chain"},
+      {"name": "lookup_order", "count": 1, "run_type": "tool", "inputs": true, "outputs": true},
+      {"name": "agent_turn", "count": 2, "run_type": "chain", "inputs": true, "outputs": true}
+    ]
+  }
+}
