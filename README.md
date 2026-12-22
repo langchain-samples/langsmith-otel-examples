@@ -21,7 +21,7 @@ vendors/<name>/      one folder per vendor
   mapping.py         fix-ups as stdlib Python, map_otlp(payload) -> payload (if needed)
   expected.json      what LangSmith should show, raw and fixed up
   ...                runnable demo or integration code, with its own pyproject.toml
-collector/           shared OTel Collector: config, custom build, custom processors
+collector/           shared OTel Collector: config, custom build, custom processors, deployment guide
 harness/             checks every vendor offline, through the collector, or against real LangSmith
 tests/               pytest over every vendor folder, plus repo-wide limits
 docs/diagrams/       Excalidraw sources and SVG exports
@@ -69,6 +69,8 @@ uv run python -m harness.send --via direct --raw        # straight to LangSmith,
 2. Per-vendor fix-ups that work one span at a time, as `transform` processors. ElevenLabs doesn't need one.
 3. Custom processors, such as [`processors/elevenlabs`](collector/processors/elevenlabs) (Go), which maps ElevenLabs conversations to LangSmith fields and tags slow agent turns.
 4. `transform/redact` removes the phone-number and caller-identity keys these samples know about, from resource, span and span event attributes, before anything leaves. It's an example policy, not complete PII removal: transcripts and tool payloads still go through.
+
+To run it as a shared service (image, config, ports, Kubernetes, scaling and monitoring), see [collector/README.md](collector/README.md).
 
 It exports to LangSmith, a file (object-storage stand-in) and `debug`. Add other OTLP backends as more exporters. The collector holds the LangSmith key, so apps sending through it don't need one. For the same reason, `docker-compose.yml` publishes its ports on localhost only: the receiver has no auth.
 

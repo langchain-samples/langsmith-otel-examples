@@ -12,6 +12,12 @@
 # remove both from the pipeline below.
 #
 # Add Dynatrace, Datadog, Tempo, S3, etc. as more exporters on the same pipeline.
+# To run it in production, see ./README.md.
+
+extensions:
+  # Liveness and readiness: GET :13133/ returns 200 once the pipeline is running.
+  health_check:
+    endpoint: 0.0.0.0:13133
 
 receivers:
   otlp:
@@ -99,6 +105,7 @@ exporters:
     verbosity: basic
 
 service:
+  extensions: [health_check]
   pipelines:
     traces:
       receivers: [otlp, elevenlabs_webhook]
