@@ -9,8 +9,9 @@ session's thread ID instead of the fixture's. A real model can take another path
 scripted fixture (a second tool call, say), so read a count mismatch before calling it a bug.
 `--share` makes the trace with the tool call public and prints its link.
 
-Needs LANGSMITH_API_KEY and LANGSMITH_ENDPOINT (self-hosted: https://<host>, or whatever the
-SDK uses for your install), plus LANGSMITH_WORKSPACE_ID for org-scoped keys.
+Needs LANGSMITH_API_KEY, LANGSMITH_ENDPOINT for self-hosted (https://<host>/api/v1: with the
+bare host the SDK reads projects from the wrong path and builds share links on smith.langchain.com),
+and LANGSMITH_WORKSPACE_ID for org-scoped keys.
 """
 
 from __future__ import annotations
