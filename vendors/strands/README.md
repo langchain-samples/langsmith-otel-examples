@@ -4,7 +4,7 @@
 
 Part of [langsmith-otel-examples](../../README.md).
 
-> **Status:** prototype. The fixture is a real trace from `strands-agents` 1.70.0, recorded offline with a scripted model. A run against a real model, and a read-back from a real LangSmith project, have not been tested yet.
+> **Status:** prototype. The fixture is a real trace from `strands-agents` 1.70.0, recorded offline with a scripted model. Tested live in December 2026 against self-hosted LangSmith 0.18, with `openai/gpt-5.4-mini` through the LangSmith LLM Gateway: `raw`, `collector` and `direct` sessions all matched `expected.json` (read back with `live_check.py`).
 
 ![Strands Agents to LangSmith data flow](../../docs/diagrams/strands-dataflow.svg)
 
@@ -121,7 +121,7 @@ tests/test_example_agent.py  the OpenAI-compatible model setup and live_check.py
 
 ## Limits to know
 
-- Not yet tested against a real model, or read back from a real LangSmith project (`harness/verify.py` exists for that).
+- Tested live only with an OpenAI model through the LangSmith LLM Gateway. The default Bedrock model has not been run live.
 - `OTEL_SEMCONV_STABILITY_OPT_IN` is read when Strands creates its tracer, so it has to be set before the first `Agent`. Setting it later has no effect until the process restarts.
 - The opt-in tokens are experimental in Strands and may be renamed. Re-record and rerun the checks after upgrading.
 - LangSmith's Strands exporter labels a model run's provider as Amazon Bedrock when the span carries `gen_ai.system`, which Strands only sets without the opt-in. Other instrumentation on the same provider gets the same label.
