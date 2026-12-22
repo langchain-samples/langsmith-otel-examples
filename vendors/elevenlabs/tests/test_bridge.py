@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from demo.bridge.otlp import destination
-from mapping import _usage, span_id_for_tool_call, transform
+from mapping import _usage, span_id_for_tool_call, trace_id_for_conversation, transform
 
 SAMPLE = json.loads((Path(__file__).parent.parent / "fixtures" / "conversation_otlp.json").read_text())
 CONV_ID = "conv_demo_6d135e894b7d"
@@ -73,6 +73,17 @@ def test_tool_span_ids_are_deterministic():
     by_name = {sp["name"]: sp["spanId"] for sp in tools}
     assert by_name["lookup_appointments"] == span_id_for_tool_call(CONV_ID, "lookup_appointments", 0)
     assert by_name["reschedule_appointment"] == span_id_for_tool_call(CONV_ID, "reschedule_appointment", 0)
+
+
+def test_trace_id_and_tool_span_id_attribute_follow_rewrite():
+    sample = json.loads(json.dumps(SAMPLE))
+    spans_in = sample["resourceSpans"][0]["scopeSpans"][0]["spans"]
+    tool = next(sp for sp in spans_in if sp["name"] == "elevenlabs.tool.lookup_appointments")
+    tool["attributes"].append({"key": "elevenlabs.tool_span_id", "value": {"stringValue": tool["spanId"]}})
+    spans = _spans(transform(sample))
+    assert {sp["traceId"] for sp in spans} == {trace_id_for_conversation(CONV_ID)}
+    mapped = next(sp for sp in spans if sp["name"] == "lookup_appointments")
+    assert _attrs(mapped)["elevenlabs.tool_span_id"] == mapped["spanId"]
 
 
 def test_span_id_for_tool_call_rejects_bad_inputs():

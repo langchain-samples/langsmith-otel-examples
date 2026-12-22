@@ -57,9 +57,10 @@ ROOT_METADATA_PREFIXES = ("analysis.", "dynamic_variable.", "telephony.", "batch
 
 
 # ---- Distributed-tracing IDs -------------------------------------------------
-# ElevenLabs' post-call traceId is sha256(conversation_id)[:32]. Tool spans are
-# leaves, so we rewrite their spanId to a deterministic value the live deep agent
-# can parent under before the ElevenLabs export arrives.
+# The mapping sets every span's traceId to sha256(conversation_id)[:32] rather than
+# relying on ElevenLabs' own value. Tool spans are leaves, so we rewrite their
+# spanId to a deterministic value the live deep agent can parent under before the
+# ElevenLabs export arrives.
 
 
 def trace_id_for_conversation(conversation_id: str) -> str:
@@ -242,9 +243,12 @@ def transform(otlp: dict) -> dict:
                 }
             )
 
-        # Rewrite leaf tool spanIds so a live deep-agent run can parent under them
-        # before this post-call export reaches LangSmith.
+        # Rewrite traceIds and leaf tool spanIds so a live deep-agent run can parent
+        # under them before this post-call export reaches LangSmith.
         if conversation_id:
+            trace_id = trace_id_for_conversation(conversation_id)
+            for sp in spans:
+                sp["traceId"] = trace_id
             tool_spans = [sp for sp in spans if sp["name"].startswith("elevenlabs.tool.")]
             tool_spans.sort(key=lambda sp: (int(sp["startTimeUnixNano"]), sp["spanId"]))
             tool_counts: dict[str, int] = {}
@@ -254,6 +258,9 @@ def transform(otlp: dict) -> dict:
                 idx = tool_counts.get(name, 0)
                 tool_counts[name] = idx + 1
                 sp["spanId"] = span_id_for_tool_call(conversation_id, name, idx)
+                for attr in sp.get("attributes", []):
+                    if attr["key"] == "elevenlabs.tool_span_id":
+                        attr["value"] = {"stringValue": sp["spanId"]}
 
         for sp in spans:
             a = parsed[id(sp)]

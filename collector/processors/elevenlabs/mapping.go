@@ -128,9 +128,14 @@ func mapResource(resource pcommon.Map, spans []ptrace.Span) bool {
 		return a.StartTimestamp() < b.StartTimestamp()
 	})
 
-	// Rewrite leaf tool span IDs so a live deep-agent run can parent under them
-	// before this post-call export reaches LangSmith (same formula as mapping.py).
+	// Rewrite trace IDs and leaf tool span IDs so a live deep-agent run can parent
+	// under them before this post-call export reaches LangSmith (same formulas as
+	// mapping.py).
 	if conversationID != "" {
+		traceID := traceIDFromHex(traceIDForConversation(conversationID))
+		for _, sp := range spans {
+			sp.SetTraceID(traceID)
+		}
 		var toolSpans []ptrace.Span
 		for _, sp := range spans {
 			if strings.HasPrefix(sp.Name(), toolPrefix) {
@@ -153,6 +158,9 @@ func mapResource(resource pcommon.Map, spans []ptrace.Span) bool {
 			idx := toolCounts[name]
 			toolCounts[name] = idx + 1
 			sp.SetSpanID(spanIDFromHex(spanIDForToolCall(conversationID, name, idx)))
+			if _, ok := sp.Attributes().Get("elevenlabs.tool_span_id"); ok {
+				sp.Attributes().PutStr("elevenlabs.tool_span_id", sp.SpanID().String())
+			}
 		}
 	}
 
@@ -402,6 +410,23 @@ func maybeJSON(v pcommon.Value) any {
 		return v.Str()
 	}
 	return out
+}
+
+// traceIDForConversation is the 32-hex OpenTelemetry trace ID for an ElevenLabs
+// conversation. Must match vendors/elevenlabs/mapping.py.
+func traceIDForConversation(conversationID string) string {
+	sum := sha256.Sum256([]byte(conversationID))
+	return hex.EncodeToString(sum[:16])
+}
+
+func traceIDFromHex(s string) pcommon.TraceID {
+	b, err := hex.DecodeString(s)
+	if err != nil || len(b) != 16 {
+		return pcommon.NewTraceIDEmpty()
+	}
+	var id pcommon.TraceID
+	copy(id[:], b)
+	return id
 }
 
 // spanIDForToolCall is the 16-hex OpenTelemetry span ID for the Nth call to

@@ -48,7 +48,7 @@ Direct puts translation code in your own path, the architecture to avoid. It's h
 | Phone numbers removed | yes (`transform/redact`) | **no**, sent to LangSmith as-is |
 | Other backends (object storage, Dynatrace, ...) | add exporters | LangSmith only |
 
-The deep agent runs while the call is live; ElevenLabs only exports its OTLP after post-call analysis. LangSmith buffers orphan child spans and links them once the parent arrives. Sync (or push) the ElevenLabs trace within that window (default 12 hours on self-hosted, `REDIS_RUNS_EXPIRY_SECONDS`) or the nested `care_navigator` spans never materialize.
+The deep agent runs while the call is live; ElevenLabs only exports its OTLP after post-call analysis. LangSmith buffers orphan child spans and links them once the parent arrives. Sync (or push) the ElevenLabs trace within that window (default 12 hours on self-hosted, set by `REDIS_RUNS_EXPIRY_SECONDS`; LangSmith Cloud's window may be shorter) or the nested `care_navigator` spans never materialize.
 
 ### Show both side by side
 
@@ -151,7 +151,7 @@ For self-hosted LangSmith and org-scoped keys, see [the shared collector](../../
 
 [`collector/processors/elevenlabs`](../../collector/processors/elevenlabs) is a Go processor that does what the built-in processors can't. It does two things.
 
-**Maps ElevenLabs traces to LangSmith's conventions** ([`mapping.go`](../../collector/processors/elevenlabs/mapping.go)): run types, the transcript as the conversation's input, analysis as its output, each reply's conversation so far as input, model, token usage and cost, tool parameters and results, and `thread_id` = conversation ID. It also rewrites each leaf tool span's `spanId` to `sha256("{conversation_id}:tool:{name}:{index}")[:16]` so the live deep agent can parent under it before this export arrives. It's a port of [`mapping.py`](mapping.py); its tests check both produce [`fixtures/conversation_mapped.json`](fixtures/conversation_mapped.json). Traces that were already mapped pass through unchanged. It needs a whole call per batch, which ElevenLabs sends per request: keep it ahead of any `batch` processor, and put `groupbytrace` in front if a sender splits traces.
+**Maps ElevenLabs traces to LangSmith's conventions** ([`mapping.go`](../../collector/processors/elevenlabs/mapping.go)): run types, the transcript as the conversation's input, analysis as its output, each reply's conversation so far as input, model, token usage and cost, tool parameters and results, and `thread_id` = conversation ID. It also sets every span's `traceId` to `sha256(conversation_id)[:32]` and rewrites each leaf tool span's `spanId` (and `elevenlabs.tool_span_id`) to `sha256("{conversation_id}:tool:{name}:{index}")[:16]` so the live deep agent can parent under it before this export arrives. It's a port of [`mapping.py`](mapping.py); its tests check both produce [`fixtures/conversation_mapped.json`](fixtures/conversation_mapped.json). Traces that were already mapped pass through unchanged. It needs a whole call per batch, which ElevenLabs sends per request: keep it ahead of any `batch` processor, and put `groupbytrace` in front if a sender splits traces.
 
 **Flags slow turns.** It finds ElevenLabs agent turns, reads `elevenlabs.metric.convai_ttf_audio_since_silence_ms` (time from the caller going silent to the agent's first audio), and adds:
 
@@ -181,7 +181,7 @@ demo/
     sync.py         pull mode: poll the ElevenLabs API, export
     otlp.py         post the export to the collector unchanged, or map it and post to LangSmith with TRACE_VIA=direct
   deep_agent/
-    agent.py        care navigator deep agent; LangSmith SDK in OTel mode → collector (normal tracing when direct)
+    agent.py        care navigator deep agent; LangSmith SDK in OTel mode → collector, or LangSmith's OTLP endpoint when direct
     clinic_data.py  synthetic policies, coverage, and slots
   voice/
     setup_agent.py  create/update the ElevenLabs agent + client tool via the API
