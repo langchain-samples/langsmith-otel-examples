@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Trace Strands Agents into LangSmith with OpenTelemetry, directly or through the shared collector."
 requires-python = ">=3.11"
 dependencies = [
-    "strands-agents[otel]>=1.70,<2",
+    "strands-agents[otel,openai]>=1.70,<2",
     "opentelemetry-exporter-otlp-proto-http>=1.30",
     "opentelemetry-sdk>=1.30",
     "python-dotenv>=1.0",
