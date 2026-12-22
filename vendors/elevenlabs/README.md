@@ -1,14 +1,14 @@
-# ElevenLabs voice agent + deep agent → one LangSmith, through an OTel Collector
+# ElevenLabs and a deep agent in one LangSmith thread
 
-A voice agent built on [ElevenLabs Agents](https://elevenlabs.io/docs/eleven-agents/overview) hands harder questions to a [LangChain deep agent](https://docs.langchain.com/oss/python/deepagents/overview). Both send OpenTelemetry traces to one [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/), which maps ElevenLabs' attributes to LangSmith's and forwards everything to LangSmith and anywhere else you need. ElevenLabs posts each finished call to the collector itself, so nothing else runs in the path. In LangSmith, the phone call and the deep agent work it triggered show up in the **same thread**.
+A voice agent built on [ElevenLabs Agents](https://elevenlabs.io/docs/eleven-agents/overview) hands harder questions to a [LangChain deep agent](https://docs.langchain.com/oss/python/deepagents/overview). Both send OpenTelemetry traces to one [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/), which maps ElevenLabs' attributes to LangSmith's and forwards everything to LangSmith and to any other backend you configure. ElevenLabs posts each finished call to the collector itself, so nothing else runs in the path. In LangSmith, the phone call and the deep agent work it triggered show up in the **same thread**.
 
 ![ElevenLabs to LangSmith data flow](../../docs/diagrams/elevenlabs-dataflow.svg)
 
 Part of [langsmith-otel-examples](../../README.md). The collector is the repo's [shared collector](../../collector/), and [`mapping.py`](mapping.py) and [`expected.json`](expected.json) plug this vendor into the repo's [test harness](../../harness/).
 
-> **Status:** prototype, tested live against self-hosted LangSmith 0.18 in December 2026, through the collector and direct. The synthetic clinic data is not real; don't put real health information into the demo agent.
+> **Status:** prototype, tested live against self-hosted LangSmith 0.18 in December 2026, through the collector and direct. The synthetic clinic data is not real; do not put real health information into the demo agent.
 
-## What you get in LangSmith
+## Results in LangSmith
 
 - **One thread per call.** Every span from both systems carries `thread_id = <ElevenLabs conversation ID>`, so the Threads view groups the call and its deep agent work together.
 - **One nested tree per call.** The live `care_navigator` run is parented under the ElevenLabs `ask_care_navigator` tool span via OpenTelemetry distributed tracing (same `traceId`, `parentSpanId` = the tool span). In the UI: conversation → agent_response → `ask_care_navigator` → `care_navigator` → …
@@ -17,7 +17,7 @@ Part of [langsmith-otel-examples](../../README.md). The collector is the repo's 
 
 Without the translation step, LangSmith still accepts ElevenLabs traces, but every run has empty inputs and outputs and the data only appears as `otel.span.elevenlabs.*` metadata.
 
-## Ways to get ElevenLabs traces out (with and without webhooks)
+## Export modes
 
 | Mode | How | Needs a public endpoint? | Notes |
 | --- | --- | --- | --- |
@@ -25,7 +25,7 @@ Without the translation step, LangSmith still accepts ElevenLabs traces, but eve
 | **Pull** | `demo/bridge/sync.py` polls `GET /v1/convai/conversations/{id}?format=opentelemetry` and forwards each trace to the collector unchanged | No, outbound HTTPS only | For local runs without a tunnel, and for backfill. |
 | **Push, straight to LangSmith** | Post-call webhook to LangSmith's `/otel/v1/traces` with custom headers | Yes (LangSmith's) | Nothing to run at all, but nothing maps the trace: every run is a generic chain with no inputs, outputs, tokens or thread. |
 
-All modes share one trace ID per conversation, so you can mix them. ElevenLabs also has a live monitoring WebSocket (`events_format=opentelemetry`, Enterprise), with lower fidelity; it isn't implemented here.
+All modes share one trace ID per conversation, so you can mix them. ElevenLabs also has a live monitoring WebSocket (`events_format=opentelemetry`, Enterprise), with lower fidelity; it is not implemented here.
 
 ## With or without a collector
 
@@ -34,11 +34,11 @@ Set `TRACE_VIA` in `.env`, or per command (a shell value overrides `.env`):
 - **`TRACE_VIA=collector`** (default, recommended): ElevenLabs traces (pushed by ElevenLabs, or forwarded unchanged by the pull bridge) and the deep agent's traces go to the shared collector (see Quickstart step 1). The collector maps the ElevenLabs traces, adds LangSmith auth, tags and redaction, then fans out.
 - **`TRACE_VIA=direct`**: no collector and no Docker. The bridge runs [`mapping.py`](mapping.py) itself and posts OTLP JSON straight to LangSmith's `/otel/v1/traces`, and the deep agent also runs in OTel mode against that same endpoint.
 
-Direct puts translation code in your own path, the architecture to avoid. It's here to show what translation LangSmith needs, not as a deployment option.
+Direct mode puts translation code in your app's path. Use it only to see what translation LangSmith needs.
 
 | | `collector` | `direct` |
 | --- | --- | --- |
-| What you run | the shared collector (plus the pull bridge, only if you don't push) | the bridge |
+| What you run | the shared collector (plus the pull bridge, only if you do not push) | the bridge |
 | LangSmith API key held by | the collector only | each app |
 | Voice traces with inputs, outputs, usage, cost | yes (`elevenlabs` processor) | yes (bridge runs `mapping.py`) |
 | Voice call and deep agent in one thread | yes | yes |
@@ -48,7 +48,7 @@ Direct puts translation code in your own path, the architecture to avoid. It's h
 | Phone numbers removed | yes (`transform/redact`) | **no**, sent to LangSmith as-is |
 | Other backends (object storage, Dynatrace, ...) | add exporters | LangSmith only |
 
-The deep agent runs while the call is live; ElevenLabs only exports its OTLP after post-call analysis. LangSmith buffers orphan child spans and links them once the parent arrives. Sync (or push) the ElevenLabs trace within that window (default 12 hours on self-hosted, set by `REDIS_RUNS_EXPIRY_SECONDS`; LangSmith Cloud's window may be shorter) or the nested `care_navigator` spans never materialize.
+The deep agent runs while the call is live; ElevenLabs only exports its OTLP after post-call analysis. LangSmith buffers orphan child spans and links them once the parent arrives. Sync (or push) the ElevenLabs trace within that window (default 12 hours on self-hosted, set by `REDIS_RUNS_EXPIRY_SECONDS`; LangSmith Cloud's window may be shorter) or the nested `care_navigator` spans never appear.
 
 ### Show both side by side
 
@@ -115,11 +115,11 @@ uv run python -m demo.voice.chat
 uv run python -m demo.bridge.sync       # or --watch to keep polling
 ```
 
-Step 5 pulls calls so you don't need a tunnel. With [push](#push-mode-webhook-to-the-collector) set up, ElevenLabs sends each call to the collector itself and you skip it.
+Step 5 pulls calls so you do not need a tunnel. With [push](#push-mode-webhook-to-the-collector) set up, ElevenLabs sends each call to the collector itself and you skip it.
 
 Open your LangSmith project (`LANGSMITH_PROJECT`, default `elevenlabs-deepagent-demo`) and go to **Threads**. The thread ID is the conversation ID printed by `demo.voice.chat`.
 
-### Why the deep agent runs locally
+### Where the deep agent runs
 
 `ask_care_navigator` is an ElevenLabs **client tool**. ElevenLabs sends the tool call over the conversation's WebSocket to the process holding the session (`demo/voice/chat.py`), which runs the deep agent and returns the answer. ElevenLabs never needs a URL for your code. To use the tool from the ElevenLabs dashboard's test widget or a phone number instead, make it a **server (webhook) tool** that calls an HTTPS endpoint hosting the deep agent.
 
@@ -129,7 +129,10 @@ ElevenLabs posts the [OTLP export](https://elevenlabs.io/docs/eleven-agents/cust
 
 1. Expose the receiver's port 4319 over HTTPS. For a test: `ngrok http 4319`.
 2. In ElevenLabs, create a workspace webhook pointing at `https://<host>/elevenlabs/webhook`, with HMAC auth. Copy its secret into `.env` as `ELEVENLABS_WEBHOOK_SECRET`, then restart the collector (Quickstart step 1). Without a secret, the receiver rejects every request.
-3. In [Agents settings](https://elevenlabs.io/app/agents/settings), or on one agent with `platform_settings.workspace_overrides.webhooks`, set it as the post-call webhook, enable the **Transcript** event, turn on **Use OpenTelemetry format**, then turn on **Send directly to an OpenTelemetry collector**. Turn on **Enable retries** on the webhook.
+3. Set it as the post-call webhook, in [Agents settings](https://elevenlabs.io/app/agents/settings) or on one agent with `platform_settings.workspace_overrides.webhooks`. Then:
+   - Enable the **Transcript** event.
+   - Turn on **Use OpenTelemetry format**, then **Send directly to an OpenTelemetry collector**.
+   - Turn on **Enable retries** on the webhook.
 
 Only port 4319 should be reachable from outside. The OTLP ports (4317, 4318) accept traces without auth, so keep them on localhost or a private network.
 
@@ -149,9 +152,16 @@ For self-hosted LangSmith and org-scoped keys, see [the shared collector](../../
 
 ### The custom processor
 
-[`collector/processors/elevenlabs`](../../collector/processors/elevenlabs) is a Go processor that does what the built-in processors can't. It does two things.
+[`collector/processors/elevenlabs`](../../collector/processors/elevenlabs) is a Go processor for the fix-ups the built-in processors cannot do: it maps ElevenLabs traces and flags slow turns.
 
-**Maps ElevenLabs traces to LangSmith's conventions** ([`mapping.go`](../../collector/processors/elevenlabs/mapping.go)): run types, the transcript as the conversation's input, analysis as its output, each reply's conversation so far as input, model, token usage and cost, tool parameters and results, and `thread_id` = conversation ID. It also sets every span's `traceId` to `sha256(conversation_id)[:32]` and rewrites each leaf tool span's `spanId` (and `elevenlabs.tool_span_id`) to `sha256("{conversation_id}:tool:{name}:{index}")[:16]` so the live deep agent can parent under it before this export arrives. It's a port of [`mapping.py`](mapping.py); its tests check both produce [`fixtures/conversation_mapped.json`](fixtures/conversation_mapped.json). Traces that were already mapped pass through unchanged. It needs a whole call per batch, which ElevenLabs sends per request: keep it ahead of any `batch` processor, and put `groupbytrace` in front if a sender splits traces.
+**Maps ElevenLabs traces to LangSmith's conventions** ([`mapping.go`](../../collector/processors/elevenlabs/mapping.go)):
+
+- Run types, and `thread_id` = conversation ID.
+- The transcript as the conversation's input, and the post-call analysis as its output.
+- Each reply's conversation so far as input, plus model, token usage and cost.
+- Tool parameters and results.
+
+The processor also sets every span's `traceId` to `sha256(conversation_id)[:32]` and rewrites each leaf tool span's `spanId` (and `elevenlabs.tool_span_id`) to `sha256("{conversation_id}:tool:{name}:{index}")[:16]` so the live deep agent can parent under it before this export arrives. It is a port of [`mapping.py`](mapping.py); its tests check both produce [`fixtures/conversation_mapped.json`](fixtures/conversation_mapped.json). Traces that were already mapped pass through unchanged. It needs a whole call per batch, which ElevenLabs sends per request: keep it ahead of any `batch` processor, and put `groupbytrace` in front if a sender splits traces.
 
 **Flags slow turns.** It finds ElevenLabs agent turns, reads `elevenlabs.metric.convai_ttf_audio_since_silence_ms` (time from the caller going silent to the agent's first audio), and adds:
 
@@ -202,10 +212,10 @@ bash tests/smoke_offline.sh direct                         # same, without the c
 (cd ../.. && uv run python -m harness.check elevenlabs)    # fixture vs expected.json
 ```
 
-## Limits to know
+## Limits
 
 - ElevenLabs truncates tool parameters, tool results, and reasoning at 4 KB per attribute, so long values may not parse as JSON.
 - File URLs in exported spans are signed and expire after about 15 minutes.
 - `demo/bridge/sync.py` records sent conversation IDs in `.bridge_state.json`. Use a database or the webhook in production.
 - `transform/redact` only deletes known keys (telephony, caller ID). Anything said on the call, and tool parameters and results, still reach LangSmith as text. Redacting those needs pattern replacement (OTTL `replace_pattern`) or a PII detector in a custom processor, placed after the `elevenlabs` processor. Decide this before sending real patient calls.
-- The receiver accepts any correctly signed request up to 30 minutes old, so a captured request can be replayed in that window. The body can't change, and LangSmith updates the same runs, but other exporters get duplicates. To block replays, remember seen signatures for 30 minutes and reject repeats (shared storage such as Redis if you run several collectors).
+- The receiver accepts any correctly signed request up to 30 minutes old, so a captured request can be replayed in that window. The body cannot change, and LangSmith updates the same runs, but other exporters get duplicates. To block replays, remember seen signatures for 30 minutes and reject repeats (shared storage such as Redis if you run several collectors).
