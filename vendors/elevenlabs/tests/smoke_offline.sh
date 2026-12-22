@@ -67,9 +67,11 @@ grep -q '"project": "smoke-project"' "$MOCK_LOG" || fail "Langsmith-Project head
 
 if [ "$MODE" = direct ]; then
   grep -q '"content_type": "application/json"' "$MOCK_LOG" || fail "bridge did not post OTLP JSON"
-  grep -q '"path": "/runs' "$MOCK_LOG" || fail "deep agent runs did not reach LangSmith"
-  [ "$(grep -c '"has_conversation_id": true' "$MOCK_LOG")" -ge 2 ] || fail "conversation ID missing from a payload"
-  echo "PASS (direct): bridge posted OTLP JSON and the deep agent posted runs straight to LangSmith (mock)"
+  grep -q '"path": "/otel/v1/traces"' "$MOCK_LOG" || fail "no OTLP export reached LangSmith"
+  [ "$(grep -c '"has_conversation_id": true' "$MOCK_LOG")" -ge 1 ] || fail "conversation ID missing from a payload"
+  grep -q '"has_trace_id": true' "$MOCK_LOG" || fail "deterministic traceId missing from a payload"
+  grep -q '"has_parent_span_id": true' "$MOCK_LOG" || fail "deep agent did not parent under the mapped tool span"
+  echo "PASS (direct): bridge and deep agent posted OTLP to LangSmith (mock) with nested trace IDs"
   exit 0
 fi
 
@@ -79,5 +81,10 @@ grep -q '"key":"langsmith.metadata.source","value":{"stringValue":"elevenlabs"}'
 grep -q '"key":"langsmith.metadata.latency_bucket"' "$archive" || fail "elevenlabs processor did not add latency_bucket"
 grep -q 'slow-turn' "$archive" || fail "elevenlabs processor did not tag the slow turn"
 grep -q 'elevenlabs.telephony' "$archive" && fail "telephony attributes not redacted"
-echo "source tag, slow-turn tag, and redaction all applied"
+# Nested IDs: same traceId on both sources, deep agent parentSpanId = mapped tool spanId.
+TRACE_ID=$(python3 -c "import hashlib,os; print(hashlib.sha256(os.environ['MOCK_CONVERSATION_ID'].encode()).hexdigest()[:32])")
+PARENT_SPAN=$(python3 -c "import hashlib,os; print(hashlib.sha256(f\"{os.environ['MOCK_CONVERSATION_ID']}:tool:lookup_appointments:0\".encode()).hexdigest()[:16])")
+grep -q "$TRACE_ID" "$archive" || fail "deterministic traceId missing from collector archive"
+grep -q "$PARENT_SPAN" "$archive" || fail "mapped tool spanId / deep-agent parentSpanId missing from collector archive"
+echo "source tag, slow-turn tag, redaction, and nested trace IDs all applied"
 echo "PASS (collector): both sources reached LangSmith (mock) via the collector"

@@ -13,7 +13,9 @@ Mapping:
                                      usage + cost from elevenlabs.llm_usage.*
   elevenlabs.tool.{name}          -> tool; inputs = params, outputs = result
 
-Every span gets thread_id = conversation_id so calls group in the Threads view.
+Every span gets thread_id = conversation_id so calls group in the Threads view. Leaf tool
+spanIds are rewritten to a deterministic hash so a live deep-agent run can parent under
+them (distributed tracing) before this export arrives.
 Works on a single, complete post-call trace (webhook or GET ?format=opentelemetry). This is the
 reference for what LangSmith needs; collector/processors/elevenlabs does the same in the collector.
 Stdlib only, so harness/ can load it without the demo's dependencies:
@@ -23,6 +25,7 @@ Stdlib only, so harness/ can load it without the demo's dependencies:
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 from typing import Any
 
@@ -51,6 +54,32 @@ ROOT_METADATA_KEYS = {
     "termination_reason",
 }
 ROOT_METADATA_PREFIXES = ("analysis.", "dynamic_variable.", "telephony.", "batch.", "visited_agents.")
+
+
+# ---- Distributed-tracing IDs -------------------------------------------------
+# The mapping sets every span's traceId to sha256(conversation_id)[:32] rather than
+# relying on ElevenLabs' own value. Tool spans are leaves, so the mapping rewrites their
+# spanId to a deterministic value the live deep agent can parent under before the
+# ElevenLabs export arrives.
+
+
+def trace_id_for_conversation(conversation_id: str) -> str:
+    """32-hex OpenTelemetry trace ID for an ElevenLabs conversation."""
+    return hashlib.sha256(conversation_id.encode()).hexdigest()[:32]
+
+
+def span_id_for_tool_call(conversation_id: str, tool_name: str, call_index: int = 0) -> str:
+    """16-hex OpenTelemetry span ID for the Nth call to `tool_name` in a conversation.
+
+    `call_index` is 0-based, ordered by startTimeUnixNano in the post-call export.
+    The live client tool handler and the post-call mapping must agree on this.
+    """
+    if not isinstance(tool_name, str) or not tool_name or "/" in tool_name or ":" in tool_name:
+        raise ValueError(f"tool_name must be a non-empty identifier, got {tool_name!r}")
+    if not isinstance(call_index, int) or isinstance(call_index, bool) or call_index < 0:
+        raise ValueError(f"call_index must be a non-negative int, got {call_index!r}")
+    key = f"{conversation_id}:tool:{tool_name}:{call_index}"
+    return hashlib.sha256(key.encode()).hexdigest()[:16]
 
 
 # ---- OTLP JSON attribute helpers -------------------------------------------
@@ -213,6 +242,25 @@ def transform(otlp: dict) -> dict:
                     "text": a.get("elevenlabs.user.text" if is_user else "elevenlabs.agent.text") or "",
                 }
             )
+
+        # Rewrite traceIds and leaf tool spanIds so a live deep-agent run can parent
+        # under them before this post-call export reaches LangSmith.
+        if conversation_id:
+            trace_id = trace_id_for_conversation(conversation_id)
+            for sp in spans:
+                sp["traceId"] = trace_id
+            tool_spans = [sp for sp in spans if sp["name"].startswith("elevenlabs.tool.")]
+            tool_spans.sort(key=lambda sp: (int(sp["startTimeUnixNano"]), sp["spanId"]))
+            tool_counts: dict[str, int] = {}
+            for sp in tool_spans:
+                a = parsed[id(sp)]
+                name = a.get("elevenlabs.tool.name") or sp["name"][len("elevenlabs.tool.") :]
+                idx = tool_counts.get(name, 0)
+                tool_counts[name] = idx + 1
+                sp["spanId"] = span_id_for_tool_call(conversation_id, name, idx)
+                for attr in sp.get("attributes", []):
+                    if attr["key"] == "elevenlabs.tool_span_id":
+                        attr["value"] = {"stringValue": sp["spanId"]}
 
         for sp in spans:
             a = parsed[id(sp)]

@@ -4,11 +4,11 @@ Each diagram has two files: the [Excalidraw](https://excalidraw.com) source (`.e
 
 | Diagram | Used in |
 | --- | --- |
-| [architecture](architecture.svg) | [README](../../README.md): how any vendor reaches LangSmith, with or without the shared collector. It names no vendors, so adding one doesn't change it. |
+| [architecture](architecture.svg) | [README](../../README.md): how any vendor reaches LangSmith, with or without the shared collector. It names no vendors, so adding one does not change it. |
 | [harness](harness.svg) | [README](../../README.md): the three levels of checks |
 | `<vendor>-dataflow` | each vendor's README: that vendor's path to LangSmith |
 
-A new vendor adds its own `<vendor>-dataflow.excalidraw` and `.svg` here and embeds the SVG in its README, so vendor PRs don't touch shared diagrams or this table.
+A new vendor adds its own `<vendor>-dataflow.excalidraw` and `.svg` here and embeds the SVG in its README, so vendor PRs do not touch shared diagrams or this table.
 
 ## Edit one
 

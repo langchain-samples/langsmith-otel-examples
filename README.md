@@ -1,6 +1,6 @@
 # LangSmith OpenTelemetry examples
 
-Tested examples of third-party vendors sending OpenTelemetry traces into [LangSmith](https://docs.langchain.com/langsmith/trace-with-opentelemetry). Each vendor gets a recorded trace, the fix-ups it needs (if any), and a statement of what LangSmith shows before and after, checked by a shared test harness.
+Tested examples of third-party vendors sending OpenTelemetry traces into [LangSmith](https://docs.langchain.com/langsmith/trace-with-opentelemetry). Each vendor gets a recorded trace, the fix-ups it needs (if any), and a statement of what LangSmith shows before and after. A shared test harness checks every vendor.
 
 ![How vendor traces reach LangSmith](docs/diagrams/architecture.svg)
 
@@ -22,7 +22,7 @@ vendors/<name>/      one folder per vendor
   mapping.py         fix-ups as stdlib Python, map_otlp(payload) -> payload (if needed)
   expected.json      what LangSmith should show, raw and fixed up
   ...                runnable demo or integration code, with its own pyproject.toml
-collector/           shared OTel Collector: config, custom build, custom processors
+collector/           shared OTel Collector: config, custom build, custom processors, deployment guide
 harness/             checks every vendor offline, through the collector, or against real LangSmith
 tests/               pytest over every vendor folder, plus repo-wide limits
 docs/diagrams/       Excalidraw sources and SVG exports
@@ -67,15 +67,17 @@ uv run python -m harness.send --via direct --raw        # straight to LangSmith,
 [`collector/config.yaml`](collector/config.yaml) is one OTLP entry point for every vendor:
 
 1. `transform/tag_source` adds `langsmith.metadata.source=<vendor>`, so you can filter by vendor in LangSmith.
-2. Per-vendor fix-ups that work one span at a time, such as `transform/strands`.
+2. Per-vendor fix-ups that work one span at a time, as `transform` processors such as `transform/strands`. ElevenLabs does not need one.
 3. Custom processors, such as [`processors/elevenlabs`](collector/processors/elevenlabs) (Go), which maps ElevenLabs conversations to LangSmith fields and tags slow agent turns.
-4. `transform/redact` removes the phone-number and caller-identity keys these samples know about, from resource, span and span event attributes, before anything leaves. It's an example policy, not complete PII removal: transcripts and tool payloads still go through.
+4. `transform/redact` removes the phone-number and caller-identity keys these samples know about, from resource, span and span event attributes, before anything leaves. It is an example policy that removes only those keys: transcripts and tool payloads still go through.
 
-It exports to LangSmith, a file (object-storage stand-in) and `debug`. Add other OTLP backends as more exporters. The collector holds the LangSmith key, so apps sending through it don't need one. For the same reason, `docker-compose.yml` publishes its ports on localhost only: the receiver has no auth.
+To run it as a shared service (image, config, ports, Kubernetes, scaling and monitoring), see [collector/README.md](collector/README.md).
 
-Fix-ups that need more than one span, like ElevenLabs' conversation history, can't use the transform processor. Write a custom processor for them, as `processors/elevenlabs` does, rather than code in the app's path. The target for every vendor is nothing between it and LangSmith, or a collector and its processors.
+It exports to LangSmith, a file (object-storage stand-in) and `debug`. Add other OTLP backends as more exporters. The collector holds the LangSmith key, so apps sending through it do not need one. For the same reason, `docker-compose.yml` publishes its ports on localhost only: the receiver has no auth.
 
-Each vendor can also send straight to LangSmith (`TRACE_VIA=direct`), but that drops everything above: source tags, per-vendor fix-ups done in the collector, redaction, other backends, and keeping the LangSmith key in one place. Use the collector, and treat direct as a comparison or a fallback where you can't run one.
+Fix-ups that need more than one span, like ElevenLabs' conversation history, cannot use the transform processor. Write a custom processor for them, as `processors/elevenlabs` does. Keep translation code out of the app: each vendor sends either straight to LangSmith or through a collector and its processors.
+
+Each vendor can also send straight to LangSmith (`TRACE_VIA=direct`), but that drops everything above: source tags, per-vendor fix-ups done in the collector, redaction, other backends, and keeping the LangSmith key in one place. Use the collector, and treat direct as a comparison or a fallback where you cannot run one.
 
 **Self-hosted LangSmith:** set `LANGSMITH_OTLP_TRACES_ENDPOINT=https://<your-host>/api/v1/otel/v1/traces`. With an org-scoped key, also set `LANGSMITH_WORKSPACE_ID`; the collector sends it as `X-Tenant-Id`. To send to a LangSmith Agent rather than a project, use the `Langsmith-Agent-Id` and `Langsmith-Agent-Environment` headers instead of `Langsmith-Project`, never both.
 
@@ -110,3 +112,7 @@ Then add the module to `builder-config.yaml` with a `path:`, add it to `config.y
 - [bedrock-otel-tracing-guide](https://github.com/langchain-samples/bedrock-otel-tracing-guide): AWS Bedrock models and agents
 - [strands-otel-tracing-example](https://github.com/langchain-samples/strands-otel-tracing-example): Strands agents
 - [voice-agent-tracing](https://github.com/langchain-samples/voice-agent-tracing): Pipecat voice agent
+
+## License
+
+[MIT](LICENSE)

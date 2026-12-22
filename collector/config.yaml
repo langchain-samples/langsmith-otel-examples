@@ -6,12 +6,18 @@
 #                                                                                           └─> debug (stdout)
 #
 # Each vendor gets one line in transform/tag_source, plus fix-ups if its raw spans
-# don't map well to LangSmith runs. Runs on the custom build in ./Dockerfile because
-# `elevenlabs` is our own processor (./processors/elevenlabs) and `elevenlabs_webhook`
-# our own receiver (./receivers/elevenlabs). To use the stock contrib image instead,
-# remove both from the pipeline below.
+# do not map well to LangSmith runs. Runs on the custom build in ./Dockerfile because
+# `elevenlabs` is a custom processor in this repo (./processors/elevenlabs) and
+# `elevenlabs_webhook` a custom receiver (./receivers/elevenlabs). To use the stock
+# contrib image instead, remove both from the pipeline below.
 #
 # Add Dynatrace, Datadog, Tempo, S3, etc. as more exporters on the same pipeline.
+# To run it in production, see ./README.md.
+
+extensions:
+  # Liveness and readiness: GET :13133/ returns 200 once the pipeline is running.
+  health_check:
+    endpoint: 0.0.0.0:13133
 
 receivers:
   otlp:
@@ -109,6 +115,7 @@ exporters:
     verbosity: basic
 
 service:
+  extensions: [health_check]
   pipelines:
     traces:
       receivers: [otlp, elevenlabs_webhook]
