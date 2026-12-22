@@ -15,6 +15,7 @@ import argparse
 import os
 import signal
 import threading
+from collections import defaultdict
 
 from dotenv import load_dotenv
 from elevenlabs.client import ElevenLabs
@@ -35,12 +36,22 @@ def main() -> None:
     client = ElevenLabs(api_key=os.environ["ELEVENLABS_API_KEY"])
     holder: dict[str, Conversation] = {}
     agent_done = threading.Event()
+    tool_counts: dict[str, int] = defaultdict(int)
+    tool_counts_lock = threading.Lock()
 
     def ask_care_navigator(params: dict) -> str:
         conv = holder["conversation"]
         question = params.get("question", "")
+        with tool_counts_lock:
+            idx = tool_counts[TOOL_NAME]
+            tool_counts[TOOL_NAME] = idx + 1
         print(f"\n  [tool] care navigator <- {question!r}")
-        answer = ask(question, conversation_id=conv._conversation_id)
+        answer = ask(
+            question,
+            conversation_id=conv._conversation_id,
+            parent_tool=TOOL_NAME,
+            tool_call_index=idx,
+        )
         print(f"  [tool] care navigator -> {answer!r}")
         return answer
 
