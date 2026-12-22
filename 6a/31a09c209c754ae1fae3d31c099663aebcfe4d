@@ -1,0 +1,59 @@
+vendors/elevenlabs/fixtures/conversation_mapped.json
+  s_14aa8c9471ccaa::t_8fc2eb8fe64829 666,1270
+vendors/elevenlabs/demo/voice/chat.py
+  s_14aa8c9471ccaa::t_cdda0d8926a150 18,39-40,45-47,49-54
+vendors/elevenlabs/demo/deep_agent/agent.py
+  s_14aa8c9471ccaa::t_a09ad45aa80d03 3-6,17-18,28-29,31-33,37-38,50,96-126,132-143,145-151
+vendors/elevenlabs/tests/test_bridge.py
+  s_14aa8c9471ccaa::t_5fe9d93a4e1f1f 78-86
+  s_14aa8c9471ccaa::t_ee6719c8f68f8b 89-90,94
+  s_14aa8c9471ccaa::t_80c841112a2ed7 70-77,87-88,91-93,95-102
+  s_14aa8c9471ccaa::t_68e6c18cd6943e 7,10
+vendors/elevenlabs/tests/mock_services.py
+  s_14aa8c9471ccaa::t_d086da7377f189 72-78,81,83
+  s_14aa8c9471ccaa::t_003f6d037d6aa1 11,31-33
+  s_14aa8c9471ccaa::t_a4442ab22cec6c 67-68,71,79-80
+  s_14aa8c9471ccaa::t_c425b824f71a95 69-70
+vendors/elevenlabs/tests/smoke_deep_agent.py
+  s_14aa8c9471ccaa::t_7962750014ca08 1,11-12,18-19
+vendors/elevenlabs/tests/smoke_offline.sh
+  s_14aa8c9471ccaa::t_147a0723c0979e 89
+  s_14aa8c9471ccaa::t_d41bedd27ca9bf 84-88
+  s_14aa8c9471ccaa::t_06f8fd6790832c 70-74
+vendors/elevenlabs/mapping.py
+  s_14aa8c9471ccaa::t_1937a79913e901 16-18
+  s_14aa8c9471ccaa::t_f7849c173fadd2 28,59-81
+  s_14aa8c9471ccaa::t_522d758ec670c1 245-257
+  s_14aa8c9471ccaa::t_ef9fc93c649cff 82-83
+vendors/elevenlabs/README.md
+  s_14aa8c9471ccaa::t_606d6185d76e02 13-14
+  s_14aa8c9471ccaa::t_4ff0ff32dae0cb 45,51
+  s_14aa8c9471ccaa::t_e7534bc44f62de 154
+  s_14aa8c9471ccaa::t_034f457b1f2f76 35
+  s_14aa8c9471ccaa::t_0ce7520166253c 52
+collector/processors/elevenlabs/mapping.go
+  s_14aa8c9471ccaa::t_7ffd0a112944eb 131-158
+  s_14aa8c9471ccaa::t_088c17d7782c09 406-422
+  s_14aa8c9471ccaa::t_f3f08e84ee1f37 5-6,8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6a31a09c209c754ae1fae3d31c099663aebcfe4d",
+  "prompts": {},
+  "humans": {
+    "h_e0649daf4c2899": {
+      "author": "Conrad Corbett <conrad.corbett@langchain.dev>"
+    }
+  },
+  "sessions": {
+    "s_14aa8c9471ccaa": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "17c60185-8437-4012-a0c4-19bee0ba0e58",
+        "model": "auto-smart"
+      },
+      "human_author": "Conrad Corbett <conrad.corbett@langchain.dev>"
+    }
+  }
+}
