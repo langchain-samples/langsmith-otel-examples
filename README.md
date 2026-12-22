@@ -9,6 +9,7 @@ Tested examples of third-party vendors sending OpenTelemetry traces into [LangSm
 | Vendor | How traces leave it | Raw result in LangSmith | Fix-ups needed, and where they run | Thread key | Tested live |
 | --- | --- | --- | --- | --- | --- |
 | [ElevenLabs Agents](vendors/elevenlabs/) | Post-call OTLP JSON, pulled from the API or pushed by webhook | 12 chain runs, no inputs or outputs; everything lands in metadata | Yes: `elevenlabs.*` → `gen_ai.*` / `langsmith.*`. In a custom collector processor, because each reply needs the whole conversation | Conversation ID | Yes, December 2026 (self-hosted 0.18) |
+| [Strands Agents](vendors/strands/) | OTel SDK tracer provider in the agent process, OTLP/HTTP | Usable: messages (read from span events), tool runs, threads. But 8 LLM runs for 3 model calls, and agent runs repeat the model calls' token usage | Mark non-model operations as chains; Strands' semconv opt-in keeps usage on model runs only. In the collector (OTTL), or LangSmith's own Strands exporter in the app when sending direct (comparison only) | Conversation ID, via `Agent(trace_attributes=...)` | Yes, December 2026 (self-hosted 0.18, `openai/gpt-5.4-mini` through the LangSmith LLM Gateway); fixture from `strands-agents` 1.70.0 |
 
 "Raw" means sent straight to LangSmith with no changes. Each vendor's `expected.json` states the raw and fixed-up results exactly, and the harness checks them.
 
@@ -66,7 +67,7 @@ uv run python -m harness.send --via direct --raw        # straight to LangSmith,
 [`collector/config.yaml`](collector/config.yaml) is one OTLP entry point for every vendor:
 
 1. `transform/tag_source` adds `langsmith.metadata.source=<vendor>`, so you can filter by vendor in LangSmith.
-2. Per-vendor fix-ups that work one span at a time, as `transform` processors. ElevenLabs does not need one.
+2. Per-vendor fix-ups that work one span at a time, as `transform` processors such as `transform/strands`. ElevenLabs does not need one.
 3. Custom processors, such as [`processors/elevenlabs`](collector/processors/elevenlabs) (Go), which maps ElevenLabs conversations to LangSmith fields and tags slow agent turns.
 4. `transform/redact` removes the phone-number and caller-identity keys these samples know about, from resource, span and span event attributes, before anything leaves. It is an example policy that removes only those keys: transcripts and tool payloads still go through.
 
