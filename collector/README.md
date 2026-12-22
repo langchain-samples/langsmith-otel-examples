@@ -17,12 +17,14 @@ Outbound, the collector needs HTTPS to your LangSmith endpoint and to any other 
 
 ## Build and publish the image
 
-Build from this folder and push to your registry. Pin a version tag rather than `latest`:
+Build from this folder for the platform you deploy to, and push to your registry. Pin a version tag rather than `latest`:
 
 ```bash
-docker buildx build --platform linux/amd64,linux/arm64 \
+docker buildx build --platform linux/amd64 \
   -t <registry>/otelcol-langsmith-examples:<version> --push collector/
 ```
+
+`--platform linux/amd64,linux/arm64` builds both, but compiles the other architecture under emulation, which is several times slower.
 
 Rebuild when `builder-config.yaml`, a receiver or a processor changes. A `config.yaml` change needs no rebuild: mount the file and restart the collector, which doesn't reload config on its own.
 
@@ -30,7 +32,7 @@ To upgrade the collector, move `OCB_VERSION` in the [`Dockerfile`](Dockerfile) a
 
 ## Configure
 
-The image reads `/etc/otelcol/config.yaml`. These variables fill it in:
+The image ships no config: mount [`config.yaml`](config.yaml) at `/etc/otelcol/config.yaml`, or the collector won't start. These variables fill it in:
 
 | Variable | Required | Notes |
 | --- | --- | --- |
@@ -68,7 +70,7 @@ Keep the two secrets in your platform's secret store (a Kubernetes Secret, Azure
     extensions: [health_check, bearertokenauth]
   ```
 
-  Senders using the OTel SDK set `OTEL_EXPORTER_OTLP_HEADERS="Authorization=Bearer <token>"`.
+  Senders using the OTel SDK set `OTEL_EXPORTER_OTLP_HEADERS="Authorization=Bearer%20<token>"` (the space is percent-encoded).
 - **Decide whether queued spans must survive a restart.** The LangSmith exporter retries and queues in memory, so spans queued during a LangSmith outage are lost if the collector restarts. To keep them, add the [`file_storage`](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/extension/storage/filestorage) extension on a persistent volume and set `sending_queue.storage: file_storage`.
 - **Set `slow_turn_threshold_ms`** on the `elevenlabs` processor to what counts as slow for your agents.
 
@@ -87,11 +89,11 @@ docker run -d --name otel-collector --restart unless-stopped \
   --env-file collector.env \
   -v "$PWD/collector/config.yaml:/etc/otelcol/config.yaml:ro" \
   -v otelcol-data:/data \
-  -p 127.0.0.1:4318:4318 -p 4319:4319 \
+  -p 127.0.0.1:4318:4318 -p 127.0.0.1:4319:4319 \
   <registry>/otelcol-langsmith-examples:<version>
 ```
 
-Put a TLS-terminating reverse proxy in front of 4319. Publish 4317 and 4318 only on an interface your agents use.
+Ports are published on localhost only. Put a TLS-terminating reverse proxy on the host in front of 4319, and publish 4318 on an interface your agents use if they run on other hosts.
 
 ### Kubernetes
 
